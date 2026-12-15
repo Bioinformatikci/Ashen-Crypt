@@ -39,3 +39,10 @@ Sürüm `ashen-crypt/config.js` içindeki `GAME_VERSION` ile `package.json` ayn�
 3. Ne değiştiğini ve nasıl denediğini yazarak bir pull request aç.
 
 Kurallar: oyun içi sayılar `config.js`'e; oynanıştaki rastgelelik `Math.random` değil tohumlu `rng()` ile.
+
+## Lisans
+
+GPL-3.0 (`LICENSE`). Kodu görebilir, değiştirebilir ve paylaşabilirsin. Değiştirilmiş sürümü
+dağıtırsan onun kaynak kodunu da aynı lisansla açman gerekir.
+
+Copyright (C) 2026 Ashen Crypt geliştiricileri
