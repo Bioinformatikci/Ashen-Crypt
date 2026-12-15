@@ -1,48 +1,83 @@
 # Ashen Crypt
 
-Tarayıcıda ve masaüstünde çalışan 2D, kafatası değiştirmeli bir zindan kaçış oyunu (prototip, v0.9).
-Bütün görseller kodla çiziliyor; dışarıdan alınmış resim ya da ses yok.
+A small 2D action roguelite about a skeleton who fights his way down through a burning crypt,
+swapping skulls to change how he fights. Plain JavaScript and a canvas, no engine and no build
+step. Every sprite, effect and sound is made in code.
 
-## Oynamak
+It's a prototype (v0.9): three floors, three bosses, 11 skulls, 4 weapons, and plenty of rough edges.
 
-- **Linux:** [Releases](../../releases) sayfasından `AshenCrypt-0.9.0.AppImage` dosyasını indir,
-  çalıştırılabilir yap (`chmod +x AshenCrypt-0.9.0.AppImage`) ve çift tıkla.
-  Ayrıntı: `ashen-crypt-desktop/OKU-BENI.txt`.
-- **Tarayıcı:** `ashen-crypt/` klasöründe bir yerel sunucu başlat ve `index.html`'i aç:
-  ```
-  cd ashen-crypt && python3 -m http.server 8000
-  ```
-  sonra http://localhost:8000
+![Title screen](ashen-crypt/screenshots/02-baslik-ekrani.png)
 
-## Klasörler
-
-| Klasör | İçerik |
+| | |
 |---|---|
-| `ashen-crypt/` | Oyunun kendisi: düz JavaScript + canvas, derleme adımı yok. `index.html` betikleri sırayla yükler. |
-| `ashen-crypt/config.js` | Ayarlanabilir bütün sayılar (hasar, hız, animasyon süreleri). Denge değişikliği buradan. |
-| `ashen-crypt/screenshots/` | Ekran görüntüleri ve açıklamaları. |
-| `ashen-crypt-desktop/` | Electron masaüstü sarmalayıcısı ve AppImage derlemesi. |
+| ![Boss fight](ashen-crypt/screenshots/19b-boss-1-savas.png) | ![Ebb skull](ashen-crypt/screenshots/33-v06-kafatasi-ebb.png) |
 
-## AppImage'ı kendin derlemek (Linux)
+## Play it
+
+**Linux:** grab `AshenCrypt-0.9.0.AppImage` from [Releases](../../releases), then
+
+```
+chmod +x AshenCrypt-0.9.0.AppImage
+./AshenCrypt-0.9.0.AppImage
+```
+
+**Browser (any OS):** serve the `ashen-crypt` folder and open it.
+
+```
+cd ashen-crypt
+python3 -m http.server 8000
+```
+
+Then go to http://localhost:8000.
+
+## Controls
+
+| Key | |
+|---|---|
+| A / D | move |
+| Space | jump (twice for a double jump) |
+| S (hold) | crouch |
+| J | attack, three-hit combo; hold and release for a charged hit |
+| K | dodge roll |
+| L | swap skull |
+| U / I / O | skills |
+| R | empower your skull (costs Ember) |
+| E | drink a potion |
+| F | use / talk |
+| Esc | pause |
+
+Gamepads work too. Keys can be remapped under Settings → Controls.
+
+## What's where
+
+| Folder | |
+|---|---|
+| `ashen-crypt/` | The game. `index.html` loads the scripts in order. |
+| `ashen-crypt/config.js` | Every tunable number: damage, speeds, timings, animation. Start here for balance changes. |
+| `ashen-crypt/screenshots/` | More screenshots. |
+| `ashen-crypt-desktop/` | Electron wrapper that turns the game into the AppImage. |
+
+## Build the AppImage yourself
 
 ```
 cd ashen-crypt-desktop
 npm install
-npm run dist:linux      # çıktı: dist/AshenCrypt-<sürüm>.AppImage
+npm run dist:linux    # -> dist/AshenCrypt-<version>.AppImage
 ```
-Sürüm `ashen-crypt/config.js` içindeki `GAME_VERSION` ile `package.json` aynı olmalı, yoksa derleme durur.
 
-## Katkı
+The build stops if `GAME_VERSION` in `ashen-crypt/config.js` doesn't match the version in `package.json`.
 
-1. Depoyu fork'la, yeni bir dal aç.
-2. Değişikliği yap; oyunu tarayıcıda açıp dene (geliştirici konsolunda hata olmamalı).
-3. Ne değiştiğini ve nasıl denediğini yazarak bir pull request aç.
+## Contributing
 
-Kurallar: oyun içi sayılar `config.js`'e; oynanıştaki rastgelelik `Math.random` değil tohumlu `rng()` ile.
+Fork it, make a branch, change things, open a pull request. Before you do, play the part you
+touched in a browser and check the dev console stays free of errors. Say in the PR what you
+changed and how you tried it.
 
-## Lisans
+A few house rules:
+- Gameplay numbers go in `config.js`, not inline.
+- Gameplay randomness uses the seeded `rng()`, never `Math.random`, so runs can be replayed.
 
-GPL-3.0 (`LICENSE`). Kodu görebilir, değiştirebilir ve paylaşabilirsin. Değiştirilmiş sürümü
-dağıtırsan onun kaynak kodunu da aynı lisansla açman gerekir.
+## License
 
-Copyright (C) 2026 Ashen Crypt geliştiricileri
+GPL-3.0, see `LICENSE`. You can use, change and share the code; if you share a changed version,
+its source has to stay open under the same license.
