@@ -6,11 +6,11 @@ step. Every sprite, effect and sound is made in code.
 
 It's a prototype (v0.9): three floors, three bosses, 11 skulls, 4 weapons, and plenty of rough edges.
 
-![Title screen](ashen-crypt/screenshots/02-baslik-ekrani.png)
+![Title screen](ashen-crypt/screenshots/02-title-screen.png)
 
 | | |
 |---|---|
-| ![Boss fight](ashen-crypt/screenshots/19b-boss-1-savas.png) | ![Ebb skull](ashen-crypt/screenshots/33-v06-kafatasi-ebb.png) |
+| ![Boss fight](ashen-crypt/screenshots/19b-boss-1-fight.png) | ![Ebb skull](ashen-crypt/screenshots/33-skull-ebb.png) |
 
 ## Play it
 

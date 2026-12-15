@@ -1,5 +1,5 @@
 // PROTOTYPE - NOT FOR PRODUCTION
-// Question: Pygame sürümünün dövüş hissi ve Ash Echo döngüsü tarayıcıda, ayarlanabilir değerlerle aynı şekilde çalışıyor mu?
+// Question: Does the Pygame version's combat feel and Ash Echo loop work the same in the browser, with tunable values?
 // Date: 2026-12-01
 // Onboarding: contextual in-world hints during the player's first runs, so a new player learns by
 // doing instead of reading the controls line. One small keycap card at a time, top-centre, fading

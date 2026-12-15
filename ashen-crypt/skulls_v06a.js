@@ -1,5 +1,5 @@
 // PROTOTYPE - NOT FOR PRODUCTION
-// Question: Pygame sürümünün dövüş hissi ve Ash Echo döngüsü tarayıcıda, ayarlanabilir değerlerle aynı şekilde çalışıyor mu?
+// Question: Does the Pygame version's combat feel and Ash Echo loop work the same in the browser, with tunable values?
 // Date: 2026-12-07
 'use strict';
 // Owner A2: Millstone and Rotbeak (SKILLS + TABLES.skulls rows). Implements design/v06/skulls.md §3
