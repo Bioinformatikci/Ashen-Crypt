@@ -1,0 +1,26 @@
+L1	pass	evidence/play.png	dark purple-grey gothic crypt, parallax pillars, embers, torch glows; player bone-white
+L2	pass	evidence/figures.png	same art as the pygame version, ported in art.js / enemy_art.js
+L3	pass	evidence/play.png	2D side view 960x540, camera follows with lookahead (game.js update, camera_lookahead)
+F1	pass	game.js:194	coyote, jump buffer, jump cut, fall gravity, apex hang, input buffer, dodge iframes, dodge-cancel in Player; hitstop/shake/floaters in Game.update
+F2	pass	game.js:145	three skulls in TABLES.skulls, swap on L with Resonance in Player.keyDown
+F3	pass	evidence/figures.png	seven enemy kinds drawn with their own outlines; logic in enemies.js
+F4	pass	evidence/figures.png	KilnMatron in enemies.js with breath/rain/slam and phase 2 open state
+F5	pass	game.js:361	generateFloor builds rest/combat/treasure/combat/rest/combat/boss; final_depth 3; room map in drawHud
+F6	pass	game.js:419	rest() + bonfire menu levelling (Digit1-3), flask on E
+F7	pass	game.js:252	Recorder + AshEcho, spawned in enterRoom from ash
+F8	pass	index.html:1	title, pause, death, bonfire, victory screens; Web Audio SFX; M mute
+S1	pass	game.js:145	skull swap
+S2	pass	game.js:419	bonfire levelling
+S3	pass	game.js:252	Ash Echo
+S4	pass	evidence/figures.png	boss
+S5	pass	index.html:1	procedural Web Audio sfx table (thin stand-in)
+M1	pass	evidence/play.png	title then Enter starts the run (check reached play)
+M2	pass	game.js:399	run starts in room 0 (rest, bonfire); controls on title and pause screens
+M3	pass	evidence/play.png	walking right through the door reaches a combat room with Hollow and Archer
+M4	not_assessed	-	dodge/attack feel needs a person's play
+M5	pass	game.js:545	room cleared toast 'The way is open' and door opens
+M6	not_assessed	-	death and echo loop not reached by the short check run
+C1	pass	evidence/play.png	first combat room shows Archer and two Hollows
+C2	pass	game.js:415	souls stored in ash, cleared on second death via new ash record
+C3	pass	enemies.js:1	depth multipliers from tune.enemy_hp_per_depth / dmg; knight, priest, mourner from floor 2 in spawn_table
+C4	pass	enemies.js:1	KilnMatron phase2 below half HP

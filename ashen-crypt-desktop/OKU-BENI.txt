@@ -1,0 +1,60 @@
+ASHEN CRYPT v0.9.0 — nasıl oynanır
+================================
+
+KURULUM (Linux)
+  1. AshenCrypt-0.9.0.AppImage dosyasını indir.
+  2. Sağ tık > Özellikler > "Programı çalıştırılabilir yap" kutusunu işaretle
+     (ya da terminalde:  chmod +x AshenCrypt-0.9.0.AppImage)
+  3. Çift tıkla. İlk açılış birkaç saniye uzun sürebilir.
+
+KONTROLLER (klavye)
+  Sol el:   A/D yürü · SPACE zıpla · S (basılı tut) çömel · E iksir iç · F kullan/konuş · R güçlendirme (Ember harcar)
+  Sağ el:   J saldır (3'lü kombo) · K yuvarlan · L kafatası değiştir
+            U yetenek 1 · I yetenek 2 · O yetenek 3 (Rite)     -> J K L'nin hemen üstündeki sıra
+  J basılı tut → bırak: silah yüklü saldırısı · ESC duraklat · M ses · F11 tam ekran · Alt+F4 çıkış
+  Artık iki tuşa birlikte basman gereken bir yetenek yok. Tuşları değiştirmek için: O (ayarlar) > Controls
+
+KONTROLLER (oyun kolu — Xbox / PlayStation düzeni)
+  Sol çubuk yürü (aşağı: çömel) · A zıpla · X saldır · B yuvarlan · LB kafatası değiştir · RB kullan
+  Y yetenek 1 · RT yetenek 2 · LT yetenek 3 · R3 güçlendirme · yön tuşu yukarı: iksir
+  START duraklat · VIEW ayarlar · Bonfire ve dükkânda X / Y / LB seçim yapar.
+
+OYUN MODU (başlık ekranında A/D ile seç)
+  Normal      Oyunun kendisi.
+  Developer   Her düşman ve boss tek vuruşta ölür. İlerleme kaydedilmez, normal kaydın değişmez.
+
+AYARLAR (başlık ekranında veya duraklatınca O)
+  Ana ses, müzik, efekt sesi, ekran sarsıntısı, tam ekran, tuş atama.
+  Ayarlar ve ilerleme otomatik kaydedilir.
+  Kaydı silmek için başlık ekranında DEL (onay ister; ayarlar silinmez).
+
+EKRAN KARTI
+  Oyun, varsa güçlü (ayrı) ekran kartını otomatik kullanır. Linux'ta açılışta uygulama bir kez
+  kendini yeniden başlatır (pencere yalnızca bir kez görünür). Sorun çıkarsa varsayılan karta
+  döner. Elle varsayılan kart için:  ./AshenCrypt-0.9.0.AppImage --ac-no-dgpu
+
+v0.9.0 YENİLİKLERİ (yalnızca görüntü ve animasyon)
+  Koşu ve yürüyüşte ayaklar yere basar, kaymaz; yuvarlanma gerçek bir takla oldu.
+  Oyuncu, düşman ve boss pozları birbirine akarak geçer, aniden sıçramaz.
+  Pelerin ve atkı dalgalanır; kıvılcım, toz ve yuvarlanma izi yenilendi.
+
+v0.8.2
+  Çömelme (S): yavaş yürürsün, oklar üstünden geçer, çömelirken vurabilirsin.
+  İkinci şans: ölünce bir kez yarı canla ayağa kalkarsın; bonfire'da dinlenince yenilenir (mumların yanındaki kafatası).
+  Geliştirici modu, sadeleşen tuşlar, kombo sonrası bekleme 0,8 sn, Ebb hasarı düşürüldü.
+
+v0.8.1
+  Ebb ve Cradle vuruş izleri silahı takip ediyor; havadaki vuruş izleri artık kesilmiyor.
+
+v0.8 YENİLİKLERİ
+  Hızlı 3'lü kombo: yukarıdan aşağı, aşağıdan yukarı, ileri vuruş. Tam kombodan sonra 1 sn saldırı beklemesi.
+  Özel yetenekler Ember istemez, 5 sn'de bir kullanılır. Her kafatasının beklemesi ayrıdır.
+  Ember artık güçlendirme içindir (R): 11 kafatasının her birine özgü, 8 sn süren pasif güç.
+  Ne işe yaradıkları duraklatma ekranında yazar.
+
+v0.6 YENİLİKLERİ
+  4 yeni Relic kafatası (Millstone, Rotbeak, Ebb, Cat's Cradle), her biri 3 yetenekli.
+  4 silah (Hollowfang, Stormrib Spear, Mourning Crook, Afterknell), örste +1/+2 geliştirme.
+  Durum etkileri ve 7 tepkime (Duraklat > Tepkime Kodeksi), relic ve efsanevi eşyalar.
+  Mardle'ın 4 raflı dükkânı, boss sonrası ödül seçimi, hub'da Armory of Ash (Embers ile açılım).
+  Yeni görseller: karakterler, düşmanlar, bosslar, 3 katın arka planları ve vuruş efektleri.

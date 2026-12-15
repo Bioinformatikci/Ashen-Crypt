@@ -1,0 +1,5 @@
+Tarayıcıya taşı	the whole game runs as HTML5 Canvas + JS from index.html	evidence/play.png
+HTML5 Canvas + JavaScript	plain canvas 2D, no libraries	evidence/play.png
+aynı mekaniklerle	all pygame systems ported 1:1 (game.js, enemies.js, art.js, enemy_art.js)	evidence/figures.png
+souls	SOULS counter top right, souls-like loop (bonfire, echo)	evidence/play.png
+2D	side-view canvas 2D	evidence/play.png

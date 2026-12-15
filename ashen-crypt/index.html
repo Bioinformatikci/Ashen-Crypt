@@ -1,0 +1,598 @@
+<!doctype html>
+<!-- PROTOTYPE - NOT FOR PRODUCTION -->
+<!-- Question: Pygame sürümünün dövüş hissi ve Ash Echo döngüsü tarayıcıda, ayarlanabilir değerlerle aynı şekilde çalışıyor mu? -->
+<!-- Date: 2026-11-18 -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ashen Crypt</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+  body { font-variant-numeric: tabular-nums; }
+  canvas { display: block; margin: 0 auto; }
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<script src="config.js"></script>
+<script src="gfx.js"></script>
+<script src="art.js"></script>
+<script src="enemy_art.js"></script>
+<script src="enemies.js"></script>
+<script src="game.js"></script>
+<script src="meta.js"></script>
+<script src="combat.js"></script>
+<script src="skulls_plus.js"></script>
+<script src="empower.js"></script>
+<script src="second_wind.js"></script>
+<script src="status.js"></script>
+<script src="skulls_v06a.js"></script>
+<script src="skulls_v06b.js"></script>
+<script src="weapons.js"></script>
+<script src="relics.js"></script>
+<script src="economy_v06.js"></script>
+<script src="rooms.js"></script>
+<script src="bosses.js"></script>
+<script src="enemies2.js"></script>
+<script src="audio.js"></script>
+<script src="anim.js"></script>
+<script src="anim_v06.js"></script>
+<script src="enemy_anim.js"></script>
+<script src="perf.js"></script>
+<script src="onboarding.js"></script>
+<script src="ending.js"></script>
+<script src="story.js"></script>
+<script src="hud_v06.js"></script>
+<script src="vfx.js"></script>
+<script>
+'use strict';
+// The one-shot's starter: only what the checks read. Keep the fixed step, the clock hook,
+// window.game and the play and figures scenes. Everything else is the game's own: replace
+// what is marked "the game", and draw every figure in the brief's look, in 2D or with three.js.
+
+// ---- Built to be checked ----------------------------------------------------------------
+const params = new URLSearchParams(location.search);
+const tune = new Proxy({}, { get: (_, k) => CONFIG[k].value }); // live: tune.speed is CONFIG.speed.value
+const STEP = 1 / 60;            // simulation step in seconds; motion is per second, never per frame
+const W = 960, H = 540;         // logical size (the pygame version's window)
+const PIXEL = false;            // pixel looks: whole-number scale, no smoothing
+const FONT = SERIF;             // the brief's look picks the type
+const TITLE = 'Ashen Crypt';
+const CONTROLS = [CONTROLS_LINE]; // the default line; the title and pause draw controlsLine() (current bindings)
+const clock = window.GAME_CLOCK || { now: () => performance.now() / 1000 }; // a check may inject one
+const CHEAP = params.get('render') === 'cheap'; // a headless shot or check: 3D draws cheap; players never see it
+let seed;
+function rng() { // mulberry32; every gameplay random call reads this, never Math.random
+  seed = (seed + 0x6D2B79F5) | 0;
+  let t = Math.imul(seed ^ (seed >>> 15), seed | 1);
+  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+}
+const events = []; // window.game.events: anything the game wants a run to see
+
+// ---- Screen ---------------------------------------------------------------------------
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d');
+let VIEW_SCALE = 1;
+function fit() { // fills the window at any size and pixel ratio
+  const k = Math.min(innerWidth / W, innerHeight / H);
+  const s = PIXEL ? Math.max(1, Math.floor(k)) : k;
+  // render scale is capped (render_scale_max); the room layer has its own, lower cap (perf.js)
+  const r = PIXEL ? 1 : Math.min(s * (devicePixelRatio || 1), CONFIG.render_scale_max.value);
+  canvas.width = Math.round(W * r); canvas.height = Math.round(H * r);
+  canvas.style.width = Math.round(W * s) + 'px'; canvas.style.height = Math.round(H * s) + 'px';
+  canvas.style.marginTop = Math.max(0, Math.floor((innerHeight - H * s) / 2)) + 'px';
+  canvas.style.imageRendering = PIXEL ? 'pixelated' : 'auto';
+  ctx.setTransform(r, 0, 0, r, 0, 0); ctx.imageSmoothingEnabled = !PIXEL; VIEW_SCALE = r;
+}
+addEventListener('resize', fit); fit();
+function clear(c) { ctx.fillStyle = c; ctx.fillRect(0, 0, W, H); }
+function text(s, x, y, size, c, align = 'center') {
+  ctx.fillStyle = c; ctx.font = `${size}px ${FONT}`; ctx.textAlign = align;
+  ctx.textBaseline = 'middle'; ctx.fillText(s, x, y);
+}
+
+// ---- Input: keys by position (event.code), OS key repeat ignored ------------------------
+const down = new Set(), hit = new Set(), rel = new Set();
+const pressed = code => hit.has(code); // true for one step after the key goes down
+const kbHeld = new Set(); // keys the keyboard itself holds, so a gamepad release never drops them
+let padLast = false;      // the last input came from a gamepad (menus show pad hints)
+
+// ---- Key remapping: physical key -> the logical (default) code the game reads -------------
+// The game only ever sees default codes (KeyJ = attack, ...). BIND says which physical key plays
+// each action. The rule, applied per physical key P on keydown (and mirrored on its keyup):
+//  1. For every action X bound to P, the game gets X's default code.
+//  2. P itself also reaches the game raw, unless P is bound to some action (rule 1 speaks for it)
+//     or P is the default key of an action that was moved to another key (it was taken over).
+//  Escape always reaches the game raw (it is pause and back everywhere); secondary keys (arrows,
+//  W, Shift, P) are not remappable and keep working unless bound to some other action.
+const BIND_ACTIONS = [ // [action, label, default code]
+  ['left', 'Move left', 'KeyA'], ['right', 'Move right', 'KeyD'], ['jump', 'Jump', 'Space'],
+  ['down', 'Crouch (hold)', 'KeyS'],
+  ['attack', 'Attack', 'KeyJ'], ['dodge', 'Dodge', 'KeyK'], ['swap', 'Swap skull', 'KeyL'],
+  ['special', 'Skill 1', 'KeyU'], ['skill2', 'Skill 2', 'KeyI'], ['rite', 'Skill 3 (Rite)', 'KeyO'],
+  ['empower', 'Empower (uses Ember)', 'KeyR'], ['flask', 'Heal (flask)', 'KeyE'], ['interact', 'Use / talk', 'KeyF'],
+  ['pause', 'Pause', 'Escape'],
+];
+const BIND_DEFAULT = Object.fromEntries(BIND_ACTIONS.map(([a, , c]) => [a, c]));
+const BIND = { ...BIND_DEFAULT };
+const BIND_VERSION = 2; // v0.8.2 layout: older saved key lists are dropped, so everyone gets the new defaults
+/** Keys that can never be bound: menu back/confirm, mute, settings, browser/system keys. */
+const BIND_RESERVED = new Set(['Escape', 'Enter', 'NumpadEnter', 'Tab', 'Backspace', 'KeyM', 'KeyO',
+  'MetaLeft', 'MetaRight', 'ContextMenu', 'CapsLock', 'F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8', 'F9', 'F10', 'F11', 'F12']);
+/** Logical codes one physical key sends to the game under the current bindings. */
+function keyTranslate(p) {
+  if (p === 'Escape') return ['Escape'];
+  const out = [];
+  let bound = false;
+  for (const [a, , d] of BIND_ACTIONS) if (BIND[a] === p) { bound = true; if (!out.includes(d)) out.push(d); }
+  const takenOver = BIND_ACTIONS.some(([a, , d]) => d === p && BIND[a] !== p);
+  if (!bound && !takenOver) out.push(p);
+  if (p === 'KeyO') out.push('MenuO'); // menus always open Settings with O, even where O is a skill
+  return out;
+}
+/** Binds an action to a physical key; an action already on that key takes the old one (a swap). */
+function bindSet(action, code) {
+  const old = BIND[action];
+  for (const [a] of BIND_ACTIONS) if (a !== action && BIND[a] === code) BIND[a] = old;
+  BIND[action] = code;
+}
+const KEY_NAMES = { Space: 'SPACE', ArrowLeft: '←', ArrowRight: '→', ArrowUp: '↑', ArrowDown: '↓',
+  Escape: 'ESC', ShiftLeft: 'L-SHIFT', ShiftRight: 'R-SHIFT', ControlLeft: 'L-CTRL', ControlRight: 'R-CTRL',
+  AltLeft: 'L-ALT', AltRight: 'R-ALT', Semicolon: ';', Quote: "'", Comma: ',', Period: '.', Slash: '/',
+  Backslash: '\\', BracketLeft: '[', BracketRight: ']', Minus: '-', Equal: '=', Backquote: '`', Enter: 'ENTER' };
+/** A short display name for a KeyboardEvent.code (KeyJ -> J, Space -> SPACE, ArrowLeft -> the arrow). */
+function keyName(code) {
+  if (!code) return '?';
+  if (KEY_NAMES[code]) return KEY_NAMES[code];
+  if (/^Key[A-Z]$/.test(code)) return code.slice(3);
+  if (/^Digit\d$/.test(code)) return code.slice(5);
+  if (code.startsWith('Numpad')) return 'NUM ' + code.slice(6).toUpperCase();
+  return code.toUpperCase();
+}
+/** The key the player now presses for the action whose default is defaultCode (for hints). */
+function keyLabelFor(defaultCode) {
+  const b = BIND_ACTIONS.find(([, , d]) => d === defaultCode);
+  return keyName(b ? BIND[b[0]] : defaultCode);
+}
+const PAD_NAMES = { 0: 'A', 1: 'B', 2: 'X', 3: 'Y', 4: 'LB', 5: 'RB', 6: 'LT', 7: 'RT', 8: 'VIEW', 9: 'START', 11: 'R3', 12: 'D-UP', 13: 'D-DOWN' };
+/** The gamepad button that sends defaultCode (per PAD_BUTTONS); left/right move is the stick (LS). */
+function padLabelFor(defaultCode) {
+  if (defaultCode === 'KeyA' || defaultCode === 'KeyD') return 'LS';
+  for (const i in PAD_NAMES) if (PAD_BUTTONS[i] && PAD_BUTTONS[i].includes(defaultCode)) return PAD_NAMES[i];
+  return null;
+}
+/** The keyboard controls line (title and pause) under the current bindings. */
+function controlsLine() {
+  const k = a => keyName(BIND[a]);
+  const mv = BIND.left === 'KeyA' && BIND.right === 'KeyD' ? 'A/D' : k('left') + '/' + k('right');
+  const pz = BIND.pause === 'Escape' ? 'ESC' : 'ESC/' + k('pause');
+  const sk = [k('special'), k('skill2'), k('rite')].join('/');
+  return `${mv} move   ${k('jump')} jump   ${k('down')} crouch   ${k('attack')} attack   ${k('dodge')} dodge   ${k('swap')} swap   ` +
+    `${sk} skills   ${k('empower')} empower   ${k('flask')} heal   ${k('interact')} use   ${pz} pause`;
+}
+let bindCapture = null;         // action waiting for a key on the Controls screen, or null
+let bindNote = '', bindNoteT = 0; // short message on the Controls screen ("reserved key", ...)
+const physSent = new Map();     // physical code -> logical codes its keydown sent (keyup mirrors it)
+addEventListener('keydown', e => {
+  startAudio(); padLast = false;
+  if (e.code === 'Space' || e.code.startsWith('Arrow') || e.code === 'Tab') e.preventDefault();
+  if (bindCapture) { // the Controls screen is listening: this key binds, the game never sees it
+    e.preventDefault();
+    if (e.repeat) return;
+    if (e.code === 'Escape') { bindCapture = null; sfx('swap'); return; }
+    if (BIND_RESERVED.has(e.code)) { bindNote = keyName(e.code) + ' is reserved'; bindNoteT = 1.6; sfx('deny'); return; }
+    bindSet(bindCapture, e.code); bindCapture = null; settingsSave(); sfx('pickup'); return;
+  }
+  if (e.repeat || physSent.has(e.code)) return;
+  const out = keyTranslate(e.code);
+  physSent.set(e.code, out);
+  for (const c of out) { if (!down.has(c)) hit.add(c); down.add(c); kbHeld.add(c); }
+});
+addEventListener('keyup', e => {
+  const out = physSent.get(e.code);
+  if (!out) return; // its keydown was a bind (or came before focus)
+  physSent.delete(e.code);
+  for (const c of out) {
+    if ([...physSent.values()].some(o => o.includes(c))) continue; // another held key still sends it
+    kbHeld.delete(c); if (!padHeld.has(c)) down.delete(c); rel.add(c);
+  }
+});
+addEventListener('pointerdown', () => startAudio());
+addEventListener('blur', () => { down.clear(); kbHeld.clear(); padHeld.clear(); physSent.clear(); });
+
+// ---- Gamepad (Standard mapping): polled once per step, synthesised into the same key codes ----
+// A: Space + Enter · B: KeyK · X: KeyJ · Y: KeyU (skill 1) · RT: KeyI (skill 2) · LT: KeyO (skill 3) · R3: KeyR (empower) · LB: KeyL · RB: KeyF · d-pad up: KeyE (heal) · Start: Escape
+// View/Back: PadSelect (opens settings from pause/title only) · d-pad/left stick: KeyA/KeyD, PadUp/PadDown
+const PAD_BUTTONS = { 0: ['Space', 'Enter'], 1: ['KeyK'], 2: ['KeyJ'], 3: ['KeyU'], 4: ['KeyL'], 5: ['KeyF'],
+  6: ['KeyO'], 7: ['KeyI'], 8: ['PadSelect'], 9: ['Escape'], 11: ['KeyR'], 12: ['PadUp', 'KeyE'], 13: ['PadDown', 'KeyS'], 14: ['KeyA'], 15: ['KeyD'] };
+const padHeld = new Set(); // codes the gamepad held last step
+let padNoteT = 0;          // s left on the "gamepad connected" note
+addEventListener('gamepadconnected', () => { padNoteT = 2.5; });
+function pollPad() {
+  let pads = [];
+  try { pads = navigator.getGamepads ? Array.from(navigator.getGamepads() || []) : []; } catch (e) { pads = []; }
+  const want = new Set(), dz = tune.ui_pad_deadzone;
+  for (const p of pads) {
+    if (!p || !p.connected) continue;
+    (p.buttons || []).forEach((b, i) => {
+      const on = b && (b.pressed || b.value > 0.5);
+      if (on && PAD_BUTTONS[i]) PAD_BUTTONS[i].forEach(c => want.add(c));
+    });
+    const ax = (p.axes && p.axes[0]) || 0, ay = (p.axes && p.axes[1]) || 0;
+    if (ax < -dz) want.add('KeyA'); else if (ax > dz) want.add('KeyD');
+    if (ay < -dz) want.add('PadUp'); else if (ay > dz) { want.add('PadDown'); if (ay > 0.6 && Math.abs(ay) > Math.abs(ax)) want.add('KeyS'); } // stick down also crouches
+  }
+  let fresh = false;
+  for (const c of want) if (!padHeld.has(c)) {
+    if (!down.has(c)) hit.add(c);
+    down.add(c); padHeld.add(c); fresh = true;
+  }
+  for (const c of [...padHeld]) if (!want.has(c)) {
+    padHeld.delete(c);
+    if (!kbHeld.has(c)) { down.delete(c); rel.add(c); }
+  }
+  if (fresh) { padLast = true; startAudio(); }
+}
+
+// ---- Audio: started on first input, mute on M --------------------------------------------
+let audio = null, muted = false;
+function startAudio() {
+  if (!audio) {
+    const ac = window.GAME_AUDIO || new (window.AudioContext || window.webkitAudioContext)(); // a check may inject one
+    const out = ac.createGain(); out.gain.value = muted ? 0 : tune.volume;
+    out.connect(ac.destination); audio = { ac, out }; emit('audioReady', audio);
+  }
+  if (audio.ac.state === 'suspended') audio.ac.resume();
+}
+function setMuted(m) { muted = m; if (audio) audio.out.gain.value = m ? 0 : tune.volume; }
+addEventListener('tune', () => setMuted(muted)); // the tweak panel (an add-on), when added, moved a value: the volume follows
+function tone(freq, dur, type = 'square', vol = 0.3) {
+  if (!audio || muted) return;
+  const t = audio.ac.currentTime, o = audio.ac.createOscillator(), g = audio.ac.createGain();
+  o.type = type; o.frequency.value = freq;
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  o.connect(g).connect(audio.out); o.start(t); o.stop(t + dur);
+}
+
+// ---- Sound: procedural blips through Web Audio (no files) --------------------------------
+function noise(dur, vol = 0.25, freq = 1200) {
+  if (!audio || muted) return;
+  const ac = audio.ac, n = Math.floor(ac.sampleRate * dur), buf = ac.createBuffer(1, n, ac.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = (vrand() * 2 - 1) * (1 - i / n);
+  const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+  s.buffer = buf; f.type = 'lowpass'; f.frequency.value = freq; g.gain.value = vol;
+  s.connect(f).connect(g).connect(audio.out); s.start();
+}
+const SFX = {
+  attack: () => noise(0.07, 0.12, 2500), hit: () => { noise(0.08, 0.3, 1800); tone(140, 0.08, 'square', 0.12); },
+  block: () => tone(900, 0.06, 'triangle', 0.2), dodge: () => noise(0.12, 0.1, 600), jump: () => tone(320, 0.08, 'sine', 0.12),
+  hurt: () => { tone(110, 0.2, 'sawtooth', 0.2); noise(0.12, 0.25, 900); }, enemy_die: () => { tone(220, 0.25, 'triangle', 0.18); tone(110, 0.35, 'sine', 0.15); },
+  death: () => { tone(98, 1.2, 'sawtooth', 0.2); tone(73, 1.4, 'sine', 0.2); }, souls: () => { tone(660, 0.15, 'sine', 0.15); tone(990, 0.25, 'sine', 0.12); },
+  pickup: () => { tone(523, 0.12, 'triangle', 0.18); tone(784, 0.25, 'triangle', 0.15); }, bonfire: () => noise(0.6, 0.15, 500),
+  levelup: () => { tone(440, 0.1, 'triangle', 0.15); tone(660, 0.2, 'triangle', 0.15); }, deny: () => tone(120, 0.1, 'square', 0.1),
+  clear: () => tone(587, 0.3, 'sine', 0.15), door: () => noise(0.25, 0.12, 400), swap: () => tone(480, 0.07, 'square', 0.1),
+  resonance: () => { tone(880, 0.2, 'sine', 0.18); tone(1320, 0.3, 'sine', 0.1); }, special: () => noise(0.2, 0.2, 1400),
+  slam: () => { tone(60, 0.3, 'sine', 0.35); noise(0.3, 0.3, 500); }, heal: () => tone(392, 0.4, 'sine', 0.15),
+  boss_die: () => { tone(55, 1.5, 'sawtooth', 0.25); noise(1.0, 0.3, 700); }, victory: () => { [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.6 + i * 0.2, 'triangle', 0.12)); },
+};
+function sfx(name) { if (typeof playSfx === 'function' && playSfx(name)) return; const f = SFX[name]; if (f) f(); }
+
+// ---- Settings: volumes, screen shake, fullscreen; saved apart from the run save (meta.js) ------
+const SETTINGS_KEY = 'ashen-crypt-settings';
+const SETTINGS = [ // a row is a CONFIG slider (key) or an action (act)
+  { label: 'Master volume', key: 'volume' },
+  { label: 'Music volume', key: 'au_music_volume' },
+  { label: 'Effects volume', key: 'au_sfx_volume' },
+  { label: 'Screen shake', key: 'shake_scale' },
+  { label: 'Fullscreen', act: 'fullscreen' },
+  { label: 'Controls', act: 'controls' },
+  { label: 'Back', act: 'back' },
+];
+/** Reads the saved settings into CONFIG (clamped to each key's range) and the mute flag. */
+function settingsLoad() {
+  let s = null;
+  try { s = JSON.parse(localStorage.getItem(SETTINGS_KEY) || 'null'); } catch (e) { s = null; }
+  if (!s || typeof s !== 'object') return;
+  for (const it of SETTINGS) {
+    const v = it.key && s[it.key];
+    if (typeof v === 'number' && isFinite(v)) { const c = CONFIG[it.key]; c.value = Math.min(c.max, Math.max(c.min, v)); }
+  }
+  if (typeof s.muted === 'boolean') muted = s.muted;
+  if (typeof s.dev === 'boolean' && !devMode) devMode = s.dev;
+  if (s.bind && typeof s.bind === 'object' && s.bindV === BIND_VERSION) { // only known actions, only bindable string codes
+    for (const [a] of BIND_ACTIONS) {
+      const c = s.bind[a];
+      if (typeof c === 'string' && c && (!BIND_RESERVED.has(c) || c === BIND_DEFAULT[a])) bindSet(a, c);
+    }
+  }
+}
+/** Writes the current settings; storage failures (private mode, quota) are ignored. */
+function settingsSave() {
+  const s = { muted, dev: devMode, bindV: BIND_VERSION, bind: { ...BIND } };
+  for (const it of SETTINGS) if (it.key) s[it.key] = CONFIG[it.key].value;
+  try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(s)); } catch (e) { /* not saved */ }
+}
+/** Moves a slider row one step (dir -1/+1); returns true when the value changed. */
+function settingsNudge(it, dir) {
+  const c = CONFIG[it.key];
+  const nv = Math.min(c.max, Math.max(c.min, +(Math.round(c.value / c.step + dir) * c.step).toFixed(4)));
+  if (nv === c.value) return false;
+  c.value = nv; setMuted(muted); settingsSave(); return true;
+}
+const isFullscreen = () => !!document.fullscreenElement;
+function toggleFullscreen() {
+  try {
+    const p = isFullscreen() ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+    if (p && p.catch) p.catch(() => {});
+  } catch (e) { /* not allowed here */ }
+}
+settingsLoad(); // before the first frame and before audio starts
+
+// Menu navigation: a press moves once; a held direction repeats after a delay.
+const MENU_UP = ['KeyW', 'ArrowUp', 'PadUp'], MENU_DOWN = ['KeyS', 'ArrowDown', 'PadDown'];
+const MENU_LEFT = ['KeyA', 'ArrowLeft'], MENU_RIGHT = ['KeyD', 'ArrowRight'];
+const menuRep = { v: { dir: 0, t: 0 }, h: { dir: 0, t: 0 } };
+function menuRepeat(slot, neg, pos, dt) {
+  const r = menuRep[slot];
+  const tap = (neg.some(pressed) ? -1 : 0) + (pos.some(pressed) ? 1 : 0);
+  const held = (neg.some(c => down.has(c)) ? -1 : 0) + (pos.some(c => down.has(c)) ? 1 : 0);
+  if (tap) { r.dir = tap; r.t = -tune.ui_menu_repeat_delay; return tap; }
+  if (!held || held !== r.dir) { r.dir = held; r.t = -tune.ui_menu_repeat_delay; return 0; }
+  r.t += dt;
+  if (r.t >= tune.ui_menu_repeat_rate) { r.t -= tune.ui_menu_repeat_rate; return held; }
+  return 0;
+}
+let settingsFrom = 'title', settingsSel = 0;
+function openSettings(from) { settingsFrom = from; settingsSel = 0; menuRep.v.dir = menuRep.h.dir = 0; scene = 'settings'; }
+function drawSettings() {
+  const pw = 520, ph = 400, px = W / 2 - pw / 2, py = H / 2 - ph / 2 - 8, accent = [170, 150, 190];
+  artPanel(px, py, pw, ph, accent);
+  artText('SETTINGS', 'bold 30px ' + SERIF, PAL.TEXT, W / 2, py + 38, 255, 'center', 10);
+  artDivider(W / 2, py + 62, 320, accent, 200);
+  const bx = px + 236, bw = 172, vx = px + pw - 44;
+  SETTINGS.forEach((it, i) => {
+    const y = py + 100 + i * 38, sel = i === settingsSel;
+    if (sel) {
+      rect([255, 255, 255], px + 26, y - 16, pw - 52, 32, 0, 6, 16);
+      rect(PAL.GOLD, px + 26, y - 16, pw - 52, 32, 1, 6, 90);
+      poly(PAL.GOLD, [[px + 36, y - 5], [px + 41, y], [px + 36, y + 5]], 0, 255);
+    }
+    artText(it.label, 'bold 15px ' + SERIF, sel ? PAL.GOLD : PAL.TEXT, px + 50, y, 255, 'left');
+    if (it.key) {
+      const c = CONFIG[it.key], k = (c.value - c.min) / (c.max - c.min);
+      rect([14, 11, 18], bx, y - 4, bw, 8, 0, 4, 255);
+      if (k > 0) rect(sel ? PAL.GOLD : [176, 160, 140], bx, y - 4, Math.max(8, bw * k), 8, 0, 4, 255);
+      rect([86, 78, 96], bx, y - 4, bw, 8, 1, 4, 255);
+      rect(sel ? PAL.TEXT : [200, 190, 180], bx + bw * k - 4, y - 8, 8, 16, 0, 3, 255);
+      textC(Math.round(c.value * 100) + '%', 'bold 14px ' + SANS, sel ? PAL.TEXT : PAL.MUTED, vx, y, 255, 'right');
+    } else if (it.act === 'fullscreen') {
+      textC(isFullscreen() ? 'On' : 'Off', 'bold 14px ' + SANS, sel ? PAL.TEXT : PAL.MUTED, vx, y, 255, 'right');
+    } else if (it.act === 'controls') {
+      textC('\u203a', 'bold 18px ' + SANS, sel ? PAL.TEXT : PAL.MUTED, vx, y - 1, 255, 'right');
+    }
+  });
+  const hint = padLast ? 'D-PAD select   STICK change   A toggle   B back' : 'W/S select   A/D change   ENTER toggle   ESC back';
+  artControls(hint, W / 2, py + ph - 28, 230);
+}
+
+// ---- Controls: rebind keys (opened from Settings; returns there) -------------------------------
+const CONTROLS_ROWS = [...BIND_ACTIONS.map(([a, l]) => ({ act: a, label: l })), { label: 'Reset to defaults', act: '_reset' }, { label: 'Back', act: '_back' }];
+let controlsSel = 0;
+function openControls() { controlsSel = 0; bindCapture = null; bindNoteT = 0; menuRep.v.dir = menuRep.h.dir = 0; scene = 'controls'; }
+function drawControls() {
+  const pw = 520, ph = 504, px = W / 2 - pw / 2, py = H / 2 - ph / 2, accent = [170, 150, 190], rh = 24;
+  artPanel(px, py, pw, ph, accent);
+  artText('CONTROLS', 'bold 28px ' + SERIF, PAL.TEXT, W / 2, py + 34, 255, 'center', 10);
+  artDivider(W / 2, py + 56, 320, accent, 200);
+  const vx = px + pw - 44;
+  CONTROLS_ROWS.forEach((it, i) => {
+    const y = py + 84 + i * rh + (i >= BIND_ACTIONS.length ? 8 : 0), sel = i === controlsSel;
+    if (sel) {
+      rect([255, 255, 255], px + 26, y - 13, pw - 52, 26, 0, 6, 16);
+      rect(PAL.GOLD, px + 26, y - 13, pw - 52, 26, 1, 6, 90);
+      poly(PAL.GOLD, [[px + 36, y - 5], [px + 41, y], [px + 36, y + 5]], 0, 255);
+    }
+    artText(it.label, 'bold 15px ' + SERIF, sel ? PAL.GOLD : PAL.TEXT, px + 50, y, 255, 'left');
+    if (BIND[it.act]) {
+      if (bindCapture === it.act) {
+        const a = 150 + 105 * Math.abs(Math.sin(titleT * 4));
+        textC('press a key\u2026', 'italic 14px ' + SERIF, PAL.GOLD, vx, y, a, 'right');
+      } else {
+        const l = keyName(BIND[it.act]), kw = Math.max(18, artTextW(l, 'bold 12px ' + SANS) + 10);
+        artKeycap(vx - kw, y, l, sel ? 255 : 200);
+        if (BIND[it.act] !== BIND_DEFAULT[it.act]) textC('default ' + keyName(BIND_DEFAULT[it.act]), '12px ' + SANS, PAL.MUTED, vx - kw - 10, y, 200, 'right');
+      }
+    }
+  });
+  if (bindNoteT > 0) textC(bindNote, 'bold 13px ' + SANS, PAL.EMBER, W / 2, py + ph - 52, 255 * Math.min(1, bindNoteT / 0.3));
+  const hint = bindCapture ? 'ESC cancel'
+    : padLast ? 'D-PAD select   A rebind (keyboard)   B back' : 'W/S select   ENTER rebind   ESC back';
+  artControls(hint, W / 2, py + ph - 26, 230);
+}
+
+// ---- Scenes ----------------------------------------------------------------------------
+// title · play (the run: its own modes play/dead/bonfire/victory) · pause · figures.
+/** The mode row under the title prompt: A/D (or left/right) switches normal and developer mode. */
+function drawModePick() {
+  const y = 356, w = 250, c = devMode ? PAL.EMBER : PAL.GOLD, b = 2 * Math.sin(titleT * 3);
+  rect(PAL.BLACK, W / 2 - w / 2, y - 15, w, 30, 0, 8, 150); rect(c, W / 2 - w / 2, y - 15, w, 30, 1.2, 8, 170);
+  artText(devMode ? 'DEVELOPER MODE' : 'NORMAL MODE', 'bold 14px ' + SANS, c, W / 2, y, 255, 'center', 2);
+  for (const d of [-1, 1]) { const x = W / 2 + d * (w / 2 - 16 + b); poly(c, [[x + d * 5, y], [x - d * 3, y - 6], [x - d * 3, y + 6]]); }
+  textC(devMode ? 'every enemy and boss falls in one hit; progress is not saved' : padLast ? 'LEFT / RIGHT: change mode' : 'A / D: change mode', '12px ' + SANS, PAL.MUTED, W / 2, y + 23, 230);
+}
+let scene, state, run = null, runs = 0, titleT = 0;
+function reset() {
+  seed = (Number(params.get('seed')) || CONFIG.seed) + runs * 7919; runs++;
+  run = new Game(sfx); run.newRun();
+  // Dev views for checks (players never type these): ?warp=<depth>,<roomKind> and ?give=<skull>,<skull>
+  const warp = params.get('warp'), give = params.get('give');
+  if (give) { run.skulls = give.split(',').slice(0, 2); run.skullIdx = 0; run.player.restore(); }
+  if (warp && runs === 1) {
+    const [d, k] = warp.split(','); run.depth = Number(d) || 1; run.rooms = generateFloor(run.depth, run.skulls);
+    const i = run.rooms.findIndex(r => r.kind === k); run.enterRoom(i >= 0 ? i : 0);
+  }
+  state = {}; syncState();
+}
+function syncState() {
+  if (!run || !run.player) return;
+  Object.assign(state, { t: run.time, mode: run.mode, depth: run.depth, room: run.roomIdx, rooms: run.rooms.length,
+    roomKind: run.room.kind, souls: run.souls, hp: run.player.hp, maxHp: run.player.maxHp, enemies: run.enemies.length,
+    skulls: run.skulls.slice(), kills: run.kills, deaths: run.deaths, won: run.mode === 'victory', score: run.souls,
+    gained: run.mode === 'victory' ? 'The crypt falls silent' : '' });
+}
+function beginFrame() { G = ctx; ctx.setTransform(VIEW_SCALE, 0, 0, VIEW_SCALE, 0, 0); clear('#000'); }
+const FIG_KINDS = [['hollow', 'Hollow'], ['archer', 'Archer'], ['knight', 'Knight'], ['wisp', 'Ash Wisp'], ['reassembler', 'Reassembler'], ['priest', 'Pyre Priest'], ['mourner', 'Mourner']];
+let figs = null;
+const scenes = {
+  figures: {
+    update(dt) { titleT += dt; },
+    draw() {
+      beginFrame(); drawBackground(0, titleT, 1);
+      if (!figs) figs = { en: FIG_KINDS.map(([k], i) => makeEnemy(k, 60 + i * 120, 320, 1)), boss: makeEnemy('kiln', 300, 495, 1) };
+      figs.en.forEach((e, i) => { if (e.kind === 'wisp') { e.rect.y = 250; } e.draw(0); textC(FIG_KINDS[i][1], 'bold 15px ' + SANS, PAL.TEXT, e.rect.centerx, 345); });
+      ['wanderer', 'shade', 'warden'].forEach((k, i) => {
+        const s = SK(k), r = new R(560 + i * 140, 443, 28, 52);
+        drawPlayer(r, 1, k, s.color, null, 0, 0, s.special, s.reach, false);
+        textC(s.name, 'bold 15px ' + SANS, PAL.TEXT, r.centerx, 515);
+      });
+      EXTRA_FIGURES.forEach((f, i) => { if (!f.obj) f.obj = f.make(); const o = f.obj, x = 70 + (i % 7) * 136, yb = 112 + Math.floor(i / 7) * 118; o.rect.x = x - Math.floor(o.rect.w / 2); o.rect.bottom = yb; o.draw(0); textC(f.name, 'bold 13px ' + SANS, PAL.TEXT, x, yb + 14); });
+      figs.boss.rect.x = 120; figs.boss.draw(0); textC('The Kiln Matron (boss)', 'bold 15px ' + SANS, PAL.TEXT, 195, 515);
+    },
+  },
+  title: {
+    update(dt) {
+      titleT += dt; emit('titleTick', dt);
+      if (pressed('MenuO') || pressed('PadSelect')) openSettings('title');
+      else if (['KeyA', 'KeyD', 'ArrowLeft', 'ArrowRight'].some(pressed)) { devMode = !devMode; settingsSave(); sfx('swap'); }
+      else if (pressed('Enter') || pressed('Space')) { reset(); scene = 'play'; }
+    },
+    draw(hints = true) {
+      beginFrame();
+      const m = typeof META === 'object' && META && META.runs ? `Embers ${META.embers}   ·   Best depth ${META.bestDepth}   ·   Runs ${META.runs}` : '';
+      artDrawTitle(titleT, controlsLine(), m);
+      if (hints) drawModePick();
+      if (hints) { // settings (and, on a keyboard, erase-save) hint under the prompt
+        const f = '13px ' + SANS, items = padLast ? [['VIEW', 'settings']] : [['O', 'settings'], ['DEL', 'erase save']];
+        const capW = l => Math.max(18, artTextW(l, 'bold 12px ' + SANS) + 10);
+        let w = 0; for (const [k, l] of items) w += capW(k) + 6 + artTextW(l, f) + 22; w -= 22;
+        let x = W / 2 - w / 2; const y = 402;
+        for (const [k, l] of items) { x += artKeycap(x, y, k, 200) + 6; textC(l, f, PAL.MUTED, x, y, 200, 'left'); x += artTextW(l, f) + 22; }
+      }
+    },
+  },
+  play: {
+    update(dt) {
+      const go = run.input([...hit], [...rel]);
+      if (go === 'pause') { scene = 'pause'; return; }
+      if (go === 'title') { scene = 'title'; return; }
+      run.update(dt, c => down.has(c)); syncState();
+    },
+    draw() {
+      beginFrame();
+      let ox = 0, oy = 0;
+      if (run.shake > 0) { ox = vuniform(-1, 1) * run.shake * 0.6; oy = vuniform(-1, 1) * run.shake * 0.6; }
+      ctx.save(); ctx.translate(ox, oy); run.draw(); ctx.restore();
+    },
+  },
+  pause: {
+    update() {
+      if (pressed('Escape') || pressed('KeyP')) scene = 'play';
+      else if (pressed('MenuO') || pressed('PadSelect')) openSettings('pause');
+      else if (pressed('KeyQ')) scene = 'title';
+    },
+    draw() {
+      scenes.play.draw(); run.drawPause(controlsLine());
+    },
+  },
+  settings: { // reached from pause or title; returns there
+    update(dt) {
+      if (settingsFrom === 'title') titleT += dt;
+      if (pressed('Escape') || pressed('KeyP') || pressed('Backspace') || pressed('KeyK')) { scene = settingsFrom; sfx('swap'); return; }
+      const n = SETTINGS.length, v = menuRepeat('v', MENU_UP, MENU_DOWN, dt);
+      if (v) { settingsSel = (settingsSel + v + n) % n; sfx('swap'); }
+      const it = SETTINGS[settingsSel], h = menuRepeat('h', MENU_LEFT, MENU_RIGHT, dt);
+      const ok = pressed('Enter') || pressed('Space'); // the pad's A sends both: act once
+      if (it.key) { if (h && settingsNudge(it, h)) sfx(it.key === 'au_music_volume' ? 'swap' : 'pickup'); }
+      else if (it.act === 'fullscreen') { if (ok || MENU_LEFT.some(pressed) || MENU_RIGHT.some(pressed)) { toggleFullscreen(); sfx('swap'); } }
+      else if (it.act === 'controls' && ok) { openControls(); sfx('swap'); }
+      else if (it.act === 'back' && ok) { scene = settingsFrom; sfx('swap'); }
+    },
+    draw() {
+      if (settingsFrom === 'pause') { scenes.play.draw(); rect(PAL.BLACK, 0, 0, W, H, 0, 0, 170); }
+      else { scenes.title.draw(false); rect(PAL.BLACK, 0, 0, W, H, 0, 0, 215); }
+      drawSettings();
+    },
+  },
+  controls: { // the key list; Enter on an action listens for its new key (keydown handler binds it)
+    update(dt) {
+      titleT += dt; // the title backdrop animates and the "press a key" prompt pulses
+      bindNoteT = Math.max(0, bindNoteT - dt);
+      if (bindCapture) { if (pressed('KeyK') || pressed('PadSelect')) bindCapture = null; return; } // pad B cancels
+      if (pressed('Escape') || pressed('Backspace') || pressed('KeyK')) { scene = 'settings'; sfx('swap'); return; }
+      const n = CONTROLS_ROWS.length, v = menuRepeat('v', MENU_UP, MENU_DOWN, dt);
+      if (v) { controlsSel = (controlsSel + v + n) % n; sfx('swap'); }
+      const it = CONTROLS_ROWS[controlsSel], ok = pressed('Enter') || pressed('Space');
+      if (!ok) return;
+      if (it.act === '_back') { scene = 'settings'; sfx('swap'); }
+      else if (it.act === '_reset') { Object.assign(BIND, BIND_DEFAULT); settingsSave(); bindNote = 'Controls reset to defaults'; bindNoteT = 1.6; sfx('pickup'); }
+      else { bindCapture = it.act; sfx('swap'); }
+    },
+    draw() {
+      if (settingsFrom === 'pause') { scenes.play.draw(); rect(PAL.BLACK, 0, 0, W, H, 0, 0, 190); }
+      else { scenes.title.draw(false); rect(PAL.BLACK, 0, 0, W, H, 0, 0, 225); }
+      drawControls();
+    },
+  },
+};
+
+// ---- Loop: fixed step, frame time clamped ---------------------------------------------
+function step() {
+  pollPad(); padNoteT = Math.max(0, padNoteT - STEP);
+  if (pressed('KeyM')) { setMuted(!muted); settingsSave(); hit.delete('KeyM'); }
+  scenes[scene].update(STEP); hit.clear(); rel.clear();
+}
+let last, acc = 0, ALPHA = 1; // ALPHA: how far the frame is between the last two steps
+function tick() {
+  const now = clock.now();
+  acc += Math.min(now - last, 0.25); last = now; // a stall never fast-forwards the game
+  while (acc >= STEP) { step(); acc -= STEP; }
+  ALPHA = acc / STEP; // draw between steps, so the view never judders
+  drawFrame();
+}
+function drawFrame() {
+  scenes[scene].draw();
+  if (padNoteT > 0) { // brief "gamepad connected" note, top centre
+    const a = 255 * Math.min(1, padNoteT / 0.5), f = 'bold 13px ' + SANS, w = artTextW('Gamepad connected', f) + 32;
+    rect(PAL.BLACK, W / 2 - w / 2, 62, w, 26, 0, 13, a * 0.6); // below the room map and floor name
+    textC('Gamepad connected', f, PAL.TEXT, W / 2, 75, a);
+  }
+}
+function frame() { tick(); requestAnimationFrame(frame); }
+// A headless browser on a time budget runs timers but almost no animation frames: a timer
+// ticks when no frame has come for 100 ms on a visible page; a hidden tab stays paused.
+function timer() { if (document.visibilityState === 'visible' && clock.now() - last > 0.1) tick(); }
+
+// ---- What a check can read and drive (?manual=1 stops the loop; players never see it) ----
+window.game = {
+  get scene() { return scene; },
+  get state() { return state; },
+  press(code) { hit.add(code); },
+  hold(code, on) { if (on) { if (!down.has(code)) hit.add(code); down.add(code); } else { down.delete(code); rel.add(code); } },
+  get events() { return events; }, // the loop steps; a check empties it
+  step(n = 1, draw = true, alpha = 1) {
+    for (let i = 0; i < n; i++) step();
+    if (draw) { ALPHA = alpha; drawFrame(); }
+  },
+};
+
+G = ctx;
+reset();
+scene = params.get('scene') || 'title';
+last = clock.now();
+if (params.get('manual') === '1') drawFrame();
+else { requestAnimationFrame(frame); setInterval(timer, 50); }
+</script>
+</body>
+</html>
