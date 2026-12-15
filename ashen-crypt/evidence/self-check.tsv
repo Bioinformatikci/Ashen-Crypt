@@ -1,0 +1,46 @@
+time	2026-11-20 18:20:24
+keep	lines	0	pinned	0
+briefword	souls	unlisted
+briefword	2D	unlisted
+checklist	L1	unlisted	-	Look: karanlık mor-gri gotik mahzen; paralaks sütun/kemer katmanları, yükselen kor zerreleri, meşalelerin sıcak haleleri. Oyuncu hep en açık renk (kemik beyazı), düşmanlar mat mor-gri, tehlike turuncu/kırmızı. Telegraph dili: beyaz göz = normal saldırı, turuncu göz = ağır, kırmızı zemin alanı = alan saldırısı. Her figür kodla çizilmiş (orijinal `art.py`/`enemy_art.py` birebir taşınır); emoji yok, düz daire yok.	
+checklist	L2	unlisted	-	References: kendi pygame sürümü (`rougelike/`); tür referansı Dark Souls (bonfire, ruhları geri alma) ve Skul (kafa değiştirme) — değer, imza değil.	
+checklist	L3	unlisted	-	View: 2D · Camera: yandan, oyuncuyu bakış yönüne 60 px önden takip eden yumuşak yatay kamera, 960×540.	
+checklist	F1	unlisted	-	Oyuncu hareketi ve game feel: coyote time, jump buffer, değişken zıplama, düşüş yerçekimi, apex hang, input buffer, dodge i-frame, dodge-cancel, hitstop, ekran sarsıntısı, hasar sayıları	
+checklist	F2	unlisted	-	3 kafa (Wanderer/Ember Slash, Shade/çift zıplama + Phantom Dash, Warden/Grave Slam) + kafa değiştirme + Marrow Resonance	
+checklist	F3	unlisted	-	7 düşman türü, her biri farklı saldırıyla: Hollow, Archer, Knight, Ash Wisp, Reassembler, Pyre Priest, Mourner	
+checklist	F4	unlisted	-	Kiln Matron boss'u (Bellows Breath, Slag Rain, Kiln Slam, faz 2 "WEAK" penceresi)	
+checklist	F5	unlisted	-	Kat üretimi: rest → combat → treasure → combat → rest → combat → boss, 3 kat, kat isimleri, oda haritası	
+checklist	F6	unlisted	-	Bonfire: dinlen, seviye al, şişe (heal) sistemi	
+checklist	F7	unlisted	-	Ash Echo ölüm döngüsü	
+checklist	F8	unlisted	-	Ekranlar: başlık, pause, ölüm, bonfire menüsü, zafer · Web Audio prosedürel ses + mute *(guessed)*	
+checklist	S1	unlisted	-	kafa değiştirme · in the slice	
+checklist	S2	unlisted	-	bonfire / seviye · in the slice	
+checklist	S3	unlisted	-	Ash Echo · in the slice	
+checklist	S4	unlisted	-	boss · in the slice	
+checklist	S5	unlisted	-	ses · thin stand-in *(guessed)*	
+checklist	M1	unlisted	-	Başlık ekranı → Enter.	
+checklist	M2	unlisted	-	Bonfire odasında doğarsın; kontroller ekranın altında.	
+checklist	M3	unlisted	-	Sağa yürü, kapıdan ilk dövüş odasına geç: 2-3 Hollow/Archer.	
+checklist	M4	unlisted	-	Gözü beyaz parlayan Hollow'a dodge at, J ile kes, ruhlar sayaçta artar.	
+checklist	M5	unlisted	-	Oda temizlenince "The way is open", kapı açılır.	
+checklist	M6	unlisted	-	Bir ölümde "YOU DIED" → bonfire'da doğ → öldüğün odaya dön: kendi kül hayaletin son hareketlerini tekrar ediyor (hook'un ilk karşılığı).	
+checklist	C1	unlisted	-	İlk dövüş odasında 2-3 düşman; Archer oku + Hollow saldırısı birlikte gelince bir dakika içinde gerçek baskı.	
+checklist	C2	unlisted	-	Ölüm: ruhlar Ash Echo'da kalır, ona ulaşmadan tekrar ölürsen sonsuza dek gider.	
+checklist	C3	unlisted	-	Derinlikle düşman HP +%35, hasar +%20; kat 2'de Knight, Mourner, Pyre Priest eklenir.	
+checklist	C4	unlisted	-	Her kat sonunda Kiln Matron boss'u, <%50 HP'de faz 2.	
+conflict	ses	thin stand-in	F8	ekranlar: başlık, pause, ölüm, bonfire menüsü, zafer · web audio prosedürel ses + mute *(guessed)*
+browser	HeadlessChrome/153.0.8010.12
+scene	play	0	title
+scene	play	1	play
+digits	log	bold 30px Georgia, "Times New Roman", serif	tabular	0
+digits	log	bold 14px system-ui, "Segoe UI", Arial, sans-serif	tabular	0
+measure	step-time	play	0.022	1.500	350
+lane	play	stop	5.8	191
+uncaught	play	0
+text	play	canvas	128,643,413,663	32.0	3.67	inside	Wanderer  ·  [U] Ember Slash
+text	play	canvas	1178,30,1195,56	50.0	12.17	inside	0
+text	play	canvas	1157,69,1217,83	26.0	5.33	inside	SOULS
+text	play	canvas	545,52,736,71	26.0	5.34	inside	Floor 1 · The Ossuary
+screen	play	drawn
+shot	play	prototypes/ashen-crypt/evidence/play.png
+responds	changed	4

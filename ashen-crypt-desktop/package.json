@@ -1,0 +1,46 @@
+{
+  "name": "ashen-crypt",
+  "productName": "Ashen Crypt",
+  "version": "0.9.0",
+  "description": "Ashen Crypt — 2D action roguelite",
+  "main": "main.js",
+  "author": "Ashen Crypt",
+  "license": "UNLICENSED",
+  "scripts": {
+    "sync": "node sync-game.js",
+    "start": "npm run sync && electron .",
+    "dist:linux": "npm run sync && electron-builder --linux AppImage",
+    "dist:win": "npm run sync && electron-builder --win portable"
+  },
+  "build": {
+    "appId": "local.ashencrypt.game",
+    "productName": "Ashen Crypt",
+    "files": [
+      "main.js",
+      "build/icon.png",
+      "game/**/*"
+    ],
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "linux": {
+      "target": "AppImage",
+      "category": "Game",
+      "icon": "build/icon.png",
+      "artifactName": "AshenCrypt-${version}.AppImage"
+    },
+    "win": {
+      "target": "portable",
+      "icon": "build/icon.ico",
+      "artifactName": "AshenCrypt-${version}.exe",
+      "signAndEditExecutable": false
+    },
+    "afterPack": "build/after-pack.js"
+  },
+  "devDependencies": {
+    "electron": "33.2.1",
+    "electron-builder": "25.1.8",
+    "resedit": "^3.1.1"
+  }
+}

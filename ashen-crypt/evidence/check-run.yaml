@@ -1,0 +1,145 @@
+# The one-shot's small check (check-run/1).
+# Written by one-shot-check.sh --record: the results are /prototype's reading of
+# evidence/self-check.tsv; never edited by hand.
+kind: check-run/1
+engine: web
+browser: "HeadlessChrome/153.0.8010.12"
+time: "2026-11-20 18:20:24"
+checks:
+  - id: boots
+    result: pass
+    evidence:
+      - "evidence/self-check.tsv"
+  - id: shot
+    result: pass
+    evidence:
+      - "evidence/play.png"
+  - id: outlines
+    result: pass
+    evidence:
+      - "evidence/figures.png"
+  - id: brief-words
+    result: pass
+    evidence:
+      - "evidence/brief-words.tsv"
+  - id: emoji
+    result: pass
+    evidence:
+      - "evidence/self-check.tsv"
+  - id: nearest-game
+    result: pass
+    evidence:
+      - "evidence/nearest-game.txt"
+brief_checklist:
+  - id: L1
+    result: pass
+    evidence: "evidence/play.png"
+    item: "Look: karanlık mor-gri gotik mahzen; paralaks sütun/kemer katmanları, yükselen kor zerreleri, meşalelerin sıcak haleleri. Oyuncu hep en açık renk (kemik beyazı), düşmanlar mat mor-gri, tehlike turuncu/kırmızı. Telegraph dili: beyaz göz = normal saldırı, turuncu göz = ağır, kırmızı zemin alanı = alan saldırısı. Her figür kodla çizilmiş (orijinal `art.py`/`enemy_art.py` birebir taşınır); emoji yok, düz daire yok."
+  - id: L2
+    result: pass
+    evidence: "evidence/figures.png"
+    item: "References: kendi pygame sürümü (`rougelike/`); tür referansı Dark Souls (bonfire, ruhları geri alma) ve Skul (kafa değiştirme) — değer, imza değil."
+  - id: L3
+    result: pass
+    evidence: "evidence/play.png"
+    item: "View: 2D · Camera: yandan, oyuncuyu bakış yönüne 60 px önden takip eden yumuşak yatay kamera, 960×540."
+  - id: F1
+    result: pass
+    evidence: "game.js:194"
+    item: "Oyuncu hareketi ve game feel: coyote time, jump buffer, değişken zıplama, düşüş yerçekimi, apex hang, input buffer, dodge i-frame, dodge-cancel, hitstop, ekran sarsıntısı, hasar sayıları"
+  - id: F2
+    result: pass
+    evidence: "game.js:145"
+    item: "3 kafa (Wanderer/Ember Slash, Shade/çift zıplama + Phantom Dash, Warden/Grave Slam) + kafa değiştirme + Marrow Resonance"
+  - id: F3
+    result: pass
+    evidence: "evidence/figures.png"
+    item: "7 düşman türü, her biri farklı saldırıyla: Hollow, Archer, Knight, Ash Wisp, Reassembler, Pyre Priest, Mourner"
+  - id: F4
+    result: pass
+    evidence: "evidence/figures.png"
+    item: "Kiln Matron boss'u (Bellows Breath, Slag Rain, Kiln Slam, faz 2 \"WEAK\" penceresi)"
+  - id: F5
+    result: pass
+    evidence: "game.js:361"
+    item: "Kat üretimi: rest → combat → treasure → combat → rest → combat → boss, 3 kat, kat isimleri, oda haritası"
+  - id: F6
+    result: pass
+    evidence: "game.js:419"
+    item: "Bonfire: dinlen, seviye al, şişe (heal) sistemi"
+  - id: F7
+    result: pass
+    evidence: "game.js:252"
+    item: "Ash Echo ölüm döngüsü"
+  - id: F8
+    result: pass
+    evidence: "index.html:1"
+    item: "Ekranlar: başlık, pause, ölüm, bonfire menüsü, zafer · Web Audio prosedürel ses + mute (thin stand-in) *(guessed)*"
+  - id: S1
+    result: pass
+    evidence: "game.js:145"
+    item: "kafa değiştirme · in the slice"
+  - id: S2
+    result: pass
+    evidence: "game.js:419"
+    item: "bonfire / seviye · in the slice"
+  - id: S3
+    result: pass
+    evidence: "game.js:252"
+    item: "Ash Echo · in the slice"
+  - id: S4
+    result: pass
+    evidence: "evidence/figures.png"
+    item: "boss · in the slice"
+  - id: S5
+    result: pass
+    evidence: "index.html:1"
+    item: "ses · thin stand-in *(guessed)*"
+  - id: M1
+    result: pass
+    evidence: "evidence/play.png"
+    item: "Başlık ekranı → Enter."
+  - id: M2
+    result: pass
+    evidence: "game.js:399"
+    item: "Bonfire odasında doğarsın; kontroller ekranın altında."
+  - id: M3
+    result: pass
+    evidence: "evidence/play.png"
+    item: "Sağa yürü, kapıdan ilk dövüş odasına geç: 2-3 Hollow/Archer."
+  - id: M4
+    result: not_run
+    mark: not assessed
+    why: "dodge/attack feel needs a person's play"
+    item: "Gözü beyaz parlayan Hollow'a dodge at, J ile kes, ruhlar sayaçta artar."
+  - id: M5
+    result: pass
+    evidence: "game.js:545"
+    item: "Oda temizlenince \"The way is open\", kapı açılır."
+  - id: M6
+    result: not_run
+    mark: not assessed
+    why: "death and echo loop not reached by the short check run"
+    item: "Bir ölümde \"YOU DIED\" → bonfire'da doğ → öldüğün odaya dön: kendi kül hayaletin son hareketlerini tekrar ediyor (hook'un ilk karşılığı)."
+  - id: C1
+    result: pass
+    evidence: "evidence/play.png"
+    item: "İlk dövüş odasında 2-3 düşman; Archer oku + Hollow saldırısı birlikte gelince bir dakika içinde gerçek baskı."
+  - id: C2
+    result: pass
+    evidence: "game.js:415"
+    item: "Ölüm: ruhlar Ash Echo'da kalır, ona ulaşmadan tekrar ölürsen sonsuza dek gider."
+  - id: C3
+    result: pass
+    evidence: "enemies.js:1"
+    item: "Derinlikle düşman HP +%35, hasar +%20; kat 2'de Knight, Mourner, Pyre Priest eklenir."
+  - id: C4
+    result: pass
+    evidence: "enemies.js:1"
+    item: "Her kat sonunda Kiln Matron boss'u, <%50 HP'de faz 2."
+measures:
+  - id: step-time
+    value: 1.500
+    unit: ms
+    by: browser
+    detail: "mean 0.022 ms, slowest 1.500 ms, 350 steps"
