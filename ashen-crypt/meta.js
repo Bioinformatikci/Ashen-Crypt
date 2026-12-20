@@ -144,7 +144,7 @@ function meta_endRun(g, won) {
 
 MODES.runEnd = {
   input(g, pressed) {
-    for (const c of pressed) if ((c === 'Enter' || c === 'Space') && g.meta_endT > 1.5) return 'title';
+    for (const c of pressed) if (c === 'Enter' && g.meta_endT > 1.5) return 'title';
     return null;
   },
   update(g, dt) { g.meta_endT += dt; },

@@ -337,7 +337,7 @@ window.CONFIG = {
   ui_menu_repeat_rate: { value: 0.08, min: 0.02, max: 0.3, step: 0.01 }, // s between repeats of a held menu direction
 };
 
-window.GAME_VERSION = '0.9.0'; // the one place the version text comes from (splash screen; the desktop build checks it)
+window.GAME_VERSION = '0.10.6'; // the one place the version text comes from (splash screen; the desktop build checks it)
 // Data tables: one row per skull / enemy kind. Not sliders; edit the numbers here.
 window.TABLES = {
   // dmg, atk_time (s), active window (s), reach (w,h px), speed (px/s), jumps, special, sp_cost, sp_cd (s), sp_dur (s)

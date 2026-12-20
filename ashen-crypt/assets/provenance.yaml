@@ -9,3 +9,105 @@
 #   date: 2026-01-31
 #   ships: true               # false for a file only the build uses
 #   placeholder: true         # until it is replaced; leave the line out otherwise
+- path: assets/sprites/wanderer.webp
+  origin: ai
+  tool: "Gemini image generation, made by the project owner; cut from wanderer.jpeg"
+  model: "unknown"
+  date: 2026-12-20
+  ships: true
+- path: assets/sprites/hollow.webp
+  origin: ai
+  tool: "Gemini image generation, made by the project owner; cut from hollow.jpeg"
+  model: "unknown"
+  date: 2026-12-20
+  ships: true
+- path: assets/sprites/hollow_elite.webp
+  origin: ai
+  tool: "Gemini image generation, made by the project owner; cut from hollow-elite.jpeg"
+  model: "unknown"
+  date: 2026-12-20
+  ships: true
+- path: assets/sprites/shade.webp
+  origin: ai
+  tool: "an AI image generator, made by the project owner (exact tool not recorded); cut from shade.png"
+  model: "unknown"
+  date: 2026-12-20
+  ships: true
+- path: assets/sprites/glasscrown.webp
+  origin: ai
+  tool: "an AI image generator, made by the project owner (exact tool not recorded); cut from glass-crown.png"
+  model: "unknown"
+  date: 2026-12-20
+  ships: true
+- path: assets/sprites/wisp.webp
+  origin: ai
+  tool: "an AI image generator, made by the project owner (exact tool not recorded); cut from ash-wisp.png"
+  model: "unknown"
+  date: 2026-12-20
+  ships: true
+- path: assets/sprites/kiln.webp
+  origin: ai
+  tool: "an AI image generator, made by the project owner (exact tool not recorded); cut from kiln-matron.png"
+  model: "unknown"
+  date: 2026-12-20
+  ships: true
+- path: assets/sprites/env.webp
+  origin: ai
+  tool: "Gemini image generation, made by the project owner; cut from prop-*.jpeg"
+  model: "unknown"
+  date: 2026-12-20
+  ships: true
+- path: assets/sprites/fire.webp
+  origin: ai
+  tool: "an AI image generator, made by the project owner (exact tool not recorded); cut from fx-fire.png"
+  model: "unknown"
+  date: 2026-12-20
+  ships: true
+- path: assets/sprites/bg-ossuary.webp
+  origin: ai
+  tool: "an AI image generator, made by the project owner (exact tool not recorded); cut from bg-ossuary.png"
+  model: "unknown"
+  date: 2026-12-20
+  ships: true
+- path: assets/sprites/bg-kiln.webp
+  origin: ai
+  tool: "an AI image generator, made by the project owner (exact tool not recorded); cut from bg-kiln.png"
+  model: "unknown"
+  date: 2026-12-20
+  ships: true
+- path: assets/sprites/bg-choir.webp
+  origin: ai
+  tool: "an AI image generator, made by the project owner (exact tool not recorded); cut from bg-choir.png"
+  model: "unknown"
+  date: 2026-12-20
+  ships: true
+- path: assets/sprites/bg-title.webp
+  origin: ai
+  tool: "an AI image generator, made by the project owner (exact tool not recorded); cut from bg-title.png"
+  model: "unknown"
+  date: 2026-12-20
+  ships: true
+- path: assets/sprites/archer.webp
+  origin: ai
+  tool: "an AI image generator, made by the project owner (exact tool not recorded); cut from archer.png"
+  model: "unknown"
+  date: 2026-12-20
+  ships: true
+- path: assets/sprites/reassembler.webp
+  origin: ai
+  tool: "an AI image generator, made by the project owner (exact tool not recorded); cut from reassembler.png"
+  model: "unknown"
+  date: 2026-12-20
+  ships: true
+- path: assets/sprites/gnawer.webp
+  origin: ai
+  tool: "an AI image generator, made by the project owner (exact tool not recorded); cut from gnawer.png"
+  model: "unknown"
+  date: 2026-12-20
+  ships: true
+- path: assets/sprites/bonehound.webp
+  origin: ai
+  tool: "an AI image generator, made by the project owner (exact tool not recorded); cut from bonehound.png"
+  model: "unknown"
+  date: 2026-12-20
+  ships: true

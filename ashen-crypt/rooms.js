@@ -646,7 +646,7 @@ MODES.peddler = {
     for (const c of pressed) {
       const idx = rm_pick(c);
       if (idx !== undefined) rm_buy(g, idx);
-      else if (c === 'KeyF' || c === 'Escape' || c === 'Enter') { g.mode = 'play'; g.rm_shop = null; }
+      else if (c === 'KeyF' || c === 'Escape') { g.mode = 'play'; g.rm_shop = null; }
     }
     return null;
   },
@@ -761,7 +761,7 @@ function rm_hallSetup(room, depth) {
       for (const [wx, d] of [[sx, 1], [sx + gp.w, -1]]) for (let i = 0; i < 6; i++) rect([18, 4, 6], wx + (d > 0 ? i : -i - 1), FLOOR_Y, 1, 64, 0, 0, 190 - i * 30);
       glowAlpha(sx + gp.w / 2, by - 10, gp.w * 0.55, [255, 74, 28], 40 + 14 * Math.sin(time * 3 + gi));
       // spikes: hazard silhouettes with a lit edge and molten tips
-      for (let k = 4; k < gp.w - 2; k += 10) {
+      if (!se_spikes(sx, by, gp.w)) for (let k = 4; k < gp.w - 2; k += 10) {
         const h = 18 + 6 * hh(gi * 31 + k);
         poly([42, 6, 6], [[sx + k - 5, by], [sx + k + 5, by], [sx + k, by - h]]);
         line([255, 74, 28], [sx + k - 4, by - 1], [sx + k, by - h + 1], 1, 150);
@@ -790,6 +790,7 @@ function rm_hallSetup(room, depth) {
       }
       for (let i = 0; i < segs.length - 1; i++) {
         const s = segs[i + 1], bx = s.x + 120 - cam; if (bx < -160 || bx > 1120 || s.w < 260) continue;
+        if (se_env()) { sp_with(SE_THEME[_artTheme.key].prop, () => sp_part('env', 'skulls', bx + 50, FLOOR_Y + 1, 0)); continue; }
         poly(PAL.STONE, [[bx, FLOOR_Y], [bx + 8, FLOOR_Y - 34], [bx + 70, FLOOR_Y - 46], [bx + 92, FLOOR_Y - 20], [bx + 96, FLOOR_Y]]);
         poly(PAL.STONE_LIGHT, [[bx + 8, FLOOR_Y - 34], [bx + 70, FLOOR_Y - 46], [bx + 66, FLOOR_Y - 38], [bx + 12, FLOOR_Y - 28]]);
         for (let k = 0; k < 4; k++) line([54, 48, 62], [bx + 20 + k * 18, FLOOR_Y - 34 - k * 3], [bx + 22 + k * 18, FLOOR_Y - 2], 1);

@@ -124,9 +124,9 @@ function wp_firstStatus(en) { for (const id in en.st) return id; return null; }
 if (CONFIG.v06_content.value === 1) {
   WP_ON = true;
   Object.assign(WEAPONS, {
-    hollowfang: { name: 'Hollowfang', desc: 'Every 3rd hit tears the air (Rent). Hold J: collapse the Tear.', color: [150, 90, 210], res: { name: 'Rift', max: 3 } },
-    stormrib: { name: 'Stormrib Spear', desc: 'Hits build Static; at full the next hit calls a bolt (Shock). Longer reach. Hold J: lunge.', color: [150, 200, 255], res: { name: 'Static', max: 5 } },
-    crook: { name: 'Mourning Crook', desc: 'Kills give Grave Motes. Hold J with 3+: Reaping Spin.', color: [190, 195, 210], res: { name: 'Motes', max: 6 } },
+    hollowfang: { name: 'Hollowfang', get desc() { return `Every 3rd hit tears the air (Rent). Hold ${keyLabelFor('KeyJ')}: collapse the Tear.`; }, color: [150, 90, 210], res: { name: 'Rift', max: 3 } },
+    stormrib: { name: 'Stormrib Spear', get desc() { return `Hits build Static; at full the next hit calls a bolt (Shock). Longer reach. Hold ${keyLabelFor('KeyJ')}: lunge.`; }, color: [150, 200, 255], res: { name: 'Static', max: 5 } },
+    crook: { name: 'Mourning Crook', get desc() { return `Kills give Grave Motes. Hold ${keyLabelFor('KeyJ')} with 3+: Reaping Spin.`; }, color: [190, 195, 210], res: { name: 'Motes', max: 6 } },
     afterknell: { name: 'Afterknell Gauntlets', desc: 'Every hit leaves a knell ring that pops a moment later.', color: [215, 160, 80], res: { name: 'Rings', max: 6 } },
   });
   for (const k in WEAPONS) Object.defineProperty(WEAPONS[k], 'temperDmg', { get: () => tune.wp_temper_dmg, enumerable: true });

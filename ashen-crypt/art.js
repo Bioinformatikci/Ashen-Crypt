@@ -718,8 +718,10 @@ function _artEnvJobs(th, depth, deep, k, strips) {
       if (s === strips - 1) t._g = null;
     });
   };
+  if (!se_ready(th)) { // painted rooms (sprites_env.js) need no drawn tiles
   tile('far', t => _artBuildFar(th, c, depth, t.lights, t.falls));
   tile('mid', t => _artBuildMid(th, c, t.lights));
+  }
   jobs.push(() => {
     env.near = [_artBuildNear(th, c, k, 0), _artBuildNear(th, c, k, 1)];
     env.fgBot = _artBuildFg(th, c, k, false); env.fgTop = _artBuildFg(th, c, k, true);
@@ -774,6 +776,8 @@ function drawBackground(cam, time, depth) {
   const m = G.getTransform(), env = _artEnvGet(th, depth, m);
   _artBgLights.length = 0;
   const sf = cam * 0.2, sm = cam * 0.45;
+  if (se_ready(th)) env.far = env.mid = null; // tiles drawn before the pictures had loaded: never used again
+  if (env.far || !se_background(th, cam, time)) {
   _artBlitTile(env.far, sf, m);
   // lava falls flow (kiln, far layer)
   for (const [fx, fw, fy] of env.far.falls) {
@@ -799,6 +803,7 @@ function drawBackground(cam, time, depth) {
       const cv = env.near[(i & 1)], x = k * sp - off + 260 + Math.trunc(hh(i * 7) * 160);
       if (x > -cv._w && x < W) G.drawImage(cv, x, 0, cv._w, H);
     } }
+  }
 
   // motes: rising embers (kiln: many), dust (ossuary), falling ash (choir)
   const nEmb = th.mote === 'ember' ? 64 : th.mote === 'dust' ? 30 : 12;
@@ -839,7 +844,7 @@ function drawBackground(cam, time, depth) {
  * top 10%. Called from the drawFront hook in rooms.js after the figures. room may be null.
  */
 function artForeground(cam, time, room) {
-  if (!_artEnv || !room) return;
+  if (!_artEnv || !room || !_artEnv.far) return; // painted rooms keep the front clear
   const fy = room.floor_y || FLOOR_Y, f = cam * 1.2, gaps = room.rm_gaps || [];
   { const sp = 1100, off = _artMod(f, sp), b0 = Math.floor(f / sp), cv = _artEnv.fgBot;
     for (let k = 0; k < 3; k++) {
@@ -866,6 +871,7 @@ function drawSolid(r, isFloor) {
   const clip = r.clip(new R(0, 0, W, H));
   if (clip.w <= 0 || clip.h <= 0) return;
   const th = _artTheme, c = _artEnvCols(th, _artDeep);
+  if (se_solid(r, isFloor, clip, th, c)) return;
   // Ossuary floors sat at the face value of the fog and far layer and vanished (durum §3): the floor face
   // (not platforms) is lifted 40% toward the platform top and its cap course brightened toward a pale violet (the light pass halves floor values). Other floors unchanged.
   const lift = isFloor && th.key === 'ossuary', FACE = lift ? lerpCol(c.face, c.top, 0.4) : c.face, TOP = lift ? lerpCol(c.top, [176, 162, 226], 0.5) : c.top;
@@ -2050,6 +2056,7 @@ function _artLogoCanvas() {
 }
 let _artTitleFig = null;
 function artDrawTitle(t, controlsLine, metaLine) {
+  if (typeof st_title === 'function' && st_title(t, controlsLine, metaLine)) return; // painted title (sprites_title.js)
   const cam = t * 14, wl = typeof pf_worldBegin === 'function' ? pf_worldBegin() : null; // room layer (perf.js)
   drawBackground(cam, t, 1);
   const floorY = 452;
@@ -2093,8 +2100,12 @@ function artDrawTitle(t, controlsLine, metaLine) {
     if (i % 4 === 0) glowAdd(x, y, 10, [100, 40, 12], 0.7 * (1 - p));
   }
   artFog(cam, t, floorY - 40, 1.1, 0.28, 16);
-  // logo
-  const logo = _artLogoCanvas(), lx = W / 2 - logo._w / 2, ly = 92;
+  artTitleOverlay(t, controlsLine, metaLine);
+}
+/** Logo, subtitle, prompt and controls of the title screen. ly = top of the logo. */
+function artTitleOverlay(t, controlsLine, metaLine, ly = 92) {
+  if (!_artTitleFig) _artTitleFig = makeLayer(160 * SPRITE_K, 240 * SPRITE_K);
+  const logo = _artLogoCanvas(), lx = W / 2 - logo._w / 2;
   const pulse = 0.5 + 0.5 * Math.sin(t * 1.6);
   glowAdd(W / 2 - 200, ly + 74, 170, [70, 28, 10], 0.5 + 0.3 * pulse);
   glowAdd(W / 2 + 200, ly + 74, 170, [70, 28, 10], 0.5 + 0.3 * (1 - pulse));

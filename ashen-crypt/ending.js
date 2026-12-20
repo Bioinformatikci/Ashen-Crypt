@@ -180,7 +180,7 @@ function end_installScenes() {
     if (end_confirm) {
       titleT += dt;
       if (pressed('KeyY')) { end_confirm = false; end_erase(); }
-      else if (pressed('KeyN') || pressed('Escape') || pressed('Backspace') || pressed('KeyK')) { end_confirm = false; sfx('swap'); }
+      else if (pressed('KeyN') || pressed('Escape') || pressed('PadBack')) { end_confirm = false; sfx('swap'); }
       return;
     }
     if (pressed('Delete')) { end_confirm = true; sfx('swap'); return; }
