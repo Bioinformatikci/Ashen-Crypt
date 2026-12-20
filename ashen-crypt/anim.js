@@ -705,9 +705,9 @@ function an_pose(action, actionT, actionDur, sk, A, key) {
   }
   if (A && A.crouchK > 0.01 && action !== 'dodge' && !(A.deadT > 0)) { // crouch: deep knees, wide feet, torso folded, weapon low
     const k = A.crouchK;
-    crouch = lerp(crouch, Math.max(crouch, 10.5), k); lean += 0.3 * k; head -= 0.12 * k;
+    crouch = lerp(crouch, Math.max(crouch, an_t('an_crouch_drop', 14)), k); lean += an_t('an_crouch_fold', 0.6) * k; head -= 0.3 * k;
     legs[0] = [legs[0][0] + 5 * k, legs[0][1]]; legs[1] = [legs[1][0] + (action ? -1 : 1) * k, legs[1][1]];
-    if (!action) { af = lerp(af, 60 * an_D, k * 0.8); afe = lerp(afe, 15 * an_D, k * 0.8); ab = lerp(ab, 120 * an_D, k * 0.7); abe = lerp(abe, 60 * an_D, k * 0.7); wAng = lerp(wAng, 0.12, k * 0.8); }
+    if (!action) { af = lerp(af, 60 * an_D, k * 0.8); afe = lerp(afe, 15 * an_D, k * 0.8); ab = lerp(ab, 120 * an_D, k * 0.7); abe = lerp(abe, 60 * an_D, k * 0.7); wAng = lerp(wAng, key === 'wick' ? -0.5 : 0.12, k * 0.8); } // Wick holds the lantern off the floor
   }
   if (action && action !== 'dodge' && action !== 'attack' && action !== 'special') footA.fill(0);
   const hip = [hipX, hipY + crouch];
@@ -720,6 +720,7 @@ function an_pose(action, actionT, actionDur, sk, A, key) {
   const L1 = 11 * B.leg, L2 = 11.5 * B.leg;
   const feet = legs.map(([x, y], i) => { const q = [x + hipX * 0.5, Math.min(0, y - 2.5 * Math.max(0, Math.sin(footA[i])))]; q.a = footA[i]; return q; }); // a raised heel lifts the ankle
   const knees = feet.map((ft, i) => an_ik([hip[0] + (i ? -2 : 2) * B.hipW, hip[1]], ft, L1, L2, -1));
+  if (A && A.crouchK > 0.01) feet.forEach((ft, i) => { if (knees[i][1] > -5) knees[i] = an_ik([hip[0] + (i ? -2 : 2) * B.hipW, hip[1]], ft, L1, L2, 1); }); // deep squat: knees fold up, never into the floor
   const shF = [neck[0] + 2 * B.shW + twist, neck[1] + 3], shB = [neck[0] - 3 * B.shW - twist, neck[1] + 3];
   const UA = 8, FA = 8;
   let elbowF, handF;
@@ -1361,7 +1362,7 @@ function an_drawPlayer(r, facing, skullKey, skullColor, action, actionT, actionD
   const sq = A ? A.sq : 0, turn = A ? 0.4 + 0.6 * easeOut(A.turnK) : 1;
   G.translate(feetX, feetY);
   G.scale(f * (1 - sq * 0.55) * turn, 1 + sq);
-  if (pose.roll) { G.translate(0, -pose.rollPivot); G.rotate(pose.roll); G.translate(0, pose.rollPivot); }
+  if (pose.roll) { G.translate(0, -pose.rollPivot - 7 * Math.sin(pose.roll / 2) ** 2); G.rotate(pose.roll); G.translate(0, pose.rollPivot); }
   // swap flourish: old head pops off and tumbles away, the new one drops onto the neck
   let swapQ = -1;
   const swapDur = an_t('an_swap_time', 0.46);
@@ -1410,4 +1411,11 @@ function an_drawPlayer(r, facing, skullKey, skullColor, action, actionT, actionD
   }
 }
 // Take over drawPlayer everywhere (player, echo, figures, hub).
-drawPlayer = an_drawPlayer;
+/** The hero at tune.player_scale about the feet. */
+drawPlayer = function (r, ...a) {
+  const s = an_t('player_scale', 1), x = r.centerx, y = r.bottom;
+  G.save(); G.translate(x, y); G.scale(s, s); G.translate(-x, -y);
+  const A = a[a.length - 1];
+  if (A && (A.crouchK > 0.05 || (a[3] === 'dodge' && A.air < 0.1))) { G.beginPath(); G.rect(x - 400, y - 400, 800, 405); G.clip(); } // coat tails and a rolling blade stay above the floor
+  try { an_drawPlayer(r, ...a); } finally { G.restore(); }
+};

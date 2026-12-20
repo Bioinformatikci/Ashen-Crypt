@@ -172,14 +172,14 @@ function meta_drawSummary(g, a, k, oy) {
   });
   const dy = panel.y + 30 + 5 * 27 - 6;
   line(scaleCol(PAL.EMBER, 0.45), [panel.x + 30, dy], [panel.right - 30, dy], 1, 255 * k);
-  const parts = [`Floors ${a.floors}`, `Bosses ${a.bosses}`, `Souls ${a.souls}`];
+  const parts = [`Floors +${a.floors}`, `Bosses +${a.bosses}`, `Souls +${a.souls}`];
   if (a.offered) parts.push(`Offerings ${a.offered}`);
   textC(parts.join('   ·   '), '15px ' + SANS, PAL.MUTED, W / 2, dy + 22, 255 * k);
   const pulse = 0.85 + 0.15 * Math.sin(g.time * 3);
   glowAdd(W / 2, dy + 62, 90 * pulse, [90, 40, 12], 0.9 * k);
   textC(`+${a.total} EMBERS`, 'bold 32px ' + SERIF, PAL.GOLD, W / 2, dy + 60, 255 * k);
   textC(`Embers banked: ${META.embers}   ·   Best depth ${META.bestDepth}   ·   Runs ${META.runs}`, '15px ' + SANS, PAL.MUTED, W / 2, dy + 96, 255 * k);
-  if (g.meta_endT > 1.5 && Math.trunc(g.time * 2) % 2 === 0) textC('Press ENTER to return to the Antechamber', '17px ' + SERIF, PAL.TEXT, W / 2, 500, 255 * k);
+  if (g.meta_endT > 1.5 && Math.trunc(g.time * 2) % 2 === 0) textC('Press ENTER to continue', '17px ' + SERIF, PAL.TEXT, W / 2, 500, 255 * k);
 }
 
 /** Drawn after the core frame: candle state on the death screen, embers on victory. */
@@ -200,7 +200,7 @@ function meta_drawAfter(g) {
     const a = meta_award(g, true);
     if (g.victoryT > 2.2) {
       const k = clamp01((g.victoryT - 2.2) / 0.6);
-      textC(`+${a.total} Embers earned   (Floors ${a.floors} · Bosses ${a.bosses} · Souls ${a.souls}${a.offered ? ' · Offerings ' + a.offered : ''})`, '20px ' + SERIF, PAL.GOLD, W / 2, H / 2 + 104, 255 * k);
+      textC(`+${a.total} Embers earned   (Floors +${a.floors} · Bosses +${a.bosses} · Souls +${a.souls}${a.offered ? ' · Offerings +' + a.offered : ''})`, '20px ' + SERIF, PAL.GOLD, W / 2, H / 2 + 104, 255 * k);
       textC(`Embers banked: ${META.embers}   ·   Victories ${META.wins}`, '15px ' + SANS, PAL.MUTED, W / 2, H / 2 + 134, 255 * k);
     }
   }
@@ -253,6 +253,11 @@ on('floorPlan', (kinds, depth) => {
   if (k[0] === 'rest') k[0] = 'hub'; else k.unshift('hub');
   return k;
 });
+// The run starts beside the way out; the shrines wait behind for those who bring Embers.
+on('roomEnter', (g, room) => {
+  if (room.kind !== 'hub') return;
+  const p = g.player; p.place(Math.min(tune.hub_start_x, room.width - 200), p.rect.y); g.cam = Math.max(0, Math.min(room.width - W, p.rect.centerx - W / 2));
+});
 ROOM_KINDS.hub = {
   mapColor: PAL.VOID,
   width: () => 1400,
@@ -281,30 +286,32 @@ function meta_hubDecor(room) {
       // carved inscription
       const ix = 580 - cam;
       if (ix > -300 && ix < W + 300) {
-        rect([30, 24, 38], ix - 230, 222, 460, 40, 0, 4, 170);
-        rect(PAL.STONE, ix - 230, 222, 460, 40, 2, 4, 200);
+        const slab = typeof sh_slab === 'function' && sh_slab(ix - 236, 220, 472, 44); // painted stone (sprites_hub.js)
+        if (!slab) { rect([30, 24, 38], ix - 230, 222, 460, 40, 0, 4, 170); rect(PAL.STONE, ix - 230, 222, 460, 40, 2, 4, 200); }
         textC('WHAT THE CRYPT BURNS, IT KEEPS', 'bold 22px ' + SERIF, [18, 14, 24], ix + 1, 243);
-        textC('WHAT THE CRYPT BURNS, IT KEEPS', 'bold 22px ' + SERIF, PAL.STONE_LIGHT, ix, 242, 230);
+        textC('WHAT THE CRYPT BURNS, IT KEEPS', 'bold 22px ' + SERIF, slab ? [186, 168, 214] : PAL.STONE_LIGHT, ix, 242, 230);
         // embers plaque
         const pulse = 0.85 + 0.15 * Math.sin(time * 2.4);
         glowAdd(ix, 300, 110 * pulse, [70, 30, 10], 0.8);
-        rect([26, 20, 30], ix - 92, 278, 184, 46, 0, 6);
-        rect(scaleCol(PAL.EMBER, 0.55), ix - 92, 278, 184, 46, 2, 6);
+        if (!slab || !sh_slab(ix - 98, 275, 196, 52)) { rect([26, 20, 30], ix - 92, 278, 184, 46, 0, 6); rect(scaleCol(PAL.EMBER, 0.55), ix - 92, 278, 184, 46, 2, 6); }
         for (const sx of [-80, 80]) { circle(PAL.EMBER, ix + sx, 301, 3); glowAdd(ix + sx, 301, 14, [140, 60, 20], 1); }
-        textC('EMBERS', 'bold 13px ' + SANS, PAL.MUTED, ix - 30, 301);
+        textC('EMBERS', 'bold 13px ' + SANS, slab ? [206, 190, 226] : PAL.MUTED, ix - 30, 301);
         textC(String(META.embers), 'bold 26px ' + SERIF, PAL.GOLD, ix + 28, 302);
       }
       meta_drawCage(300 - cam, 0, 150, time);
       for (const [cx, len] of [[935, 120], [1110, 80]]) meta_drawChain(cx - cam, 0, len, time, cx);
-      // candle clusters on the floor
-      for (const [x0, n] of [[150, 4], [880, 3], [1120, 4], [1250, 3]]) {
-        for (let i = 0; i < n; i++) {
-          const x = x0 + i * 11 + hh(x0 + i) * 6 - cam;
-          if (x > -20 && x < W + 20) meta_drawCandle(x, fy + 1, true, time, x0 + i * 5, 0.8 + hh(x0 * 3 + i) * 0.5);
-        }
-      }
+      meta_drawFloorCandles(cam, fy, time);
     },
   };
+}
+/** Candle clusters on the hub floor. */
+function meta_drawFloorCandles(cam, fy, time) {
+  for (const [x0, n] of [[150, 4], [880, 3], [1120, 4], [1250, 3]]) {
+    for (let i = 0; i < n; i++) {
+      const x = x0 + i * 11 + hh(x0 + i) * 6 - cam;
+      if (x > -20 && x < W + 20) meta_drawCandle(x, fy + 1, true, time, x0 + i * 5, 0.8 + hh(x0 * 3 + i) * 0.5);
+    }
+  }
 }
 /** The sealed way in at the hub's left wall: a pointed stone arch, portcullis, crossed chains, crimson seal. */
 function meta_drawSealedGate(x, fy, time) {
@@ -415,29 +422,35 @@ function meta_drawCage(x, y0, len, time) {
   G.restore();
 }
 
+/** The carved tombstone that tells the story, standing on fy. */
+function meta_drawTombstone(sx, fy) {
+  ellipse([24, 20, 30], sx - 46, fy - 6, 92, 12);
+  rect(PAL.STONE, sx - 34, fy - 74, 68, 74);
+  ellipse(PAL.STONE, sx - 34, fy - 104, 68, 62);
+  rect(PAL.STONE_LIGHT, sx - 34, fy - 74, 4, 74); arc(PAL.STONE_LIGHT, sx - 34, fy - 104, 68, 62, Math.PI * 0.5, Math.PI, 3);
+  rect(scaleCol(PAL.STONE, 0.75), sx + 28, fy - 74, 6, 74);
+  // carved skull relief and text lines
+  drawSkullIcon(sx, fy - 82, 'wanderer', scaleCol(PAL.STONE_LIGHT, 1.1), 1, 9);
+  for (let i = 0; i < 4; i++) { const lw = 40 - (i % 2) * 10; line([40, 34, 48], [sx - lw / 2, fy - 56 + i * 10], [sx + lw / 2, fy - 56 + i * 10], 2); }
+  line([40, 34, 48], [sx + 10, fy - 30], [sx + 18, fy - 14], 1); // crack
+  // moss/ash at the foot
+  for (let i = 0; i < 9; i++) line(PAL.MUTED, [sx - 30 + i * 7, fy], [sx - 29 + i * 7, fy - 3 - hh(i + 40) * 6], 1);
+}
 function meta_loreStone(x) {
   return {
     draw(cam, time) {
       const g = run, fy = FLOOR_Y, sx = x - cam;
       if (sx < -120 || sx > W + 120) return;
-      // tombstone
-      ellipse([24, 20, 30], sx - 46, fy - 6, 92, 12);
-      rect(PAL.STONE, sx - 34, fy - 74, 68, 74);
-      ellipse(PAL.STONE, sx - 34, fy - 104, 68, 62);
-      rect(PAL.STONE_LIGHT, sx - 34, fy - 74, 4, 74); arc(PAL.STONE_LIGHT, sx - 34, fy - 104, 68, 62, Math.PI * 0.5, Math.PI, 3);
-      rect(scaleCol(PAL.STONE, 0.75), sx + 28, fy - 74, 6, 74);
-      // carved skull relief and text lines
-      drawSkullIcon(sx, fy - 82, 'wanderer', scaleCol(PAL.STONE_LIGHT, 1.1), 1, 9);
-      for (let i = 0; i < 4; i++) { const lw = 40 - (i % 2) * 10; line([40, 34, 48], [sx - lw / 2, fy - 56 + i * 10], [sx + lw / 2, fy - 56 + i * 10], 2); }
-      line([40, 34, 48], [sx + 10, fy - 30], [sx + 18, fy - 14], 1); // crack
-      // moss/ash at the foot
-      for (let i = 0; i < 9; i++) line(PAL.MUTED, [sx - 30 + i * 7, fy], [sx - 29 + i * 7, fy - 3 - hh(i + 40) * 6], 1);
+      meta_drawTombstone(sx, fy);
       // the intro, when close
       if (g && g.player && g.room && g.room.kind === 'hub') {
         const d = Math.abs(g.player.rect.centerx - x);
         const k = clamp01((240 - d) / 90);
         if (k > 0) {
           const tx = Math.max(250, Math.min(W - 250, sx + 40));
+          G.save(); G.translate(tx, 318); G.scale(1, 0.24); // soft dark behind the words, so they read over the gate
+          const gr = G.createRadialGradient(0, 0, 60, 0, 0, 290); gr.addColorStop(0, `rgba(8,5,18,${0.8 * k})`); gr.addColorStop(0.6, `rgba(8,5,18,${0.62 * k})`); gr.addColorStop(1, 'rgba(8,5,18,0)');
+          G.fillStyle = gr; G.fillRect(-290, -290, 580, 580); G.restore();
           textC('The crypt keeps what it burns. Each death snuffs a candle;', 'italic 16px ' + SERIF, PAL.TEXT, tx, 318, 235 * k);
           textC('when the last goes dark, only your Embers return here.', 'italic 16px ' + SERIF, PAL.TEXT, tx, 342, 235 * k);
         }
@@ -452,6 +465,7 @@ function meta_shrineProp(sh) {
   return {
     rect: rr,
     meta_flash: 0,
+    get active() { return META.embers >= meta_cost(META.shrines[sh.key] || 0) && (META.shrines[sh.key] || 0) < sh.max; }, // asks only when you can pay
     update(g, dt) { this.meta_flash = Math.max(0, this.meta_flash - dt); },
     interact: {
       prompt() {
@@ -545,7 +559,7 @@ function meta_drawRune(key, x, y, c) {
 function meta_ossuaryProp(x) {
   const rr = new R(x - 75, FLOOR_Y - 150, 150, 150);
   return {
-    rect: rr,
+    rect: rr, active: false, // shows itself; nothing to press
     interact: {
       prompt() {
         const keys = Object.keys(TABLES.skulls), n = keys.filter(metaUnlocked).length;
@@ -560,6 +574,7 @@ function meta_ossuaryProp(x) {
       const r = rr.move(-cam, 0);
       if (r.right < -40 || r.left > W + 40) return;
       const keys = Object.keys(TABLES.skulls).slice(0, 12);
+      if (typeof sh_drawOssuary === 'function' && sh_drawOssuary(r, keys, time)) return; // painted wall (sprites_hub.js)
       const cols = 3, rows = Math.max(1, Math.ceil(keys.length / cols));
       const cellH = Math.min(36, Math.floor((r.h - 40) / rows));
       ellipse([22, 18, 28], r.x - 10, r.bottom - 6, r.w + 20, 12);
@@ -615,9 +630,10 @@ on('roomEnter', (g, room) => {
     interact: {
       prompt(gg) {
         const s = SK(gg.skulls[gg.skullIdx]), fresh = !metaUnlocked(s.key);
+        if (gg.time < (room.meta_sureT || 0)) return `F  Again to burn the ${s.name} skull`;
         return `F  Offer the ${s.name} skull to the flame  (+${tune.meta_offer_embers} Embers${fresh ? ', kindled forever' : ''})`;
       },
-      use(gg) { meta_offer(gg, rr); },
+      use(gg) { if (gg.time < (room.meta_sureT || 0)) { room.meta_sureT = 0; meta_offer(gg, rr); } else room.meta_sureT = gg.time + 3; }, // asks twice: the skull is gone for the run
     },
     draw(cam, time) { meta_drawAltar(rr.move(-cam, 0), time, !!(run && run.skulls && run.skulls.length >= 2)); },
   });

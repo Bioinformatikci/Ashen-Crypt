@@ -53,6 +53,7 @@
 <script src="sprites_env.js"></script>
 <script src="sprites_beasts.js"></script>
 <script src="sprites_title.js"></script>
+<script src="sprites_hub.js"></script>
 <script>
 'use strict';
 // The one-shot's starter: only what the checks read. Keep the fixed step, the clock hook,
@@ -437,7 +438,8 @@ function drawModePick() {
 }
 let scene, state, run = null, runs = 0, titleT = 0;
 function reset() {
-  seed = (Number(params.get('seed')) || CONFIG.seed) + runs * 7919; runs++;
+  seed = ((Number(params.get('seed')) || (params.get('scene') ? CONFIG.seed : Date.now() % 1e9)) + runs * 7919) | 0; // a new crypt every time; ?seed= repeats one
+  runs++;
   run = new Game(sfx); run.newRun();
   // Dev views for checks (players never type these): ?warp=<depth>,<roomKind> and ?give=<skull>,<skull>
   const warp = params.get('warp'), give = params.get('give');

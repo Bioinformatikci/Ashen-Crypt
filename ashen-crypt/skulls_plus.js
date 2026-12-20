@@ -51,7 +51,7 @@ class sp_Fireball {
     if (vrand() < 0.7) sp_spark(world, this.pos.x + vuniform(-3, 3), this.pos.y + vuniform(-3, 3), -this.vel.x * 0.08, vuniform(-60, -10), vuniform(0.2, 0.4), vrand() < 0.5 ? PAL.EMBER : PAL.GOLD, 2.5, -80);
     const r = this.rect;
     for (const en of world.enemies) {
-      if (en.alive && !this.hit.has(en) && r.colliderect(en.rect)) {
+      if (en.alive && !this.hit.has(en) && r.colliderect(hurtBox(en))) {
         this.hit.add(en);
         sp_damage(world, en, this.dmg, this.pos.x - Math.sign(this.vel.x) * 30, PAL.EMBER, 'projectile');
         this.explode(world); return;
@@ -84,7 +84,7 @@ class sp_PyrePatch {
       this.tickT += tune.sp_pyre_tick;
       const r = this.rect;
       for (const en of world.enemies) {
-        if (!en.alive || !r.colliderect(en.rect)) continue;
+        if (!en.alive || !r.colliderect(hurtBox(en))) continue;
         sp_damage(world, en, this.dmg, en.rect.centerx < this.fromX ? en.rect.centerx + 1 : en.rect.centerx - 1, PAL.EMBER, 'dot');
         if (en.vel) en.vel.x *= 0.25; // burn, don't fling them out of the fire
       }
@@ -199,7 +199,7 @@ class sp_Pillar {
     if (t >= 0 && t < 0.4 && k > 0.4) {
       const box = new R(Math.trunc(this.x - 24), Math.trunc(this.y - this.H * k), 48, Math.trunc(this.H * k));
       for (const en of world.enemies) {
-        if (en.alive && !this.hit.has(en) && box.colliderect(en.rect)) {
+        if (en.alive && !this.hit.has(en) && box.colliderect(hurtBox(en))) {
           this.hit.add(en);
           const died = sp_damage(world, en, this.dmg, this.fromX, PAL.GROUND_EDGE, 'special');
           const small = !en.boss_name && en.vel && en.kind !== 'wisp' && !(en.t && en.t.poise) && en.rect.h <= 64;
@@ -281,7 +281,7 @@ class sp_Shard {
     this.pos.x += this.vel.x * dt; this.pos.y += this.vel.y * dt;
     const r = this.rect;
     for (const en of world.enemies) {
-      if (en.alive && !this.hit.has(en) && r.colliderect(en.rect)) {
+      if (en.alive && !this.hit.has(en) && r.colliderect(hurtBox(en))) {
         this.hit.add(en); sp_damage(world, en, this.dmg, this.pos.x - this.vel.x * 0.05, SK('glasscrown').color, 'projectile');
         this.shatter(world); return;
       }
@@ -413,8 +413,8 @@ on('drawHud', g => {
   const p = g.player;
   if (!sp_wearing(p, 'glasscrown')) return;
   // the shrunken HP bar gets a glass rim and the curse is named under the flasks
-  rect(SK('glasscrown').color, 21, 19, 2.2 * p.maxHp + 6, 18, 1, 2, 200);
-  textC('CURSED · half max HP', 'bold 13px ' + SANS, SK('glasscrown').color, 2.2 * p.maxHp + 38, 28, 220, 'left');
+  rect(SK('glasscrown').color, 21, 19, hpBarW(p) + 6, 18, 1, 2, 200);
+  textC('CURSED · half max HP', 'bold 13px ' + SANS, SK('glasscrown').color, hpBarW(p) + 38, 28, 220, 'left');
 });
 
 // One figures-scene card with the four new skulls' icons.

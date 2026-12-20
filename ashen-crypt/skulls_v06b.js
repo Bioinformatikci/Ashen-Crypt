@@ -380,7 +380,7 @@ if (CONFIG.v06_content.value === 1) (() => {
     setEnPos(en, c.x, c.y0 - 30);
     const r = en.rect;
     for (const o of g.enemies) {
-      if (!o.alive || c.hit.has(o) || !r.colliderect(o.rect)) continue;
+      if (!o.alive || c.hit.has(o) || !r.colliderect(hurtBox(o))) continue;
       c.hit.add(o); g.damageEnemy(o, c.dmg, r.centerx - c.dir * 10, 'special', { color: ROSE });
     }
     if (vrand() < 0.7 * vfx()) spark(g, r.centerx - c.dir * 10, r.centery + vuniform(-8, 8), -c.dir * 80, vuniform(-30, 30), 0.35, ROSE_LT, 2, 0);

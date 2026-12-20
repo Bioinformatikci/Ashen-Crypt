@@ -172,6 +172,7 @@ on('floorPlan', (kinds, depth) => {
   const lastCombat = k.lastIndexOf('combat');
   const slots = [];
   for (let i = 1; i < k.length; i++) if (k[i] === 'combat' && i !== lastCombat && k[i] !== 'boss') slots.push(i);
+  if (depth === 1) slots.splice(0, tune.start_fights); // the run opens with plain fights
   if (!slots.length) return k;
   const items = RM_SPECIALS.concat(['combat']);
   const weights = RM_SPECIALS.map(n => RM_WEIGHTS[n]).concat([tune.rm_combat_weight]);
@@ -324,11 +325,12 @@ function rm_eliteBack(en, cam) {
   }
   ellipse([255, 110, 40], cx - r.w * 0.8, r.bottom - 5, r.w * 1.6, 10, 0, 50 + 40 * pulse);
 }
+const RM_OWN_EYES = new Set(['hollow', 'archer', 'reassembler', 'gnawer', 'bonehound', 'wisp']); // painted: their eyes burn already
 function rm_eliteFront(en, cam) {
   const r = en.rect, cx = r.centerx - cam, t = rm_T, f = en.facing || 1;
   // burning eyes: an ember glare over the head
   const ey = r.y + Math.max(8, r.h * 0.2), ex = cx + f * r.w * 0.12;
-  for (const dx of [-5, 5]) {
+  if (!RM_OWN_EYES.has(en.kind)) for (const dx of [-5, 5]) {
     glowAdd(ex + dx, ey, 12 + 3 * Math.sin(t * 9 + dx), [200, 90, 20], 1.0);
     circle([255, 200, 110], ex + dx, ey, 2);
   }
@@ -339,15 +341,20 @@ function rm_eliteFront(en, cam) {
     const py = r.y - p * 40;
     rect(lerpCol(PAL.EMBER, [80, 40, 30], p), Math.trunc(px), Math.trunc(py), 2, 2);
   }
+}
+/** Name and affix over an elite, upright above its hp bar. */
+function rm_eliteLabel(en, cam) {
+  const top = hurtBox(en).top - 16, cx = en.rect.centerx - cam;
   const nm = 'Ashen ' + (RM_ENEMY_NAMES[en.kind] || (String(en.kind || 'Vessel').charAt(0).toUpperCase() + String(en.kind || 'vessel').slice(1)));
   const lx = Math.max(70, Math.min(960 - 70, cx)); // keep the label on screen near the edges
-  textC(nm, 'bold 13px ' + SANS, PAL.EMBER, lx, r.top - 24);
+  textC(nm, 'bold 13px ' + SANS, PAL.EMBER, lx, top - 23);
   const af = RM_AFFIXES[en.rm_affix];
   if (af) {
     const extra = en.rm_affix === 'stalwart' ? ' ' + '◆'.repeat(Math.max(0, en.rm_poise | 0)) : '';
-    textC(af.name + extra, 'bold 11px ' + SANS, af.col, lx, r.top - 10);
+    textC(af.name + extra, 'bold 11px ' + SANS, af.col, lx, top - 9);
   }
 }
+on('drawFront', (g, cam) => { for (const en of g.enemies) if (en.rm_elite && en.alive && en.rect && en.rect.x > -9000) rm_eliteLabel(en, cam); });
 on('spawnEnemy', (kind, x, yb, depth, g) => {
   if (typeof kind !== 'string' || kind.indexOf('elite:') !== 0) return null;
   const base = kind.slice(6);
@@ -1065,11 +1072,11 @@ on('drawHud', g => {
   const room = g.room;
   if (room && room.kind === 'trial' && room.rm_trial && !room.rm_trial.done) {
     const tr = room.rm_trial, T = tune.rm_trial_time, left = Math.max(0, T - tr.t);
-    const bw = 300, bx = 960 / 2 - bw / 2, y = 62;
+    const bw = 250, bx = 960 / 2 - bw / 2, y = 73; // below the empower line
     rect(PAL.UI_BG, bx - 2, y - 2, bw + 4, 12, 0, 3);
     rect(lerpCol(PAL.BLOOD, PAL.EMBER, left / T), bx, y, bw * left / T, 8, 0, 2);
     glowAdd(bx + bw * left / T, y + 4, 14, [120, 50, 14], 0.8);
-    textC(`EMBER TRIAL  ·  wave ${Math.max(1, tr.wave)}/3  ·  ${Math.ceil(left)}s`, 'bold 13px ' + SANS, PAL.EMBER, 960 / 2, y + 22);
+    textC(`EMBER TRIAL  ·  wave ${Math.max(1, tr.wave)}/3  ·  ${Math.ceil(left)}s`, 'bold 13px ' + SANS, PAL.EMBER, 960 / 2, y + 17);
   }
   const st = g.rm;
   if (st && st.curses.length) {

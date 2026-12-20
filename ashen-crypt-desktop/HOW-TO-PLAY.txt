@@ -1,10 +1,10 @@
-ASHEN CRYPT v0.10.6 — how to play
+ASHEN CRYPT v0.10.9 — how to play
 ================================
 
 SETUP (Linux)
-  1. Download AshenCrypt-0.10.6.AppImage.
+  1. Download AshenCrypt-0.10.9.AppImage.
   2. Make it executable: right-click > Properties > "Allow executing file as program",
-     or in a terminal:  chmod +x AshenCrypt-0.10.6.AppImage
+     or in a terminal:  chmod +x AshenCrypt-0.10.9.AppImage
   3. Double-click it. The first start can take a few seconds.
 
 KEYBOARD
@@ -31,7 +31,13 @@ SETTINGS (O on the title screen or while paused)
 GRAPHICS CARD
   The game uses the dedicated graphics card when there is one. On Linux the app restarts itself
   once at launch to do this (you only see one window). If that fails it falls back to the
-  default card. To force the default card:  ./AshenCrypt-0.10.6.AppImage --ac-no-dgpu
+  default card. To force the default card:  ./AshenCrypt-0.10.9.AppImage --ac-no-dgpu
+
+NEW IN 0.10.9
+  Every run gives you the Wanderer plus one random skull. Enemies drop a skull 5% of the time (F takes it).
+  You start by the hub door and floor 1 opens with two plain fights.
+  The hub is painted. Enemies are bigger, you are a little smaller, and crouching really gets you low.
+  The air slash now hits everything its arc passes through, plus a round of fixes from playtesting.
 
 NEW IN 0.10
   Painted art for the title screen, all three floors, Wanderer, Shade, Glass Crown,

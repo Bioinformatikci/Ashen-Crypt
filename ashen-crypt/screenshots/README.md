@@ -1,6 +1,6 @@
 # Screenshots
 
-1920×1080 captures of the game. Taken with v0.10, except 27–30, which are older.
+1920×1080 captures of the game. Taken with v0.10.8 and 0.10.9, except 02–03, 23–25, 27–30 and 44–47, which are older.
 
 | File | What it shows |
 |---|---|

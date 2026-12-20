@@ -5,7 +5,7 @@
 // through tune.<name> (index.html); the tweak panel, an add-on, writes them back here.
 // Values are taken 1:1 from the pygame version's settings.py / skulls.py / enemies.py / boss.py.
 window.CONFIG = {
-  seed: 1, // every gameplay random call reads rng(), seeded from this (or ?seed= in the address)
+  seed: 1, // every gameplay random call reads rng(), seeded from ?seed= or the clock (this one for ?scene= checks)
   v06_content: { value: /[?&]v06=0(&|$)/.test(location.search) ? 0 : 1, min: 0, max: 1, step: 1 }, // v0.6 content switch; ?v06=0 = exact v0.5 behaviour (read at load, before anything registers)
   v06_vfx: { value: 1, min: 0, max: 1, step: 0.05 },             // v0.6 effect density (perf ladder lowers it to 0.5)
   wp_hold_s: { value: 0.25, min: 0.1, max: 0.6, step: 0.01 },    // s of holding J after a swing before a weapon charge arms
@@ -107,6 +107,13 @@ window.CONFIG = {
   meta_embers_boss: { value: 25, min: 0, max: 200, step: 1 },       // embers per boss killed
   meta_souls_per_ember: { value: 20, min: 1, max: 200, step: 1 },   // souls held at run end per ember
   meta_offer_embers: { value: 30, min: 0, max: 200, step: 1 },      // embers for a Bonfire Offering
+  enemy_scale: { value: 1.2, min: 0.8, max: 1.6, step: 0.02 },      // enemies (not bosses): drawn size and the body your blows hit
+  player_scale: { value: 0.9, min: 0.6, max: 1.2, step: 0.02 },     // the hero's drawn size
+  an_crouch_drop: { value: 14, min: 0, max: 20, step: 0.5 },        // px the hips sink in a full crouch
+  an_crouch_fold: { value: 0.6, min: 0, max: 1.2, step: 0.05 },     // rad the torso folds forward in a full crouch
+  skull_drop_chance: { value: 0.05, min: 0, max: 1, step: 0.01 },   // chance a killed enemy (not a boss) drops a random skull
+  start_fights: { value: 2, min: 0, max: 4, step: 1 },              // plain fights that open floor 1, before any shop, shrine or elite
+  hub_start_x: { value: 880, min: 70, max: 1200, step: 10 },        // where the hero stands in the hub at the start of a run
   meta_locked_skull_chance: { value: 0.35, min: 0, max: 1, step: 0.05 }, // chance a locked skull still appears on a floor
   meta_cost_1: { value: 40, min: 0, max: 500, step: 5 },            // embers, first shrine tier
   meta_cost_2: { value: 90, min: 0, max: 800, step: 5 },            // embers, second shrine tier
@@ -337,7 +344,7 @@ window.CONFIG = {
   ui_menu_repeat_rate: { value: 0.08, min: 0.02, max: 0.3, step: 0.01 }, // s between repeats of a held menu direction
 };
 
-window.GAME_VERSION = '0.10.6'; // the one place the version text comes from (splash screen; the desktop build checks it)
+window.GAME_VERSION = '0.10.9'; // the one place the version text comes from (splash screen; the desktop build checks it)
 // Data tables: one row per skull / enemy kind. Not sliders; edit the numbers here.
 window.TABLES = {
   // dmg, atk_time (s), active window (s), reach (w,h px), speed (px/s), jumps, special, sp_cost, sp_cd (s), sp_dur (s)

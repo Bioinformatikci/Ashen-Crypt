@@ -5,13 +5,15 @@ swapping skulls to change how he fights. Plain JavaScript and a canvas, no engin
 step. The painted characters and rooms are AI-generated images, cut into pieces and animated in code.
 Everything else (the characters not painted yet, effects, sound) is made in code.
 
-It's a prototype (v0.10.6): three floors, three bosses, 11 skulls, 4 weapons, and plenty of rough edges.
+It's a prototype (v0.10.9): three floors, three bosses, 11 skulls, 4 weapons, and plenty of rough edges.
 
 ![Title screen](ashen-crypt/screenshots/02-title-screen.png)
 
 | | |
 |---|---|
-| ![Boss fight](ashen-crypt/screenshots/19b-boss-1-fight.png) | ![Ebb skull](ashen-crypt/screenshots/33-skull-ebb.png) |
+| ![Boss fight](ashen-crypt/screenshots/19b-boss-1-fight.png) | ![The hub](ashen-crypt/screenshots/04-hub.png) |
+
+Every run starts with the Wanderer plus one random skull, and enemies sometimes drop another.
 
 ## Play it
 
@@ -46,7 +48,7 @@ Then go to http://localhost:8000.
 | A | swap skull |
 | S | empower your skull (costs Ember) |
 | D | drink a potion |
-| F | use / talk |
+| F | use / talk / take a skull |
 | Esc | pause |
 | M | sound on / off |
 

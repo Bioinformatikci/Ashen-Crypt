@@ -83,6 +83,8 @@ function bs_pose(ch, v) { return v.map((n, i) => ea2_blend(ch + i, n)); }
 function bs_pushOut(rect, player) {
   if (player.dead || !rect.colliderect(player.rect)) return;
   if (player.rect.centerx < rect.centerx) player.rect.right = rect.left; else player.rect.left = rect.right;
+  const w = typeof run !== 'undefined' && run && run.room ? run.room.width : 0;
+  if (w) player.rect.x = Math.max(30, Math.min(w - 30 - player.rect.w, player.rect.x)); // never through a wall
   player.pos.x = player.rect.x;
 }
 
@@ -1680,6 +1682,8 @@ function bs_remRate(t) { return 0.3 + 0.7 * easeInOut(clamp01((t - 0.15) / 0.75)
 
 // ---- per-boss composites, baked once (the live limbs and faces in their resting pose)
 function bs_kilnDeadSpr(p2) {
+  if (typeof sp_kiln === 'function' && sp_img.kiln) // the painted Matron breaks as herself
+    return bs_spr('kDeadP' + (p2 ? 2 : 1), -190, -290, 380, 300, () => sp_kiln({ fb: [-94, -12], ff: [96, -14], heat: 0.4, slamK: 0, wake: 1, p2, T: 0, st: 'dead', breathe: 0 }));
   const I = BSA, bk = 'kBody' + (p2 ? 2 : 1);
   const body = bs_spr(bk, -112, -236, 214, 244, () => bs_kilnBody(p2));
   const paul = bs_spr('kPaul', 30, -140, 70, 60, () => bs_kPauldron(1));
@@ -1762,7 +1766,7 @@ function bs_ashHeap(x, fy, w, t, t0, seed) {
 }
 function bs_drawRemKiln(r, cam) {
   const S = bs_artK('kiln'), x = r.x - cam, fy = r.fy, tv = r.tv, t = r.t, tb = 0.16;
-  const key = 'kDead' + (r.p2 ? 2 : 1), s = bs_kilnDeadSpr(r.p2), [wk, dk] = bs_twins(key, s);
+  const key = (sp_img.kiln ? 'kDeadP' : 'kDead') + (r.p2 ? 2 : 1), s = bs_kilnDeadSpr(r.p2), [wk, dk] = bs_twins(key, s);
   const fr = bs_frag(key, s, 5, 6, 30, -84), u = tv - tb;
   const crackK = clamp01(tv / tb), flash = 1 - clamp01(tv / 0.05);
   // the core flares as she cracks, flashes on the break, then dies down

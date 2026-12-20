@@ -633,7 +633,7 @@ on('update', (g, dt) => {
       gh.done = true;
       const s = SK(gh.key), w = Math.max(s.reach[0], 50) * 1.2, h = Math.max(s.reach[1], 34) * 1.2;
       const box = new R(gh.facing > 0 ? gh.x + 28 : gh.x - w, gh.y + 26 - h / 2, w, h);
-      for (const en of g.enemies.slice()) if (en.alive && en.rect && box.colliderect(en.rect)) cb_dealDamage(g, en, gh.dmg, gh.x + 14);
+      for (const en of g.enemies.slice()) if (en.alive && en.rect && box.colliderect(hurtBox(en))) cb_dealDamage(g, en, gh.dmg, gh.x + 14);
       g.particles.spray(gh.x + 14 + gh.facing * 20, gh.y + 26, gh.facing > 0 ? 0 : Math.PI, 0.6, 'spark', gh.tooth ? PAL.EMBER : CB_ASH, 10, 560, 0.25, 2.4, 200);
       g.sfx('hit'); cb_fx(g, 'ghost');
     }
@@ -645,7 +645,7 @@ on('update', (g, dt) => {
     if (Math.abs(wv.x - wv.x0) > tune.cb_candle_range || (r && (wv.x < 0 || wv.x > r.width))) { wv.dead = true; continue; }
     const box = new R(wv.x - 20, wv.y - 52, 40, 52);
     for (const en of g.enemies.slice()) {
-      if (!en.alive || !en.rect || wv.hit.has(en) || !box.colliderect(en.rect)) continue;
+      if (!en.alive || !en.rect || wv.hit.has(en) || !box.colliderect(hurtBox(en))) continue;
       wv.hit.add(en); cb_fx(g, 'waveHit');
       const d = cb_val('grave_candle', 'dmg') * (p ? p.dmgMult : 1);
       cb_dealDamage(g, en, d, wv.x - wv.dir * 10);
@@ -661,7 +661,7 @@ on('update', (g, dt) => {
   if (ec && cb_has(g, 'echo_sigil') && typeof ec.attackHitbox === 'function') {
     const h = ec.attackHitbox();
     if (h) for (const en of g.enemies.slice()) {
-      if (!en.alive || !en.rect || en._cbSigil === ec.cycle || !h[0].colliderect(en.rect)) continue;
+      if (!en.alive || !en.rect || en._cbSigil === ec.cycle || !h[0].colliderect(hurtBox(en))) continue;
       en._cbSigil = ec.cycle; cb_fx(g, 'sigil');
       cb_dealDamage(g, en, h[1] * cb_val('echo_sigil', 'mult') * (p ? p.dmgMult : 1), ec.rect.centerx);
       g.particles.spray(en.rect.centerx, en.rect.centery, -Math.PI / 2, 1.2, 'spark', CB_ASH, 8, 420, 0.3, 2, 400);

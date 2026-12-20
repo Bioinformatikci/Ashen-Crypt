@@ -382,8 +382,17 @@ function ea2_archerOver(en, a, r, f) {
   }
 }
 
-/** The wrapped draw: feet-pivot transform around the original draw. */
+/** Every enemy but the bosses is drawn at tune.enemy_scale: about the feet, the ceiling or the middle of a flyer. */
 function ea2_draw(en, orig, cam) {
+  const s = tuneOr('enemy_scale', 1);
+  if (en.__ea2big || !en.rect || ea2_isBoss(en) || s === 1) return ea2_drawPose(en, orig, cam);
+  const r = en.rect, x = r.centerx - cam, hang = en.state === 'hang' || en.state === 'tremble';
+  const y = ea2_FLY.has(en.kind) ? r.centery : hang ? r.top : r.bottom;
+  en.__ea2big = true; G.save(); G.translate(x, y); G.scale(s, s); G.translate(-x, -y);
+  try { return ea2_drawPose(en, orig, cam); } finally { G.restore(); en.__ea2big = false; }
+}
+/** The wrapped draw: feet-pivot transform around the original draw. */
+function ea2_drawPose(en, orig, cam) {
   if (en.__ea2in || !en.rect || en.rm_sentinel || en.rect.x < -9000) return orig.call(en, cam);
   const a = ea2_state(en);
   if (!a.hooked) ea2_step(en, a, 1 / 60, null);
