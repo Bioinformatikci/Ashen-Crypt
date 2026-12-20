@@ -233,6 +233,7 @@ if (CONFIG.v06_content.value === 1) {
     const rr = new R(x - 45, FLOOR_Y - 120, 90, 120);
     return {
       rect: rr, v6armory: true,
+      get active() { const n = ec_nextArmory(); return !!(n && !n.gated && META.embers >= tune[n.item[2]]); }, // asks only when you can pay
       interact: {
         prompt() {
           const n = ec_nextArmory();
@@ -244,6 +245,7 @@ if (CONFIG.v06_content.value === 1) {
       },
       draw(cam, time) {
         const r = rr.move(-cam, 0), n = META.v06.unlocked.length;
+        if (typeof sh_drawArmory === 'function' && sh_drawArmory(r, time)) return; // painted rack (sprites_hub.js)
         rect([40, 36, 44], r.x, r.y + 10, r.w, r.h - 10, 0, 4);
         rect([90, 80, 96], r.x, r.y + 10, r.w, r.h - 10, 2, 4);
         for (let i = 0; i < 4; i++) {          // weapon rack: four pegs, lit as items unlock
@@ -260,7 +262,7 @@ if (CONFIG.v06_content.value === 1) {
   }
   on('roomEnter', (g, room) => {
     if (!room || room.kind !== 'hub' || room.props.some(p => p.v6armory)) return;
-    room.props.push(ec_armoryProp(Math.min(room.width - 70, 1270)));
+    room.props.push(ec_armoryProp(Math.min(room.width - 70, 1250)));
   });
 
   // New skulls come into the run pool only once unlocked (bought at the Armory or ?v06all=1).

@@ -39,6 +39,7 @@ if (HV_ON) {
     return c;
   }
   /** Draws a cached icon canvas centred at (x, y), size view px, alpha 0..255. */
+  globalThis.hv_weaponIcon = (id, size) => hv_weaponIcon(id, size); // the hub weapon rack shows the same icons
   function hv_blit(c, x, y, size, a = 255) {
     G.save(); if (a < 255) G.globalAlpha *= Math.max(0, a) / 255;
     G.drawImage(c, x - size / 2, y - size / 2, size, size); G.restore();

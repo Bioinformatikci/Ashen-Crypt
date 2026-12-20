@@ -111,3 +111,9 @@
   model: "unknown"
   date: 2026-12-20
   ships: true
+- path: assets/sprites/hub.webp
+  origin: ai
+  tool: "an AI image generator, made by the project owner (exact tool not recorded); cut from hub-1.png and hub-2.png"
+  model: "unknown"
+  date: 2026-12-20
+  ships: true

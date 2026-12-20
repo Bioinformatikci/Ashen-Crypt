@@ -337,7 +337,7 @@ function st_drawIcons(g, cam) {
     const st = en.st; if (!en.alive || !st) continue;
     let cnt = 0; for (let i = 0; i < ST_ORDER.length && cnt < 3; i++) if (st[ST_ORDER[i]]) cnt++;
     if (!cnt) continue;
-    let x = en.rect.centerx - cam - (cnt * (s + 2) - 2) / 2; const y = en.rect.top - s - 10;
+    let x = en.rect.centerx - cam - (cnt * (s + 2) - 2) / 2; const y = hurtBox(en).top - 18 - s - (en.rm_elite ? 32 : 0); // above the hp bar and an elite's name
     let k = 0;
     for (let i = 0; i < ST_ORDER.length && k < 3; i++) {
       const id = ST_ORDER[i], r = st[id]; if (!r) continue;

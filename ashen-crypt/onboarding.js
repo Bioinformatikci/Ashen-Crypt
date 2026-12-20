@@ -100,8 +100,8 @@ function ob_specialReady(g, p) {
 // still holds (false for ob_linger s hides it). urgent: may replace a non-urgent card at once.
 const OB_HINTS = {
   move: { keys: ['A', 'D'], text: 'Move', when: () => true },
-  jump: { keys: ['SPACE'], text: 'Jump', sub: 'again in mid-air to double jump', after: ['move'], when: () => true },
-  crouch: { keys: ['S'], text: 'Hold to crouch', sub: 'arrows pass over you', after: ['attack'], when: () => true },
+  jump: { after: ['move'], when: () => true, label: (g, p) => ({ keys: ['SPACE'], text: 'Jump', sub: p.skull.jumps > 1 ? 'again in mid-air to double jump' : 'hold to jump higher' }) },
+  crouch: { keys: ['S'], text: 'Hold to crouch', sub: 'arrows pass over you', after: ['attack'], when: (g, p) => g.enemies.some(e => e.alive && e.kind === 'archer' && Math.abs(e.rect.centerx - p.rect.centerx) < 500) },
   attack: {
     after: ['jump'],
     label: () => OB.swung ? { keys: ['J', 'J', 'J'], text: 'Strike three times', sub: 'down, up, thrust; then catch your breath' } : { keys: ['J'], text: 'Attack' },
@@ -141,7 +141,7 @@ const OB_HINTS = {
   },
   swap: {
     keys: ['L'], text: 'Swap skull', sub: 'right after a hit, it charges Resonance', after: ['move'],
-    when: g => g.skulls.length > 1,
+    when: g => g.skulls.length > 1 && g.kills > 0,
   },
 };
 function ob_label(id, g) {

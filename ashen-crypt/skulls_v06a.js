@@ -285,7 +285,7 @@ if (CONFIG.v06_content.value === 1) (function () {
     const dmg = Math.min(tune.v6m_crash_cap, tune.v6m_crash_base + tune.v6m_crash_k * fall) * mult(p);
     let hits = 0;
     for (const en of g.enemies) {
-      if (!en.alive || !en.rect || !box.colliderect(en.rect)) continue;
+      if (!en.alive || !en.rect || !box.colliderect(hurtBox(en))) continue;
       hits++;
       g.damageEnemy(en, dmg, cx, 'special', { color: MS_COL });
       if (en.alive && !en.boss_name) { const dx = cx - en.rect.centerx; shove(g, en, Math.sign(dx) * Math.min(Math.abs(dx) - 6, tune.v6m_crash_pull)); }
@@ -329,7 +329,7 @@ if (CONFIG.v06_content.value === 1) (function () {
       st(g).fx.push({ k: 'ring', x: p.rect.centerx + p.facing * (p.rect.w / 2 + reach), y: p.rect.y + 25, r0: 2, r1: 18, dur: 0.2, t: 0, col: RB_COL, lw: 2 });
       st(g).lance = { x0: p.rect.centerx, x1: p.rect.centerx + p.facing * (p.rect.w / 2 + reach), y: p.rect.y + 25, t: 0 };
       for (const en of g.enemies) {
-        if (!en.alive || !en.rect || !box.colliderect(en.rect)) continue;
+        if (!en.alive || !en.rect || !box.colliderect(hurtBox(en))) continue;
         const n = stGet(en, 'rot'), cx = en.rect.centerx, cy = en.rect.centery;
         g.damageEnemy(en, dmg, p.rect.centerx, 'special', { color: RB_COL });
         if (n > 0) { // copy its stacks to everyone within lance_r, up to its count

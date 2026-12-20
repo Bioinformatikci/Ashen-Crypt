@@ -233,7 +233,7 @@ class Player {
     if (this.action === 'attack' && !this.airAtk && this.comboStep < 2 && en && en.vel && !en.boss_name && typeof en.vel.x === 'number') {
       en.vel.x *= tune.pc_hold_knock; if (en.vel.y < 0) en.vel.y *= 0.4; // held in front for the next hit; the thrust throws them
     }
-    if (this.action === 'attack' && this.airAtk && !this.pogoUsed) {
+    if (this.action === 'attack' && this.airAtk && !this.pogoUsed && (!en || !en.rect || hurtBox(en).bottom > this.rect.bottom - 8)) { // only off something at or under the feet
       this.pogoUsed = true; this.vel.y = -tune.pc_pogo_speed; this.events.push(['pogo']);
     }
   }
@@ -277,8 +277,10 @@ class Player {
     if (this.action === 'attack') {
       const k = this.atkK;
       if (s.active[0] * k <= t && t <= s.active[1] * k) {
-        if (this.airAtk) // air slash: a down-forward box under and ahead of the player
-          return [new R(this.rect.centerx - s.reach[0] / 2 + this.facing * tune.pc_air_fwd, this.rect.bottom - 6, s.reach[0], s.reach[1] + 10), s.dmg * this.dmgMult];
+        if (this.airAtk) { // air slash: everything the arc crosses, from head height in front down to under the feet
+          const back = s.reach[0] / 2 - tune.pc_air_fwd, w = back + this.W / 2 + s.reach[0], top = this.rect.bottom - this.H + 4;
+          return [new R(this.facing > 0 ? this.rect.centerx - back : this.rect.centerx + back - w, top, w, this.rect.bottom + 4 + s.reach[1] - top), s.dmg * this.dmgMult];
+        }
         if (this.comboStep === 2) { // finisher: a long forward thrust, heavy damage
           const fw = s.reach[0] * tune.pc_fin_reach, fh = s.reach[1];
           return [front(fw, fh, 8 - (fh - s.reach[1]) / 2), s.dmg * tune.pc_dmg * tune.pc_fin_dmg * this.dmgMult];
@@ -603,6 +605,40 @@ class Room {
     if (rk && rk.setup) rk.setup(this, depth); // may add spawns, props, interactables, and set cleared
   }
 }
+/** The body a blow can hit: the enemy's box grown with its drawn size, feet (or a flyer's middle) in place. */
+function hurtBox(en) {
+  const r = en.rect, s = en.boss_name ? 1 : Math.max(1, tune.enemy_scale), w = Math.round(r.w * s), h = Math.round(r.h * s);
+  return new R(Math.round(r.centerx - w / 2), en.kind === 'wisp' ? Math.round(r.centery - h / 2) : r.bottom - h, w, h);
+}
+/** HP bar width on the HUD: grows with max HP, but stops short of the room map. */
+const hpBarW = p => Math.min(300, 2.2 * p.maxHp);
+/** A random skull out of every skull in the game, except the ones in not. */
+function randomSkull(not) { const l = Object.keys(TABLES.skulls).filter(k => !not.includes(k)); return l.length ? rngChoice(l) : null; }
+/** A skull lying on the floor at x: F takes it, or swaps it for the worn one. */
+function skullDrop(x, y, key) {
+  const d = { skullDrop: true, get active() { return !run || !run.enemies.some(e => e.alive); }, key, t: 0, rect: new R(Math.round(x) - 14, y - 34, 28, 34) };
+  d.update = (g, dt) => { d.t += dt; };
+  d.interact = {
+    prompt: g => `F  ${g.skulls.length < 2 ? 'Take' : `Swap ${SK(g.skulls[g.skullIdx]).name} for`} ${SK(d.key).name}  ·  ${SK(d.key).desc}`,
+    use: g => { const old = g.takeSkull(d.key, d.rect.centerx, d.rect.y); if (old) d.key = old; else g.room.props = g.room.props.filter(o => o !== d); },
+  };
+  d.draw = (cam, time) => {
+    const sx = d.rect.centerx - cam; if (sx < -60 || sx > W + 60) return;
+    const c = SK(d.key).color, fall = Math.max(0, 1 - d.t / 0.35), sy = d.rect.y + 12 + Math.sin(time * 2.4) * 3 - fall * fall * 46;
+    ellipse([8, 6, 18], sx - 15, y - 4, 30, 8, 0, 120); glowAdd(sx, sy, 34 + 4 * Math.sin(time * 3), scaleCol(c, 0.5), 0.9); artLight(sx, sy, 130, lerpCol(c, PAL.WHITE, 0.4), 0.7);
+    drawSkullIcon(sx, sy, d.key, c, 1, 13);
+  };
+  return d;
+}
+on('enemyKilled', (g, en) => {
+  if (en.boss_name || rng() >= tune.skull_drop_chance) return;
+  const lying = g.room.props.filter(o => o.skullDrop);
+  const key = randomSkull([...g.skulls, ...lying.map(o => o.key), ...g.rooms.map(o => o.skullKey)]); if (!key) return; // never one held, lying here or on a pedestal
+  let x = Math.max(60, Math.min(g.room.width - 150, en.rect.centerx));
+  for (let i = 0; i < 8 && lying.some(o => Math.abs(o.rect.centerx - x) < 60); i++) x = x > 320 ? x - 60 : x + 420; // beside another drop, not on it
+  for (const p of g.room.rm_gaps || []) if (x > p.x - 24 && x < p.right + 24) x = x < p.centerx ? p.x - 40 : p.right + 40; // never over a pit
+  g.room.props.push(skullDrop(x, g.room.floor_y, key)); g.sfx('pickup'); g.toast(`${SK(key).name} skull dropped`);
+});
 function generateFloor(depth, owned) {
   const kinds = ['rest'];
   for (let i = rngInt(2, 3); i > 0; i--) kinds.push('combat');
@@ -613,7 +649,7 @@ function generateFloor(depth, owned) {
   kinds.length = 0; kinds.push(...plan);
   const avail = SKULL_KEYS().filter(k => !owned.includes(k));
   const skull = avail.length ? rngChoice(avail) : null;
-  return kinds.map((k, i) => new Room(k, i, depth, i === kinds.length - 1, k === 'treasure' ? skull : null));
+  return kinds.map((k, i) => new Room(k, i, depth, i === kinds.length - 1, k === 'treasure' && depth > 1 ? skull : null)); // floor 1 already gave a random skull: its treasure is souls
 }
 
 // ---------------------------------------------------------------- main.py (Game)
@@ -636,12 +672,13 @@ class Game {
   newRun() {
     this.dev = devMode; if (typeof meta_devSwap === 'function') meta_devSwap(devMode);
     this.depth = 1; this.stats = { vigor: 0, endurance: 0, strength: 0 };
-    this.skulls = ['wanderer']; this.skullIdx = 0; this.souls = 0; this.ash = null; this.echo = null;
+    this.skulls = ['wanderer', randomSkull(['wanderer'])]; this.skullIdx = 0; // always the Wanderer, plus one random skull
+    this.souls = 0; this.ash = null; this.echo = null;
     this.shake = this.hitstop = this.trauma = this._shakeOut = 0; this.trans = null; this.toastText = ''; this.toastT = 0; this.deadT = 0; this.victoryT = 0;
     this.kills = 0; this.deaths = 0;
     this.rooms = generateFloor(this.depth, this.skulls); this.checkpoint = 0;
     this.player = new Player(this); this.player.restore();
-    this.enterRoom(0); this.toast(`Floor 1 — ${floorName(1)}`); this.mode = 'play';
+    this.enterRoom(0); this.toast(`Your second skull this run: ${SK(this.skulls[1]).name}`); this.mode = 'play';
     emit('runStart', this);
   }
   spawn(kind, x, yb) {
@@ -759,6 +796,7 @@ class Game {
       this.particles.burst(r.centerx, r.centery, PAL.VOID, 26, 300, 0.8, 4);
       this.particles.spray(r.centerx, r.centery, dir > 0 ? -1.0 : Math.PI + 1.0, 0.8, 'chip', PAL.BONE, 7, 420, 0.9, 2.8, 1500, fy);
       if (en.boss_name) {
+        for (const q of this.projectiles) q.alive = false; // her fires die with her
         this.toast('VESSEL EXTINGUISHED'); this.sfx('boss_die'); this.hitstop = Math.max(this.hitstop, 0.25); this.addTrauma(0.85);
         this.particles.burst(r.centerx, r.centery, PAL.EMBER, 80, 420, 1.2, 5);
       }
@@ -770,10 +808,21 @@ class Game {
     this.addShake(9); this.hitstop = Math.max(this.hitstop, tune.hitstop_hurt);
     this.particles.burst(p.rect.centerx, p.rect.centery, PAL.BLOOD, 14, 240); this.sfx('hurt');
   }
+  /** Takes a skull at (x, y); with two already, the worn one is swapped out and returned. */
+  takeSkull(key, x, y) {
+    let old = null;
+    if (this.skulls.length < 2) { this.skulls.push(key); this.skullIdx = this.skulls.length - 1; }
+    else { old = this.skulls[this.skullIdx]; this.skulls[this.skullIdx] = key; }
+    this.toast(`${SK(key).name} skull acquired`); this.sfx('pickup'); this.particles.burst(x, y, SK(key).color, 24, 200);
+    return old;
+  }
   /** The interactable near the player: [kind, prompt] or null. */
   interactable() {
     const p = this.player, r = this.room;
-    for (const o of r.props) if (o.interact && o.rect && (o.active === undefined || o.active) && p.rect.colliderect(o.rect.inflate(60, 20))) return ['prop', o.interact.prompt(this), o];
+    const near = o => o.interact && o.rect && (o.active === undefined || o.active) && p.rect.colliderect(o.rect.inflate(60, 20));
+    const drop = r.props.find(o => o.skullDrop && near(o)), take = drop && ['prop', drop.interact.prompt(this), drop];
+    if (drop && Math.abs(drop.rect.centerx - p.rect.centerx) < 20) return take; // standing right on it; from further off, whatever lies beside it comes first
+    for (const o of r.props) if (!o.skullDrop && near(o)) return ['prop', o.interact.prompt(this), o];
     const extra = ask('interactable', this); if (extra) return extra; // [kind, prompt, {use(g)}]
     if (r.bonfire && p.rect.colliderect(r.bonfire.inflate(80, 20))) return ['bonfire', 'F  Rest at bonfire'];
     if (r.skullKey && r.pedestal && p.rect.colliderect(r.pedestal.inflate(60, 20))) {
@@ -781,7 +830,7 @@ class Game {
       return ['skull', `F  ${verb} ${s.name} skull  (${s.desc} Special: ${s.sp_name})`];
     }
     if (r.cache && r.cacheRect && p.rect.colliderect(r.cacheRect.inflate(60, 20))) return ['cache', 'F  Open soul cache'];
-    return null;
+    return take || null;
   }
   interact() {
     const it = this.interactable(); if (!it) return;
@@ -790,11 +839,7 @@ class Game {
     if (it[2] && it[2].use) { it[2].use(this); return; }
     if (it[0] === 'bonfire') this.rest();
     else if (it[0] === 'skull') {
-      const nw = r.skullKey;
-      if (this.skulls.length < 2) { this.skulls.push(nw); this.skullIdx = this.skulls.length - 1; r.skullKey = null; }
-      else { r.skullKey = this.skulls[this.skullIdx]; this.skulls[this.skullIdx] = nw; } // held skull goes on the pedestal
-      this.toast(`${SK(nw).name} skull acquired`); this.sfx('pickup');
-      this.particles.burst(r.pedestal.centerx, r.pedestal.top - 20, SK(nw).color, 24, 200);
+      r.skullKey = this.takeSkull(r.skullKey, r.pedestal.centerx, r.pedestal.top - 20); // held skull goes on the pedestal
     } else if (it[0] === 'cache') {
       this.souls += r.cache;
       this.floaters.add(`+${r.cache}`, r.cacheRect.centerx, r.cacheRect.top - 10, PAL.GOLD, 1.2);
@@ -837,7 +882,7 @@ class Game {
     if (MODES[this.mode]) { this.time += dt; this.trauma = Math.max(0, (this.trauma || 0) - tune.pf_trauma_decay * dt); this._syncShake(); MODES[this.mode].update(this, dt); this.particles.update(dt); this.floaters.update(dt); return; }
     dt = pipe('timeScale', dt, this); // slow-motion
     this.time += dt;
-    this.toastT = Math.max(0, this.toastT - dt);
+    if (!this.st_open || this.st_open.done) this.toastT = Math.max(0, this.toastT - dt); // a banner waits for the opening card to close
     this.trauma = Math.max(0, (this.trauma || 0) - tune.pf_trauma_decay * dt); this._syncShake();
     if (this.trans) {
       const tr = this.trans; tr.t += dt / 0.3;
@@ -855,7 +900,7 @@ class Game {
     if (hit) {
       const [box, dmg] = hit;
       for (const en of this.enemies) {
-        if (en.alive && !p.hitTargets.has(en) && box.colliderect(en.rect)) {
+        if (en.alive && !p.hitTargets.has(en) && box.colliderect(hurtBox(en))) {
           p.hitTargets.add(en);
           this.damageEnemy(en, dmg, p.rect.centerx, p.action === 'special' ? 'special' : 'melee',
             p.action === 'special' ? { color: SK(p.actionSkull).color } : null);
@@ -984,7 +1029,7 @@ class Game {
     this.floaters.draw(cam);
     emit('drawFront', this, cam);
     const it = this.mode === 'play' && !this.trans ? this.interactable() : null;
-    if (it) this.drawPrompt(it[1], p.rect.centerx - cam, p.rect.top - 34);
+    if (it) this.drawPrompt(it[1], p.rect.centerx - cam, p.rect.top - (this.room.kind === 'hub' ? 76 : 34)); // in the hub, above the shrine's symbol
   }
   /** Interaction prompt above the player: a dark pill with a keycap for the leading key. */
   drawPrompt(text, x, y) {
@@ -1026,7 +1071,7 @@ class Game {
     artHudShade();
     // ---- top-left: HP, stamina (ember gauge from combat.js sits under it), flasks, candles (meta.js)
     const hpR = p.hp / p.maxHp, low = hpR < 0.3 && p.hp > 0;
-    artBar(24, 22, 2.2 * p.maxHp, 12, hpR, s.ghost / p.maxHp, PAL.BLOOD, { pulse: low ? 0.5 + 0.5 * Math.sin(t * 7) : 0 });
+    artBar(24, 22, hpBarW(p), 12, hpR, s.ghost / p.maxHp, PAL.BLOOD, { pulse: low ? 0.5 + 0.5 * Math.sin(t * 7) : 0 });
     if (low) glowAdd(24, 28, 40, [120, 16, 20], 0.5 + 0.3 * Math.sin(t * 7));
     const empty = p.stamina < 2;
     artBar(24, 42, 1.8 * p.maxStamina, 8, p.stamina / p.maxStamina, 0, empty ? lerpCol(PAL.STAMINA, [80, 90, 80], 0.6) : PAL.STAMINA,
@@ -1125,7 +1170,7 @@ class Game {
       for (const ex of [bx - 12, bx + bw + 12]) { poly([110, 70, 60], [[ex, 505], [ex + 5, 512.5], [ex, 520], [ex - 5, 512.5]]); }
     }
     emit('drawHud', this);
-    if (this.toastT > 0 && this.mode === 'play' && (typeof scene === 'undefined' || scene === 'play')) { // never behind a menu panel
+    if (this.toastT > 0 && (!this.st_open || this.st_open.done) && this.mode === 'play' && (typeof scene === 'undefined' || scene === 'play')) { // never behind a menu panel
       const a = 255 * Math.min(1, this.toastT * 2), rise = (1 - Math.min(1, (2.2 - this.toastT) * 4)) * 8;
       artText(this.toastText, 'bold 28px ' + SERIF, [238, 230, 214], 960 / 2, 112 + rise, a, 'center', 2);
       artDivider(960 / 2, 136 + rise, Math.min(520, artTextW(this.toastText, 'bold 28px ' + SERIF, 2) + 80), [190, 150, 110], a * 0.8);

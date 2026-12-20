@@ -152,6 +152,15 @@ class e2_Gnawer extends e2_Base {
         this.facing = dx > 0 ? 1 : -1;
         if (Math.abs(dx) < 58 && Math.abs(dy) < 50) this.setState('windup');
         else targetVx = this.facing * tune.e2_gnawer_speed;
+        // the player waits below its ledge: after a moment it runs off the edge and drops on them
+        this.perchT = dy > 50 && this.onGround ? (this.perchT || 0) + dt : 0;
+        if (this.perchT > 0.8) {
+          this.leapDir = this.leapDir || this.facing; this.facing = this.leapDir;
+          this.vel.x = this.leapDir * tune.e2_gnawer_speed; this.fall(dt, solids);
+          if (!this.onGround) { this.perchT = this.leapDir = 0; this.hit_player = false; this.setState('drop'); }
+          return;
+        }
+        this.leapDir = 0;
       } else this.state = 'idle';
     } else if (st === 'windup') {
       if (this.state_t >= tune.e2_gnawer_windup) {
