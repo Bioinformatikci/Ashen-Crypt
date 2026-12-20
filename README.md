@@ -35,7 +35,7 @@ Then go to http://localhost:8000.
 | Key | |
 |---|---|
 | A / D | move |
-| Space | jump (twice for a double jump) |
+| Space | jump (Shade can double jump) |
 | S (hold) | crouch |
 | J | attack, three-hit combo; hold and release for a charged hit |
 | K | dodge roll |
