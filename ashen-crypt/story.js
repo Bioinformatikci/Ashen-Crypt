@@ -1,5 +1,5 @@
 // PROTOTYPE - NOT FOR PRODUCTION
-// Question: Pygame sürümünün dövüş hissi ve Ash Echo döngüsü tarayıcıda, ayarlanabilir değerlerle aynı şekilde çalışıyor mu?
+// Question: Does the Pygame version's combat feel and Ash Echo loop work the same in the browser, with tunable values?
 // Date: 2026-12-01
 'use strict';
 // story.js — the world's voice. Premise: the crypt was dug to keep a fire, and the dead were laid in

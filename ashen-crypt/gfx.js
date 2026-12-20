@@ -1,5 +1,5 @@
 // PROTOTYPE - NOT FOR PRODUCTION
-// Question: Pygame sürümünün dövüş hissi ve Ash Echo döngüsü tarayıcıda, ayarlanabilir değerlerle aynı şekilde çalışıyor mu?
+// Question: Does the Pygame version's combat feel and Ash Echo loop work the same in the browser, with tunable values?
 // Date: 2026-11-18
 // Shared drawing layer: a pygame-like Rect, colours, and primitives that draw on the current
 // target context G. art.js and enemy_art.js draw only through these. Colours are [r,g,b] arrays.

@@ -1,5 +1,5 @@
 // PROTOTYPE - NOT FOR PRODUCTION
-// Question: Pygame sürümünün dövüş hissi ve Ash Echo döngüsü tarayıcıda, ayarlanabilir değerlerle aynı şekilde çalışıyor mu?
+// Question: Does the Pygame version's combat feel and Ash Echo loop work the same in the browser, with tunable values?
 // Date: 2026-11-18
 // Game logic: physics, skulls, effects, player, Ash Echo, floor generation and the Game itself
 // (ported from physics.py, skulls.py, effects.py, player.py, echo.py, level.py, main.py).

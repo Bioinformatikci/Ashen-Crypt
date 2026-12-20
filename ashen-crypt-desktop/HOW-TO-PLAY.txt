@@ -1,0 +1,47 @@
+ASHEN CRYPT v0.9.0 — how to play
+================================
+
+SETUP (Linux)
+  1. Download AshenCrypt-0.9.0.AppImage.
+  2. Make it executable: right-click > Properties > "Allow executing file as program",
+     or in a terminal:  chmod +x AshenCrypt-0.9.0.AppImage
+  3. Double-click it. The first start can take a few seconds.
+
+KEYBOARD
+  Left hand:   A/D move · SPACE jump · S (hold) crouch · E potion · F use/talk · R empower (costs Ember)
+  Right hand:  J attack (3-hit combo) · K dodge roll · L swap skull
+               U skill 1 · I skill 2 · O skill 3 (Rite)      -> the row just above J K L
+  Hold J, then release: the weapon's charged attack · ESC pause · M sound · F11 fullscreen · Alt+F4 quit
+  Remap keys in Settings (O) > Controls.
+
+GAMEPAD (Xbox / PlayStation layout)
+  Left stick move (down: crouch) · A jump · X attack · B dodge · LB swap skull · RB use
+  Y skill 1 · RT skill 2 · LT skill 3 · R3 empower · d-pad up: potion
+  START pause · VIEW settings · X / Y / LB choose at bonfires and in the shop.
+
+GAME MODE (choose with A/D on the title screen)
+  Normal      The game.
+  Developer   Every enemy and boss dies in one hit. Nothing is saved; your normal save is untouched.
+
+SETTINGS (O on the title screen or while paused)
+  Volume, music, effects, screen shake, fullscreen, key remapping. Saved automatically.
+  To erase your progress press DEL on the title screen (it asks first; settings are kept).
+
+GRAPHICS CARD
+  The game uses the dedicated graphics card when there is one. On Linux the app restarts itself
+  once at launch to do this (you only see one window). If that fails it falls back to the
+  default card. To force the default card:  ./AshenCrypt-0.9.0.AppImage --ac-no-dgpu
+
+NEW IN 0.9 (looks only, gameplay unchanged)
+  Feet stay planted when walking and running; the dodge is a proper roll.
+  Player, enemy and boss poses blend into each other instead of snapping.
+  Capes and scarves sway; embers, dust and the dodge trail were redrawn.
+
+0.8.2
+  Crouch (S): walk slowly, arrows fly over you, and you can still attack.
+  Second Wind: once per rest you get back up at half health when you die (the skull by the candles).
+  Developer mode, simpler keys, 0.8 s pause after a full combo, Ebb hits a bit softer.
+
+0.8
+  Fast 3-hit combo: down, up, thrust. Skills cost no Ember and recharge in 5 s, each skull on its own.
+  Ember now empowers your skull (R): a passive boost unique to each of the 11 skulls, for 8 s.
