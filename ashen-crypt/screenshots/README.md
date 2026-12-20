@@ -1,6 +1,6 @@
 # Screenshots
 
-1920×1080 captures of the game. Most are from v0.6–v0.8, so the animation in them is a bit older than the current build.
+1920×1080 captures of the game. Taken with v0.10, except 27–30, which are older.
 
 | File | What it shows |
 |---|---|
@@ -20,3 +20,4 @@
 | 39 | Status effects and a reaction (Arc Flash: Burn + Shock) |
 | 40–42 | The three-hit combo for all 11 skulls, the 11 empowerments, Shade's Twin Shadow |
 | 43–45 | Crouching, developer mode, Second Wind |
+| 46–47 | Run cycles, enemy attacks |

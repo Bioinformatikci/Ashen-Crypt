@@ -363,6 +363,8 @@ function bs_drawKiln(b, cam) {
   G.save();
   if (st === 'intro') { G.beginPath(); G.rect(cx - 240 * S, -200, 480 * S, fy + 200); G.clip(); }
   G.translate(cx, base); G.rotate(f * lean); G.scale(f * S, S * (1 + breathe * 0.004));
+  const painted = typeof sp_kiln === 'function' && sp_img.kiln;   // sprites_boss.js: the painted figure on these same poses
+  if (painted) sp_kiln({ fb, ff, heat, slamK, wake, p2, T, st, fl, breathe }); else {
   bs_kArm([-66, -96], fb, -1, 21, I.IRON_D, fl, heat);
   bs_blit(body, 0, 0);
   if (fl) bs_blit(bs_white(key, body), 0, 0, 0.7);
@@ -398,6 +400,7 @@ function bs_drawKiln(b, cam) {
   const pl = (ff[1] + 14) * 0.05;                       // the shoulder plate rides up with the arm
   bs_blit(paul, 0, pl);
   if (fl) bs_blit(bs_white('kPaul', paul), 0, pl, 0.7);
+  }
   G.restore();
   // chimney smoke; fire from the stack in phase 2 and before Slag Rain
   const chx = cx - f * 44 * S, chy = base - 222 * S;

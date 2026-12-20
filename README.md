@@ -2,9 +2,10 @@
 
 A small 2D action roguelite about a skeleton who fights his way down through a burning crypt,
 swapping skulls to change how he fights. Plain JavaScript and a canvas, no engine and no build
-step. Every sprite, effect and sound is made in code.
+step. The painted characters and rooms are AI-generated images, cut into pieces and animated in code.
+Everything else (the characters not painted yet, effects, sound) is made in code.
 
-It's a prototype (v0.9): three floors, three bosses, 11 skulls, 4 weapons, and plenty of rough edges.
+It's a prototype (v0.10.6): three floors, three bosses, 11 skulls, 4 weapons, and plenty of rough edges.
 
 ![Title screen](ashen-crypt/screenshots/02-title-screen.png)
 
@@ -14,12 +15,14 @@ It's a prototype (v0.9): three floors, three bosses, 11 skulls, 4 weapons, and p
 
 ## Play it
 
-**Linux:** grab `AshenCrypt-0.9.0.AppImage` from [Releases](../../releases), then
+**Linux:** grab the AppImage from [Releases](../../releases), then
 
 ```
-chmod +x AshenCrypt-0.9.0.AppImage
-./AshenCrypt-0.9.0.AppImage
+chmod +x AshenCrypt-*.AppImage
+./AshenCrypt-*.AppImage
 ```
+
+The release can be older than the source here; v0.9 still has the old art and keys.
 
 **Browser (any OS):** serve the `ashen-crypt` folder and open it.
 
@@ -34,17 +37,18 @@ Then go to http://localhost:8000.
 
 | Key | |
 |---|---|
-| A / D | move |
+| ← / → | move |
 | Space | jump (Shade can double jump) |
-| S (hold) | crouch |
-| J | attack, three-hit combo; hold and release for a charged hit |
-| K | dodge roll |
-| L | swap skull |
-| U / I / O | skills |
-| R | empower your skull (costs Ember) |
-| E | drink a potion |
+| ↓ (hold) | crouch |
+| Z | attack, three-hit combo; hold and release for a charged hit |
+| Shift | dodge roll |
+| Q / W / E | skills |
+| A | swap skull |
+| S | empower your skull (costs Ember) |
+| D | drink a potion |
 | F | use / talk |
 | Esc | pause |
+| M | sound on / off |
 
 Gamepads work too. Keys can be remapped under Settings → Controls.
 
@@ -54,6 +58,7 @@ Gamepads work too. Keys can be remapped under Settings → Controls.
 |---|---|
 | `ashen-crypt/` | The game. `index.html` loads the scripts in order. |
 | `ashen-crypt/config.js` | Every tunable number: damage, speeds, timings, animation. Start here for balance changes. |
+| `ashen-crypt/assets/` | Painted art, and a note on where each file came from. |
 | `ashen-crypt/screenshots/` | More screenshots. |
 | `ashen-crypt-desktop/` | Electron wrapper that turns the game into the AppImage. |
 

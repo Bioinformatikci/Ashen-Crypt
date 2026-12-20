@@ -117,7 +117,7 @@ if (CONFIG.v06_content.value === 1) {
     };
     const M = MODES.peddler, in0 = M.input, draw0 = M.draw;
     M.input = function (g, pressed, released) {
-      for (const c of pressed) if ((c === 'Digit5' || c === 'Numpad5' || c === 'KeyT') && g.rm_shop) ec_temper(g);
+      for (const c of pressed) if ((c === 'Digit5' || c === 'Numpad5') && g.rm_shop) ec_temper(g);
       return in0.call(this, g, pressed, released);
     };
     M.draw = function (g) {

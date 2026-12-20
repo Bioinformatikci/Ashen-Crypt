@@ -1339,8 +1339,8 @@ function an_drawPlayer(r, facing, skullKey, skullColor, action, actionT, actionD
   }
   try {
   // cape (world space verlet), drawn behind the body
-  const B = pose.B;
-  if (A && A.cape) {
+  const B = pose.B, painted = sp_drapes(key, A, offX, offY + pin, [feetX, feetY], f, skullColor);
+  if (A && A.cape && !painted) {
     const c = A.cape, n = c.length, cw = B.capeW || 1;
     const [L, R2] = an_ribbon(c, cw * 6.5, cw * 2.7, offX, offY + pin);
     const KC = an_look(key, skullColor), capeCol = B.mantle > 0.5 && !AN_LOOK[key] ? lerpCol(skullColor, [40, 30, 70], 0.7) : KC.cape;
@@ -1391,7 +1391,7 @@ function an_drawPlayer(r, facing, skullKey, skullColor, action, actionT, actionD
   if (A && A.flash > 0) { G.save(); G.globalAlpha *= 0.85 * A.flash / 0.08; an_figure(pose, key, skullColor, special, reach, null, [255, 255, 255], 255); G.restore(); }
   G.restore();
   // scarf on top (world space)
-  if (A && A.scarf) {
+  if (A && A.scarf && !painted) {
     const [L, R2] = an_ribbon(A.scarf, 2.3, 0.7, offX, offY + pin);
     an_blob(L.concat(R2), an_look(key, skullColor).scarf, 1);
   }

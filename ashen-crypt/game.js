@@ -168,7 +168,6 @@ class Floaters {
 // ---------------------------------------------------------------- player.py
 /** Developer mode, chosen on the title screen: every hit kills, and nothing the run earns is saved. */
 let devMode = /[?&]dev=1\b/.test(location.search);
-const JUMP_KEYS = ['Space', 'KeyW', 'ArrowUp'];
 class Player {
   constructor(game) {
     this.game = game;
@@ -302,18 +301,18 @@ class Player {
   }
   keyUp(code) {
     if (this.dead) return;
-    if (JUMP_KEYS.includes(code) && this.vel.y < 0 && this.action === null) this.vel.y *= tune.jump_cut;
+    if (code === 'Space' && this.vel.y < 0 && this.action === null) this.vel.y *= tune.jump_cut;
   }
   keyDown(code) {
     if (this.dead) return;
     const free = this.action === null, g = this.game;
-    if (JUMP_KEYS.includes(code)) {
+    if (code === 'Space') {
       this.jumpBuffer = tune.jump_buffer;
       if (free && !(this.onGround || this.coyote > 0) && this.jumpsLeft > 0) {
         this.vel.y = -tune.jump_speed * 0.9; this.jumpsLeft--; this.jumpBuffer = 0; this.events.push(['double_jump']);
       }
     } else if (code === 'KeyJ') this.tryAction('attack');
-    else if (code === 'KeyK' || code === 'ShiftLeft' || code === 'ShiftRight') this.tryAction('dodge');
+    else if (code === 'KeyK') this.tryAction('dodge');
     else if (code === 'KeyU') this.tryAction('special'); // skill 1
     else if (code === 'KeyI') this.trySkill(1); // skill 2
     else if (code === 'KeyO') this.trySkill(2); // skill 3 (Rite)
@@ -436,13 +435,13 @@ class Player {
       }
     }
     const s = this.skull;
-    this.setCrouch(this.onGround && !this.dead && this.hurtT <= 0 && (this.action === null || this.action === 'attack') && (keyDown('KeyS') || keyDown('ArrowDown')));
+    this.setCrouch(this.onGround && !this.dead && this.hurtT <= 0 && (this.action === null || this.action === 'attack') && keyDown('KeyS'));
     if (this.dead) this.vel.x *= 0.9;
     else if (this.action === 'dodge') this.vel.x = tune.dodge_speed * this.facing;
     else if (this.dashing) { this.vel.x = 950 * this.facing; this.vel.y = 0; }
     else if (this.hurtT > 0) { /* keep knockback */ }
     else {
-      const dir = ((keyDown('KeyD') || keyDown('ArrowRight')) ? 1 : 0) - ((keyDown('KeyA') || keyDown('ArrowLeft')) ? 1 : 0);
+      const dir = (keyDown('KeyD') ? 1 : 0) - (keyDown('KeyA') ? 1 : 0);
       const mult = this.action === 'attack' && this.airAtk ? tune.pc_air_move : ({ attack: 0.35, heal: 0.3, special: 0.15 }[this.action] || 1) * (this.crouching ? tune.pc_crouch_move : 1);
       const target = dir * pipe('moveSpeed', s.speed, this) * mult, v = this.vel.x;
       // short ramp up / down (a few frames), near-instant reversal: responsive, never floaty
@@ -461,7 +460,7 @@ class Player {
     }
     if (!this.dashing) {
       let g = tune.gravity;
-      const held = JUMP_KEYS.some(k => keyDown(k));
+      const held = keyDown('Space');
       if (this.vel.y > 0) g *= tune.fall_gravity_mult;
       if (Math.abs(this.vel.y) < tune.apex_hang_speed && held && !this.onGround) g *= tune.apex_hang_mult;
       this.vel.y = Math.min(this.vel.y + g * dt, tune.max_fall);
@@ -620,7 +619,7 @@ function generateFloor(depth, owned) {
 // ---------------------------------------------------------------- main.py (Game)
 const STATS = [['vigor', 'Vigor', () => `+${tune.vigor_hp} max HP`], ['endurance', 'Endurance', () => `+${tune.endurance_stamina} max stamina`],
   ['strength', 'Strength', () => `+${Math.round(tune.strength_mult * 100)}% damage`]];
-const CONTROLS_LINE = 'A/D move   SPACE jump   S crouch   J attack   K dodge   L swap   U/I/O skills   R empower   E heal   F use   ESC pause';
+const CONTROLS_LINE = '←/→ move   SPACE jump   ↓ crouch   Z attack   SHIFT dodge   A swap   Q/W/E skills   S empower   D heal   F use   ESC pause';
 
 /** Menu choice 0..2 from a key: 1/2/3 on the keyboard; X/Y/LB on a gamepad (index.html synthesises
  *  them as KeyJ/KeyU/KeyL, accepted only while the pad is the active device so J never buys by accident). */
@@ -809,7 +808,7 @@ class Game {
     if (this.mode === 'play') {
       if (this.trans && this.trans.phase !== 'in') return null;
       for (const c of pressed) {
-        if (c === 'Escape' || c === 'KeyP') return 'pause';
+        if (c === 'Escape') return 'pause';
         if (ask('input', this, c)) continue;
         if (c === 'KeyF') this.interact(); else this.player.keyDown(c);
       }
@@ -829,7 +828,7 @@ class Game {
             this.souls -= cost; this.stats[STATS[idx][0]]++; this.sfx('levelup'); this.player.restore();
             this.particles.burst(this.player.rect.centerx, this.player.rect.centery, PAL.GOLD, 20, 200);
           } else this.sfx('deny');
-        } else if (c === 'KeyF' || c === 'Escape' || c === 'Enter') this.mode = 'play';
+        } else if (c === 'KeyF' || c === 'Escape') this.mode = 'play';
       }
     }
     return null;
@@ -934,6 +933,7 @@ class Game {
         if (tx - cam > -50 && tx - cam < 960 + 50) drawTorch(tx - cam, ty, t);
       }
     }
+    se_decor(r, cam, t);
     for (const s of r.solids) { const sr = s.move(-cam, 0); if (sr.right > 0 && sr.left < 960) drawSolid(sr, s === r.floor || s.h > 100); }
     const dr = r.door.move(-cam, 0);
     drawDoor(dr, r.cleared, r.last, t);
@@ -1100,7 +1100,7 @@ class Game {
         G.save(); G.beginPath(); G.moveTo(x + 23, y + 23); G.arc(x + 23, y + 23, 30, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * fr); G.closePath();
         G.clip(); rect(ART_UI.ink, x + 1, y + 1, 44, 44, 0, 6, 170); G.restore();
       }
-      if (!cur && this.skulls.length > 1) artKeycap(x + 44, y + 42, 'L', 230, 'right');
+      if (!cur && this.skulls.length > 1) artKeycap(x + 44, y + 42, typeof padLast !== 'undefined' && padLast ? padLabelFor('KeyL') : keyLabelFor('KeyL'), 230, 'right');
     }
     const cur = SK(this.skulls[this.skullIdx]);
     let lx = 136;
@@ -1214,7 +1214,7 @@ class Game {
       artText(desc, '13px ' + SANS, PAL.MUTED, px + 312, y + 9, 255, 'left');
     });
     // resume / settings / quit / mute, centred on the panel
-    const items = [['ESC', 'resume'], ['O', 'settings'], ['Q', 'quit to title'], ['M', 'mute']];
+    const items = [['ESC', 'resume'], ['O', 'settings'], ['Q', 'quit to title'], ['M', muted ? 'sound is off' : 'mute']];
     const kw = k => Math.max(18, artTextW(k, 'bold 12px ' + SANS) + 10), gap = 22;
     const total = items.reduce((s, [k, l]) => s + kw(k) + 6 + artTextW(l, '14px ' + SANS), 0) + gap * (items.length - 1);
     let x = 960 / 2 - total / 2;
