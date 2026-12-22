@@ -1,7 +1,7 @@
 {
   "name": "ashen-crypt",
   "productName": "Ashen Crypt",
-  "version": "0.10.9",
+  "version": "1.0.0",
   "description": "Ashen Crypt — 2D action roguelite",
   "main": "main.js",
   "author": "Ashen Crypt",

@@ -40,7 +40,7 @@ const BS_LINES = {
   ember_root: {
     who: 'MOTHER OF CINDERS', intro: 'Little ember. You came home to be eaten.',
     barks: [[e => e.phase >= 2, 'Every head you wore, I have tasted.'],
-      [e => e.phase >= 3, 'Burn with me. There is nothing else down here.']],
+      [e => e.phase >= 3, 'Sleep. I will sing you everyone I burned.']],
     death: 'Then... let it go out.', deathDelay: 2.4,
   },
 };
@@ -742,7 +742,7 @@ class bs_Bellwarden {
       world.particles.burst(this.bell_x, this.bellBottom() - 60, BS.SOUND, 40, 320, 0.8, 3);
       this.ring(world, 2.4);
     }
-    this.updateBell(dt, player, world);
+    this.updateBell(dt, player, world); bp_record(this, player);
 
     if (st === 'intro') {
       if (t > bs_introTime()) this.setState('idle');
@@ -751,12 +751,13 @@ class bs_Bellwarden {
       this.facing = dx > 0 ? 1 : -1;
       const goal = clamp(player.rect.centerx, this.bell_x - 230, this.bell_x + 230);
       if (Math.abs(goal - this.rect.centerx) > 120) this.pos_x += Math.sign(goal - this.rect.centerx) * 55 * dt;
-      if (t > 0.85 * fast) {
+      if (t > tune.bp_bell_idle * fast) {
         let atk;
         if (Math.abs(dx) < 110 && this.last !== 'staff' && rng() < 0.65) atk = 'staff';
         else {
           const opts = ['toll', 'hands'];
           if (this.phase2) opts.push('dissonance', 'dissonance');
+          if (this.trail.length > 90 && !bp_out(world, bp_Echo)) opts.push('echo', 'echo');
           atk = rngChoice(opts.filter(a => a !== this.last));
         }
         this.last = atk; this.startAttack(atk, player, world);
@@ -786,7 +787,12 @@ class bs_Bellwarden {
         this.setState('hands');
       }
     } else if (st === 'hands') {
-      if (t > tune.bs_hands_tele + 0.45) this.afterAttack();
+      if (t > tune.bs_hands_tele + 0.45) {
+        if (this.phase2 && !this.again && rng() < tune.bp_hands_again) { this.again = true; this.setState('hands_windup'); } // cracked: they rise twice
+        else { this.again = false; this.afterAttack(); }
+      }
+    } else if (st === 'echo') {
+      if (t > 0.6) this.afterAttack(); // he goes on fighting beside your shade
     } else if (st === 'staff_windup') {
       if (t > 0.5) this.setState('staff');
     } else if (st === 'staff') {
@@ -813,7 +819,11 @@ class bs_Bellwarden {
     this.rect.x = Math.round(this.pos_x);
   }
   startAttack(atk, player, world) {
-    if (atk === 'toll') { this.toll_n = this.phase2 ? rngInt(2, 3) : rngInt(1, 3); this.toll_done = 0; this.setState('toll_windup'); }
+    if (atk === 'echo') {                                     // the bell kept your last steps
+      this.ring(world, 2); this.setState('echo'); world.floaters.add('IT KEPT YOUR STEPS', this.bell_x, this.bellBottom() - 150, BS.GOLD, 1.4);
+      const tr = this.trail.slice(); world.projectiles.push(new bp_Echo(this, tr, tune.bp_echo_wait));
+      if (this.phase2) world.projectiles.push(new bp_Echo(this, tr, tune.bp_echo_wait + 0.8)); // cracked: a second one follows the first
+    } else if (atk === 'toll') { this.toll_n = this.phase2 ? rngInt(2, 3) : rngInt(1, 3); this.toll_done = 0; this.setState('toll_windup'); }
     else if (atk === 'hands') this.setState('hands_windup');
     else if (atk === 'staff') { this.staff_hit = false; this.setState('staff_windup'); }
     else if (atk === 'dissonance') {
@@ -828,12 +838,12 @@ class bs_Bellwarden {
     return new R(this.facing > 0 ? this.rect.centerx : this.rect.centerx - w, this.floor_y - 80, w, 80);
   }
   updateBell(dt, player, world) {
-    this.bell_t += dt;
+    this.bell_t += dt; if (player.onGround) this.bounced = false;
     if (this.bell_state === 'hang' && this.state !== 'intro') {
       const h = player.hitbox();
       if (h && h[0] && !player.hitTargets.has(this.bell_token) && h[0].colliderect(this.bellRect())) {
         player.hitTargets.add(this.bell_token);
-        player.onMeleeHit(); // an air slash on the bell bounces too
+        if (!this.bounced) { player.onMeleeHit(); this.bounced = true; } // an air slash on the bell bounces too, but once until you land: nobody lives on top of it
         const heavy = h[1] >= tune.bs_bell_heavy || player.action === 'special';
         const bx = this.bell_x, by = this.bellBottom() - 40;
         this.bell_av += (player.rect.centerx < bx ? 1 : -1) * (heavy ? 2.4 : 0.9);
@@ -1108,9 +1118,11 @@ function bs_drawPriest(b, cam, bake) {
 // ================================================================ Boss 2: Mother of Cinders (Ember Root)
 /** A colossal burning root-heart grown into the right wall. Root Lash (travelling root line, red
  *  telegraph), Cinder Fall (columns with telegraph rings), Heartbeat ("!" grab: pulses pull the
- *  player toward the heart, then the red zone bursts), Summon (2 Ash Wisps, at most twice per phase).
- *  Phase 2 (<50%): the heart splits; its core is exposed (x2) during and after each Root Lash.
- *  Phase 3 (<20%): the arena darkens and patterns quicken (telegraphs at most 15% shorter). */
+ *  player toward the heart, then the red zone bursts), Summon (2 Ash Wisps, at most twice per phase),
+ *  Reach (a root hand follows you, then falls: strike it while it lies there), Thorns when you lean on her.
+ *  Phase 2 (<50%): the heart splits; its core is exposed (x2) during and after each Root Lash, which now comes
+ *  back from the wall; Shroud (cinders everywhere but in one lane, twice); memories of the first two bosses.
+ *  Phase 3 (<20%): the lullaby (boss_plus.js), then the same at 85% of the time, one more pass or lane each. */
 class bs_EmberRoot {
   constructor(x, yBottom, depth) {
     this.kind = 'ember_root'; this.bs_boss = true;
@@ -1151,10 +1163,10 @@ class bs_EmberRoot {
     this.beat = Math.max(0, Math.sin(this.beatT * Math.PI * 2)) ** 6;
     if (this.exposed > 0 && !(st === 'lash')) this.exposed = Math.max(0, this.exposed - dt);
     if (this.phase === 1 && this.hp <= this.max_hp * 0.5) {
-      this.phase = 2; world.toast('The heart splits open!'); world.addShake(16); world.sfx('bs_roar');
+      this.phase = 2; world.addShake(16); world.sfx('bs_roar');
       world.particles.burst(hx, hy, BS.EMBER, 50, 360, 0.9, 4);
     } else if (this.phase === 2 && this.hp <= this.max_hp * 0.2) {
-      this.phase = 3; world.toast('The crypt chokes on ash...'); world.addShake(16); world.sfx('bs_roar');
+      this.phase = 3; world.addShake(16); world.sfx('bs_roar');
       world.particles.burst(hx, hy - 100, BS.EMBER_HOT, 60, 420, 1.0, 4);
     }
     if (st === 'intro') {
@@ -1162,28 +1174,30 @@ class bs_EmberRoot {
       if (t > 0.9 && t - dt <= 0.9) { world.addShake(10); world.sfx('bs_roar'); }
       if (t > bs_introTime()) this.setState('idle');
     } else if (st === 'idle') {
-      if (t > [0, 0.95, 0.75, 0.55][this.phase]) {
-        const opts = ['lash', 'rain', 'heart'];
-        if (this.phase >= 2) opts.push('lash');
+      if (t > bp_pace(this, 'idle') && !bp_out(world, bp_AshTide)) { // nothing new starts while her floor burns: one ledge must stay enough
+        const opts = ['rain', 'heart'], busy = bp_out(world, bp_Memory) || bp_out(world, bp_Firing);
+        if (!busy) { opts.push('lash', 'tide', 'reach', 'reach'); if (this.phase >= 2) opts.push('memory', 'shroud', 'shroud'); }
         const wisps = world.enemies.filter(e => e.bs_summoned && e.alive).length;
         if (this.summons[this.phase] < tune.bs_summons_per_phase && wisps === 0 && rng() < 0.45) opts.push('summon', 'summon');
-        const atk = rngChoice(opts.filter(a => a !== this.last));
+        let atk = rngChoice(opts.filter(a => a !== this.last));
+        this.sinceLash = (this.sinceLash || 0) + 1; if (this.sinceLash >= tune.bp_lash_every) atk = 'lash'; // her heart is never hidden for long
+        if (atk === 'lash') { this.sinceLash = 0; if (busy) { this.state_t = 0; this.sinceLash = tune.bp_lash_every; return; } } // the lash needs the floor free: you jump it
+        if (this.close > tune.bp_thorn_near && !busy && atk !== 'lash') atk = 'thorns'; // she does not let you lean on her
         this.last = atk; this.setState(atk + '_windup');
       }
     } else if (st === 'lash_windup') {
       if (vrand() < 0.5) world.particles.burst(this.rect.x + vuniform(-30, 10), this.floor_y - 4, BS.BARK_LIGHT, 1, 120, 0.4, 3);
       if (t > 0.7 * k) {
-        this.spawnLash(world); this.lash2 = false; this.setState('lash');
+        this.spawnLash(world); this.lashN = 1; this.setState('lash');
       }
     } else if (st === 'lash') {
       const L = this.lashRef;
       if (this.phase >= 2 && t > Math.max(BS_AREA_MIN, tune.bs_root_tele * k) + 0.4) this.exposed = tune.bs_core_window;
-      if (this.phase >= 3 && !this.lash2 && t > 0.9) { this.lash2 = true; this.spawnLash(world); }
-      if (!L || !L.alive || t > 6) {
-        if (!this.phase3Pending()) this.setState(this.phase >= 2 ? 'exposed' : 'recover');
-      }
+      // from her second phase on the roots turn at the wall and come back; in the last they run out once more
+      if (L && this.lashN < this.phase && L.t > L.xs.length * L.seg / L.speed) { this.lashN++; this.spawnLash(world, this.lashN % 2 === 0); }
+      else if (!L || !L.alive || t > 8) this.setState(this.phase >= 2 ? 'exposed' : 'recover');
     } else if (st === 'exposed') {
-      if (t > tune.bs_core_window) this.setState('recover');
+      if (t > (this.long || tune.bs_core_window)) { this.long = 0; this.setState('recover'); }
     } else if (st === 'rain_windup') {
       if (t > 0.6 * k) {
         const n = this.phase >= 3 ? 7 : 5, xs = [clamp(player.rect.centerx, 50, this.rect.x - 40)];
@@ -1199,7 +1213,10 @@ class bs_EmberRoot {
     } else if (st === 'heart') {
       const per = 0.8 * k, i = Math.floor(t / per), ph = t - i * per;
       if (i < 3) {
-        if (i >= this.pulseN) { this.pulseN = i + 1; world.addShake(6); world.sfx('bs_heart'); world.particles.burst(hx, hy, BS.EMBER, 16, 260, 0.5, 3); }
+        if (i >= this.pulseN) {
+          this.pulseN = i + 1; world.addShake(6);
+          if (this.phase >= 2) world.projectiles.push(new bs_CinderFall(this, clamp(player.rect.centerx, 50, this.rect.x - 30), this.floor_y, Math.trunc(20 * this.dmg), 0, 0.8)); // a cinder on every beat: keep walking
+          world.sfx('bs_heart'); world.particles.burst(hx, hy, BS.EMBER, 16, 260, 0.5, 3); }
         if (ph < per * 0.6 && !player.dead) this.pull(player, solids, tune.bs_heart_pull * dt);
       } else {
         // the burst: the red zone in front of the heart erupts
@@ -1209,6 +1226,37 @@ class bs_EmberRoot {
         if (zone.colliderect(player.rect)) bs_hit(world, player, 30 * this.dmg, this.rect.right);
         this.setState('recover');
       }
+    } else if (st === 'tide_windup') {
+      if (t > 0.3) { this.spawnTide(player, world); this.setState('tide'); }
+    } else if (st === 'tide') {
+      if (t > (this.phase >= 2 ? 0.8 : tune.bp_tide_tele + 0.4)) this.setState('recover'); // later she does not wait for her own fire
+    } else if (st === 'memory_windup') {
+      if (t > 0.5 * k) {
+        this.remember = this.remember === 'bell' ? 'kiln' : 'bell';
+        world.projectiles.push(new bp_Memory(this, this.remember)); world.sfx('bs_roar');
+        this.setState('memory');
+      }
+    } else if (st === 'memory') {
+      if (t > 1.6) this.setState('recover');
+    } else if (st === 'thorns_windup') {
+      if (t > 0.3) {                                          // the floor at her foot bursts, all at once
+        world.projectiles.push(new bs_RootLash(this, this.rect.x - 4, this.rect.x - 4 - 44 * 4, this.floor_y, Math.trunc(20 * this.dmg), 4000, BS_AREA_MIN)); world.sfx('bs_crack'); this.close = 0;
+        this.setState('thorns');
+      }
+    } else if (st === 'thorns') {
+      if (t > 0.55) this.setState('idle');
+    } else if (st === 'reach_windup') {
+      if (t > 0.3) { this.reachN = 0; this.setState('reach'); }
+    } else if (st === 'reach') {
+      const n = Math.min(3, this.phase);
+      if (this.reachN < n && t > this.reachN * tune.bp_reach_gap) { this.reachN++; world.projectiles.push(new bp_Reach(this, player.rect.centerx, this.phase >= 2)); }
+      if (t > (n - 1) * tune.bp_reach_gap + tune.bp_reach_track + tune.bp_reach_hold + 0.5) this.setState('recover');
+    } else if (st === 'shroud_windup') {
+      if (t > 0.3) { this.setState('shroud'); world.sfx('bs_roar'); world.projectiles.push(new bp_Shroud(this, 10, this.rect.x, this.phase, player.rect.centerx)); }
+    } else if (st === 'shroud') {
+      if (t > tune.bp_shroud_tele + (this.phase - 1) * tune.bp_shroud_gap) this.setState('recover');
+    } else if (st === 'lull') {
+      bp_lullaby(this, t, dt, player, world);
     } else if (st === 'summon_windup') {
       if (vrand() < 0.6) world.particles.p.push([hx + vuniform(-20, 20), hy, vuniform(-160, -60), vuniform(-200, -60), 0.6, 0.6, BS.EMBER, 4, 0]);
       if (t > 0.9) {
@@ -1222,14 +1270,24 @@ class bs_EmberRoot {
         world.sfx('bs_summon'); this.setState('recover');
       }
     } else if (st === 'recover') {
-      if (t > (this.phase >= 3 ? tune.bs_recover * 0.85 : tune.bs_recover)) this.setState('idle');
+      if (t > bp_pace(this, 'rest')) this.setState('idle');
     }
+    this.close = player.rect.right > this.rect.x - 90 && this.exposed <= 0 ? (this.close || 0) + dt : Math.max(0, (this.close || 0) - dt * 2);
     bs_pushOut(this.rect, player);
   }
-  phase3Pending() { return this.phase >= 3 && !this.lash2; }
-  spawnLash(world) {
+  /** The floor will burn, and so will one ledge: never the only one the player can reach in time. */
+  spawnTide(player, world) {
+    world.projectiles.push(new bp_AshTide(this, 0, this.rect.x)); world.sfx('bs_roar');
+    const L = (world.room.platforms || []).filter(p => p.right < this.rect.x); if (L.length < 2) return;
+    const far = p => Math.max(0, p.x - player.rect.right, player.rect.x - p.right), ok = L.filter(p => L.some(q => q !== p && far(q) <= tune.bp_tide_reach));
+    if (!ok.length) return;
+    const p = rngChoice(ok);
+    for (const x of [p.x + p.w * 0.25, p.x + p.w * 0.75]) world.projectiles.push(new bs_CinderFall(this, x, p.y, Math.trunc(18 * this.dmg), 0, tune.bp_tide_tele + 0.15));
+  }
+  /** Roots run along the floor away from her, or (back) from the far wall home to her. */
+  spawnLash(world, back = false) {
     const spd = tune.bs_root_lash_speed * (this.phase >= 3 ? 1.15 : 1);
-    this.lashRef = new bs_RootLash(this, this.rect.x - 8, 30, this.floor_y, Math.trunc(24 * this.dmg), spd, Math.max(BS_AREA_MIN, tune.bs_root_tele * this.k));
+    this.lashRef = new bs_RootLash(this, back ? 30 : this.rect.x - 8, back ? this.rect.x - 8 : 30, this.floor_y, Math.trunc(24 * this.dmg), spd, Math.max(BS_AREA_MIN, tune.bs_root_tele * this.k));
     world.projectiles.push(this.lashRef); world.sfx('bs_roar'); world.addShake(8);
   }
   /** Drag the player toward the heart without pushing them through a solid. */
@@ -1491,11 +1549,12 @@ on('drawBack', (g, cam) => {
       rect(BS.EMBER, x, fy - 3, 110, 6, 0, 0, (30 + 90 * p) * (1 - i / 9));
     }
     const z = tune.bs_heart_zone;
-    rect(BS.DANGER, X0 - z, fy - 120, z, 120, 0, 0, b.crashT > 0 ? 160 * b.crashT / 0.4 : 30 + 50 * p);
+    if (typeof pm_ok === 'function' && pm_ok()) pm_zone(X0 - z, X0, fy, b.crashT > 0 ? b.crashT / 0.4 : 0.35 + 0.5 * p, g.time);
+    else rect(BS.DANGER, X0 - z, fy - 120, z, 120, 0, 0, b.crashT > 0 ? 160 * b.crashT / 0.4 : 30 + 50 * p);
     rect(BS.DANGER, X0 - z, fy - 4, z, 5, 0, 0, 220);
     if (b.state === 'heart') for (let i = 0; i < 10; i++) {        // pull streaks
       const x = X0 - ((g.time * 260 + i * 97) % 700);
-      line(BS.EMBER_HOT, [x, fy - 20 - (i % 4) * 22], [x + 30, fy - 20 - (i % 4) * 22], 2, 140);
+      rect(BS.EMBER_HOT, Math.round(x / 3) * 3, fy - 21 - (i % 4) * 21, 30, 3, 0, 0, 140);
     }
   }
 });

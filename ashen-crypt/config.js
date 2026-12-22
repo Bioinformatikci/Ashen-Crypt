@@ -218,10 +218,10 @@ window.CONFIG = {
   // --- [bosses] ---
   bs_bell_hp: { value: 900, min: 200, max: 4000, step: 50 },        // Bellwarden HP on its home floor (2)
   bs_root_hp: { value: 1300, min: 200, max: 5000, step: 50 },       // Mother of Cinders HP on its home floor (3)
-  bs_recover: { value: 1.2, min: 0.6, max: 2, step: 0.05 },         // s rest window after each boss attack
+  bs_recover: { value: 0.95, min: 0.6, max: 2, step: 0.05 },         // s rest window after each boss attack
   bs_weak_mult: { value: 2, min: 1, max: 4, step: 0.1 },            // damage x while stunned / core exposed
   bs_bell_phase2: { value: 0.4, min: 0.1, max: 0.9, step: 0.05 },   // HP fraction where Dissonance starts
-  bs_toll_speed: { value: 380, min: 150, max: 800, step: 10 },      // px/s toll ring waves
+  bs_toll_speed: { value: 420, min: 150, max: 800, step: 10 },      // px/s toll ring waves
   bs_hands_tele: { value: 0.6, min: 0.4, max: 1.2, step: 0.05 },    // s crack-line telegraph of Choir Hands
   bs_bell_heavy: { value: 30, min: 5, max: 100, step: 1 },          // min hit damage that cracks the bell
   bs_bell_hits: { value: 3, min: 1, max: 8, step: 1 },              // heavy bell hits to drop it
@@ -344,7 +344,8 @@ window.CONFIG = {
   ui_menu_repeat_rate: { value: 0.08, min: 0.02, max: 0.3, step: 0.01 }, // s between repeats of a held menu direction
 };
 
-window.GAME_VERSION = '0.10.9'; // the one place the version text comes from (splash screen; the desktop build checks it)
+window.PX_ONLY = true; // the old painted sheets (assets/sprites) are not loaded: every picture comes from assets/px
+window.GAME_VERSION = '1.0.0'; // the one place the version text comes from (splash screen; the desktop build checks it)
 // Data tables: one row per skull / enemy kind. Not sliders; edit the numbers here.
 window.TABLES = {
   // dmg, atk_time (s), active window (s), reach (w,h px), speed (px/s), jumps, special, sp_cost, sp_cd (s), sp_dur (s)

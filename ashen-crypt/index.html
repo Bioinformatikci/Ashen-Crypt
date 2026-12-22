@@ -54,6 +54,21 @@
 <script src="sprites_beasts.js"></script>
 <script src="sprites_title.js"></script>
 <script src="sprites_hub.js"></script>
+<script src="px_data.js"></script>
+<script src="px_chars.js"></script>
+<script src="px.js"></script>
+<script src="px_hero.js"></script>
+<script src="px_foes.js"></script>
+<script src="px_props.js"></script>
+<script src="px_bosses.js"></script>
+<script src="px_vfx.js"></script>
+<script src="hero_slash.js"></script>
+<script src="px_more.js"></script>
+<script src="px_crypt.js"></script>
+<script src="foes_keep.js"></script>
+<script src="rooms_alive.js"></script>
+<script src="boss_plus.js"></script>
+<script src="px_ui.js"></script>
 <script>
 'use strict';
 // The one-shot's starter: only what the checks read. Keep the fixed step, the clock hook,
@@ -115,7 +130,7 @@ let padLast = false;      // the last input came from a gamepad (menus show pad 
 //  2. P itself also reaches the game raw, unless P is bound to some action (rule 1 speaks for it)
 //     or P is the default key of an action that was moved to another key (it was taken over).
 //  Escape always reaches the game raw (it is pause and back everywhere), and the arrows always also
-//  reach the menus. One key per action: there are no secondary keys.
+//  reach the menus. One key per action, with one exception: the up arrow jumps too, unless it is bound to something else.
 const BIND_ACTIONS = [ // [action, label, logical code the game reads, its default key when that is another one]
   ['left', 'Move left', 'KeyA', 'ArrowLeft'], ['right', 'Move right', 'KeyD', 'ArrowRight'], ['jump', 'Jump', 'Space'],
   ['down', 'Crouch (hold)', 'KeyS', 'ArrowDown'],
@@ -130,6 +145,8 @@ const BIND_VERSION = 6; // v0.10.6 layout: arrows move, Z attacks, Shift dodges,
 /** Keys that can never be bound: menu back/confirm, mute, settings, browser/system keys. */
 const BIND_RESERVED = new Set(['Escape', 'Enter', 'NumpadEnter', 'Tab', 'Backspace', 'KeyM', 'KeyO',
   'MetaLeft', 'MetaRight', 'ContextMenu', 'CapsLock', 'F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8', 'F9', 'F10', 'F11', 'F12']);
+/** The up arrow is a second jump key as long as the player has not given it another action. */
+const upJumps = () => !Object.values(BIND).includes('ArrowUp');
 /** Logical codes one physical key sends to the game under the current bindings. */
 function keyTranslate(p) {
   if (p === 'Escape') return ['Escape'];
@@ -139,6 +156,7 @@ function keyTranslate(p) {
   const takenOver = BIND_ACTIONS.some(([a, , d]) => d === p && BIND[a] !== p);
   if (!bound && !takenOver) out.push(p);
   if (p.startsWith('Arrow') && !out.includes(p)) out.push(p); // menus
+  if (p === 'ArrowUp' && upJumps() && scene === 'play' && run && run.mode === 'play') out.push('Space'); // not in menus, where up only moves the choice
   if (p === 'KeyO') out.push('MenuO'); // menus always open Settings with O and quit with Q, whatever those keys play
   if (p === 'KeyQ') out.push('MenuQ');
   return out;
@@ -180,7 +198,7 @@ function controlsLine() {
   const mv = k('left') + '/' + k('right');
   const pz = BIND.pause === 'Escape' ? 'ESC' : 'ESC/' + k('pause');
   const sk = [k('special'), k('skill2'), k('rite')].join('/');
-  return `${mv} move   ${k('jump')} jump   ${k('down')} crouch   ${k('attack')} attack   ${k('dodge')} dodge   ${k('swap')} swap   ` +
+  return `${mv} move   ${k('jump')}${upJumps() ? '/↑' : ''} jump   ${k('down')} crouch   ${k('attack')} attack   ${k('dodge')} dodge   ${k('swap')} swap   ` +
     `${sk} skills   ${k('empower')} empower   ${k('flask')} heal   ${k('interact')} use   ${pz} pause`;
 }
 let bindCapture = null;         // action waiting for a key on the Controls screen, or null
@@ -514,9 +532,13 @@ const scenes = {
   },
   pause: {
     update() {
-      if (pressed('Escape') || pressed('PadBack')) scene = 'play';
+      if (pressed('Escape') || pressed('PadBack')) { scene = 'play'; run.quitAsk = false; }
       else if (pressed('MenuO') || pressed('PadSelect')) openSettings('pause');
-      else if (pressed('MenuQ')) scene = 'title';
+      else if (pressed('MenuQ') || (padLast && pressed('KeyU'))) { // asked twice; a run given up is paid like one that burned out
+        if (run.quitAsk && run.meta_roomsCleared > 0 && run.mode !== 'runEnd' && run.mode !== 'victory') { run.quitAsk = false; scene = 'play'; meta_endRun(run, false); }
+        else if (run.quitAsk) scene = 'title';
+        else { run.quitAsk = true; sfx('deny'); }
+      }
     },
     draw() {
       scenes.play.draw(); run.drawPause(controlsLine());

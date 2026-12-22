@@ -2,7 +2,7 @@
 // Question: Do painted rooms and fire fit the game better than code-drawn ones?
 // Painted backgrounds, stone, doors, props and fire. Drawing only; without the images the old drawing stays.
 const SE_IMG = {}, SE_BG_W = 1148, SE_BG_H = 646; // the painted floor line then sits on the game's floor line
-for (const n of ['bg-ossuary', 'bg-kiln', 'bg-choir', 'fire']) { const im = new Image(); im.src = 'assets/sprites/' + n + '.webp'; im.decode().then(() => { SE_IMG[n] = im; }, () => {}); }
+if (!window.PX_ONLY) for (const n of ['bg-ossuary', 'bg-kiln', 'bg-choir', 'fire']) { const im = new Image(); im.src = 'assets/sprites/' + n + '.webp'; im.decode().then(() => { SE_IMG[n] = im; }, () => {}); }
 /** Per floor: colour washed over the stone and over things near the camera, and the lights painted in the picture [u, v, radius, colour, strength]. */
 const SE_THEME = {
   ossuary: { stone: { c: [92, 74, 150], k: 0.3 }, near: { c: [20, 14, 44], k: 0.66 }, prop: { c: [34, 26, 66], k: 0.34 }, lights: [[0.28, 0.42, 260, [150, 120, 255], 0.5], [0.71, 0.2, 170, [200, 170, 220], 0.35]] },
@@ -10,7 +10,7 @@ const SE_THEME = {
   choir: { stone: { c: [70, 96, 140], k: 0.22 }, near: { c: [14, 20, 36], k: 0.66 }, prop: { c: [26, 36, 60], k: 0.34 }, lights: [[0.795, 0.2, 240, [150, 190, 255], 0.6], [0.2, 0.35, 230, [150, 190, 255], 0.5]] },
 };
 const se_env = () => sp_img.env;
-const se_ready = th => !!(se_env() && SE_IMG['bg-' + th.key]);
+const se_ready = th => !!(window.PX_ONLY || se_env() && SE_IMG['bg-' + th.key]);
 
 /** A fraction of a piece stretched into a rectangle (u/v 0..1 of the piece). flip mirrors it. */
 function se_crop(name, u0, v0, u1, v1, x, y, w, h, flip) {

@@ -9,111 +9,1173 @@
 #   date: 2026-01-31
 #   ships: true               # false for a file only the build uses
 #   placeholder: true         # until it is replaced; leave the line out otherwise
-- path: assets/sprites/wanderer.webp
-  origin: ai
-  tool: "Gemini image generation, made by the project owner; cut from wanderer.jpeg"
-  model: "unknown"
-  date: 2026-12-20
+- path: assets/px/church-backgrounds-kiln.png
+  origin: cc0
+  tool: "design/v11/recolor.py (hue turned for this floor)"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "Gothicvania Church Pack", url: "https://opengameart.org/content/gothicvania-church-pack"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-21
   ships: true
-- path: assets/sprites/hollow.webp
-  origin: ai
-  tool: "Gemini image generation, made by the project owner; cut from hollow.jpeg"
-  model: "unknown"
-  date: 2026-12-20
+- path: assets/px/church-backgrounds.png
+  origin: cc0
+  tool: "copied as is"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "Gothicvania Church Pack", url: "https://opengameart.org/content/gothicvania-church-pack"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-21
   ships: true
-- path: assets/sprites/hollow_elite.webp
-  origin: ai
-  tool: "Gemini image generation, made by the project owner; cut from hollow-elite.jpeg"
-  model: "unknown"
-  date: 2026-12-20
+- path: assets/px/church-tileset-choir.png
+  origin: cc0
+  tool: "design/v11/recolor.py (hue turned for this floor)"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "Gothicvania Church Pack", url: "https://opengameart.org/content/gothicvania-church-pack"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-21
   ships: true
-- path: assets/sprites/shade.webp
-  origin: ai
-  tool: "an AI image generator, made by the project owner (exact tool not recorded); cut from shade.png"
-  model: "unknown"
-  date: 2026-12-20
+- path: assets/px/church-tileset-kiln.png
+  origin: cc0
+  tool: "design/v11/recolor.py (hue turned for this floor)"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "Gothicvania Church Pack", url: "https://opengameart.org/content/gothicvania-church-pack"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-21
   ships: true
-- path: assets/sprites/glasscrown.webp
-  origin: ai
-  tool: "an AI image generator, made by the project owner (exact tool not recorded); cut from glass-crown.png"
-  model: "unknown"
-  date: 2026-12-20
+- path: assets/px/church-tileset.png
+  origin: cc0
+  tool: "copied as is"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "Gothicvania Church Pack", url: "https://opengameart.org/content/gothicvania-church-pack"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-21
   ships: true
-- path: assets/sprites/wisp.webp
-  origin: ai
-  tool: "an AI image generator, made by the project owner (exact tool not recorded); cut from ash-wisp.png"
-  model: "unknown"
-  date: 2026-12-20
+- path: assets/px/cv_angel-cast.png
+  origin: cc0
+  tool: "design/v11/px_pack.py from design/v11/px_spec.py (frames laid in one row; death strips may use the pack enemy-death flame)"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "Gothicvania Church Pack", url: "https://opengameart.org/content/gothicvania-church-pack"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-21
   ships: true
-- path: assets/sprites/kiln.webp
-  origin: ai
-  tool: "an AI image generator, made by the project owner (exact tool not recorded); cut from kiln-matron.png"
-  model: "unknown"
-  date: 2026-12-20
+- path: assets/px/cv_angel-idle.png
+  origin: cc0
+  tool: "design/v11/px_pack.py from design/v11/px_spec.py (frames laid in one row; death strips may use the pack enemy-death flame)"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "Gothicvania Church Pack", url: "https://opengameart.org/content/gothicvania-church-pack"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-21
   ships: true
-- path: assets/sprites/env.webp
-  origin: ai
-  tool: "Gemini image generation, made by the project owner; cut from prop-*.jpeg"
-  model: "unknown"
-  date: 2026-12-20
+- path: assets/px/cv_cat-death.png
+  origin: cc0
+  tool: "design/v11/px_pack.py from design/v11/px_spec.py (frames laid in one row; death strips may use the pack enemy-death flame)"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "Gothicvania Cemetery Pack", url: "https://opengameart.org/content/gothicvania-cemetery-pack"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-21
   ships: true
-- path: assets/sprites/fire.webp
-  origin: ai
-  tool: "an AI image generator, made by the project owner (exact tool not recorded); cut from fx-fire.png"
-  model: "unknown"
-  date: 2026-12-20
+- path: assets/px/cv_cat-idle.png
+  origin: cc0
+  tool: "design/v11/px_pack.py from design/v11/px_spec.py (frames laid in one row; death strips may use the pack enemy-death flame)"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "Gothicvania Cemetery Pack", url: "https://opengameart.org/content/gothicvania-cemetery-pack"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-21
   ships: true
-- path: assets/sprites/bg-ossuary.webp
-  origin: ai
-  tool: "an AI image generator, made by the project owner (exact tool not recorded); cut from bg-ossuary.png"
-  model: "unknown"
-  date: 2026-12-20
+- path: assets/px/cv_cat-run.png
+  origin: cc0
+  tool: "design/v11/px_pack.py from design/v11/px_spec.py (frames laid in one row; death strips may use the pack enemy-death flame)"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "Gothicvania Cemetery Pack", url: "https://opengameart.org/content/gothicvania-cemetery-pack"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-21
   ships: true
-- path: assets/sprites/bg-kiln.webp
-  origin: ai
-  tool: "an AI image generator, made by the project owner (exact tool not recorded); cut from bg-kiln.png"
-  model: "unknown"
-  date: 2026-12-20
+- path: assets/px/cv_demon-attack.png
+  origin: cc0
+  tool: "design/v11/px_pack.py from design/v11/px_spec.py (frames laid in one row; death strips may use the pack enemy-death flame)"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "Gothicvania Patreon's Collection", url: "https://opengameart.org/content/gothicvania-patreons-collection"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-21
   ships: true
-- path: assets/sprites/bg-choir.webp
-  origin: ai
-  tool: "an AI image generator, made by the project owner (exact tool not recorded); cut from bg-choir.png"
-  model: "unknown"
-  date: 2026-12-20
+- path: assets/px/cv_demon-attack2.png
+  origin: cc0
+  tool: "design/v11/px_pack.py from design/v11/px_spec.py (frames laid in one row; death strips may use the pack enemy-death flame)"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "Gothicvania Patreon's Collection", url: "https://opengameart.org/content/gothicvania-patreons-collection"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-21
   ships: true
-- path: assets/sprites/bg-title.webp
-  origin: ai
-  tool: "an AI image generator, made by the project owner (exact tool not recorded); cut from bg-title.png"
-  model: "unknown"
-  date: 2026-12-20
+- path: assets/px/cv_demon-idle.png
+  origin: cc0
+  tool: "design/v11/px_pack.py from design/v11/px_spec.py (frames laid in one row; death strips may use the pack enemy-death flame)"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "Gothicvania Patreon's Collection", url: "https://opengameart.org/content/gothicvania-patreons-collection"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-21
   ships: true
-- path: assets/sprites/archer.webp
-  origin: ai
-  tool: "an AI image generator, made by the project owner (exact tool not recorded); cut from archer.png"
-  model: "unknown"
-  date: 2026-12-20
+- path: assets/px/cv_fireskull-death.png
+  origin: cc0
+  tool: "design/v11/px_pack.py from design/v11/px_spec.py (frames laid in one row; death strips may use the pack enemy-death flame)"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "Gothicvania Patreon's Collection", url: "https://opengameart.org/content/gothicvania-patreons-collection"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-21
   ships: true
-- path: assets/sprites/reassembler.webp
-  origin: ai
-  tool: "an AI image generator, made by the project owner (exact tool not recorded); cut from reassembler.png"
-  model: "unknown"
-  date: 2026-12-20
+- path: assets/px/cv_fireskull-idle.png
+  origin: cc0
+  tool: "design/v11/px_pack.py from design/v11/px_spec.py (frames laid in one row; death strips may use the pack enemy-death flame)"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "Gothicvania Patreon's Collection", url: "https://opengameart.org/content/gothicvania-patreons-collection"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-21
   ships: true
-- path: assets/sprites/gnawer.webp
-  origin: ai
-  tool: "an AI image generator, made by the project owner (exact tool not recorded); cut from gnawer.png"
-  model: "unknown"
-  date: 2026-12-20
+- path: assets/px/cv_ghost_halo-death.png
+  origin: cc0
+  tool: "design/v11/px_pack.py from design/v11/px_spec.py (frames laid in one row; death strips may use the pack enemy-death flame)"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "Gothicvania Cemetery Pack", url: "https://opengameart.org/content/gothicvania-cemetery-pack"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-21
   ships: true
-- path: assets/sprites/bonehound.webp
-  origin: ai
-  tool: "an AI image generator, made by the project owner (exact tool not recorded); cut from bonehound.png"
-  model: "unknown"
-  date: 2026-12-20
+- path: assets/px/cv_ghost_halo-idle.png
+  origin: cc0
+  tool: "design/v11/px_pack.py from design/v11/px_spec.py (frames laid in one row; death strips may use the pack enemy-death flame)"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "Gothicvania Cemetery Pack", url: "https://opengameart.org/content/gothicvania-cemetery-pack"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-21
   ships: true
-- path: assets/sprites/hub.webp
+- path: assets/px/cv_ghost_hood-cast.png
+  origin: cc0
+  tool: "design/v11/px_pack.py from design/v11/px_spec.py (frames laid in one row; death strips may use the pack enemy-death flame)"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "Gothicvania Patreon's Collection", url: "https://opengameart.org/content/gothicvania-patreons-collection"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-21
+  ships: true
+- path: assets/px/cv_ghost_hood-death.png
+  origin: cc0
+  tool: "design/v11/px_pack.py from design/v11/px_spec.py (frames laid in one row; death strips may use the pack enemy-death flame)"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "Gothicvania Patreon's Collection", url: "https://opengameart.org/content/gothicvania-patreons-collection"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-21
+  ships: true
+- path: assets/px/cv_ghost_hood-idle.png
+  origin: cc0
+  tool: "design/v11/px_pack.py from design/v11/px_spec.py (frames laid in one row; death strips may use the pack enemy-death flame)"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "Gothicvania Patreon's Collection", url: "https://opengameart.org/content/gothicvania-patreons-collection"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-21
+  ships: true
+- path: assets/px/cv_ghost_hood-intro.png
+  origin: cc0
+  tool: "design/v11/px_pack.py from design/v11/px_spec.py (frames laid in one row; death strips may use the pack enemy-death flame)"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "Gothicvania Patreon's Collection", url: "https://opengameart.org/content/gothicvania-patreons-collection"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-21
+  ships: true
+- path: assets/px/cv_ghost_lamp-death.png
+  origin: cc0
+  tool: "design/v11/px_pack.py from design/v11/px_spec.py (frames laid in one row; death strips may use the pack enemy-death flame)"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "Gothicvania Cemetery Pack", url: "https://opengameart.org/content/gothicvania-cemetery-pack"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-21
+  ships: true
+- path: assets/px/cv_ghost_lamp-idle.png
+  origin: cc0
+  tool: "design/v11/px_pack.py from design/v11/px_spec.py (frames laid in one row; death strips may use the pack enemy-death flame)"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "Gothicvania Cemetery Pack", url: "https://opengameart.org/content/gothicvania-cemetery-pack"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-21
+  ships: true
+- path: assets/px/cv_hound-attack.png
+  origin: cc0
+  tool: "design/v11/px_pack.py from design/v11/px_spec.py (frames laid in one row; death strips may use the pack enemy-death flame)"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "Gothicvania Patreon's Collection", url: "https://opengameart.org/content/gothicvania-patreons-collection"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-21
+  ships: true
+- path: assets/px/cv_hound-death.png
+  origin: cc0
+  tool: "design/v11/px_pack.py from design/v11/px_spec.py (frames laid in one row; death strips may use the pack enemy-death flame)"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "Gothicvania Patreon's Collection", url: "https://opengameart.org/content/gothicvania-patreons-collection"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-21
+  ships: true
+- path: assets/px/cv_hound-idle.png
+  origin: cc0
+  tool: "design/v11/px_pack.py from design/v11/px_spec.py (frames laid in one row; death strips may use the pack enemy-death flame)"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "Gothicvania Patreon's Collection", url: "https://opengameart.org/content/gothicvania-patreons-collection"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-21
+  ships: true
+- path: assets/px/cv_hound-run.png
+  origin: cc0
+  tool: "design/v11/px_pack.py from design/v11/px_spec.py (frames laid in one row; death strips may use the pack enemy-death flame)"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "Gothicvania Patreon's Collection", url: "https://opengameart.org/content/gothicvania-patreons-collection"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-21
+  ships: true
+- path: assets/px/cv_hound-walk.png
+  origin: cc0
+  tool: "design/v11/px_pack.py from design/v11/px_spec.py (frames laid in one row; death strips may use the pack enemy-death flame)"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "Gothicvania Patreon's Collection", url: "https://opengameart.org/content/gothicvania-patreons-collection"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-21
+  ships: true
+- path: assets/px/cv_skeleton-death.png
+  origin: cc0
+  tool: "design/v11/px_pack.py from design/v11/px_spec.py (frames laid in one row; death strips may use the pack enemy-death flame)"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "Gothicvania Cemetery Pack", url: "https://opengameart.org/content/gothicvania-cemetery-pack"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-21
+  ships: true
+- path: assets/px/cv_skeleton-idle.png
+  origin: cc0
+  tool: "design/v11/px_pack.py from design/v11/px_spec.py (frames laid in one row; death strips may use the pack enemy-death flame)"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "Gothicvania Cemetery Pack", url: "https://opengameart.org/content/gothicvania-cemetery-pack"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-21
+  ships: true
+- path: assets/px/cv_skeleton-intro.png
+  origin: cc0
+  tool: "design/v11/px_pack.py from design/v11/px_spec.py (frames laid in one row; death strips may use the pack enemy-death flame)"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "Gothicvania Cemetery Pack", url: "https://opengameart.org/content/gothicvania-cemetery-pack"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-21
+  ships: true
+- path: assets/px/cv_skeleton-walk.png
+  origin: cc0
+  tool: "design/v11/px_pack.py from design/v11/px_spec.py (frames laid in one row; death strips may use the pack enemy-death flame)"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "Gothicvania Cemetery Pack", url: "https://opengameart.org/content/gothicvania-cemetery-pack"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-21
+  ships: true
+- path: assets/px/cv_skeleton_robe-death.png
+  origin: cc0
+  tool: "design/v11/px_pack.py from design/v11/px_spec.py (frames laid in one row; death strips may use the pack enemy-death flame)"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "Gothicvania Cemetery Pack", url: "https://opengameart.org/content/gothicvania-cemetery-pack"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-21
+  ships: true
+- path: assets/px/cv_skeleton_robe-idle.png
+  origin: cc0
+  tool: "design/v11/px_pack.py from design/v11/px_spec.py (frames laid in one row; death strips may use the pack enemy-death flame)"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "Gothicvania Cemetery Pack", url: "https://opengameart.org/content/gothicvania-cemetery-pack"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-21
+  ships: true
+- path: assets/px/cv_skeleton_robe-intro.png
+  origin: cc0
+  tool: "design/v11/px_pack.py from design/v11/px_spec.py (frames laid in one row; death strips may use the pack enemy-death flame)"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "Gothicvania Cemetery Pack", url: "https://opengameart.org/content/gothicvania-cemetery-pack"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-21
+  ships: true
+- path: assets/px/cv_skeleton_robe-walk.png
+  origin: cc0
+  tool: "design/v11/px_pack.py from design/v11/px_spec.py (frames laid in one row; death strips may use the pack enemy-death flame)"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "Gothicvania Cemetery Pack", url: "https://opengameart.org/content/gothicvania-cemetery-pack"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-21
+  ships: true
+- path: assets/px/cv_wizard-cast.png
+  origin: cc0
+  tool: "design/v11/px_pack.py from design/v11/px_spec.py (frames laid in one row; death strips may use the pack enemy-death flame)"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "Gothicvania Church Pack", url: "https://opengameart.org/content/gothicvania-church-pack"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-21
+  ships: true
+- path: assets/px/cv_wizard-death.png
+  origin: cc0
+  tool: "design/v11/px_pack.py from design/v11/px_spec.py (frames laid in one row; death strips may use the pack enemy-death flame)"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "Gothicvania Church Pack", url: "https://opengameart.org/content/gothicvania-church-pack"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-21
+  ships: true
+- path: assets/px/cv_wizard-idle.png
+  origin: cc0
+  tool: "design/v11/px_pack.py from design/v11/px_spec.py (frames laid in one row; death strips may use the pack enemy-death flame)"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "Gothicvania Church Pack", url: "https://opengameart.org/content/gothicvania-church-pack"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-21
+  ships: true
+- path: assets/px/boss-bell-figure.png
+  origin: cc0
+  tool: "design/v11/boss_build.py; fireball / enemy-death / angel, recoloured; the skull mask is new pixels"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "gothicvania-church", url: "https://opengameart.org/content/gothicvania-church-pack"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-22
+  ships: true
+- path: assets/px/boss-bell-figure2.png
+  origin: cc0
+  tool: "design/v11/boss_build.py; fireball / enemy-death / angel, recoloured; the skull mask is new pixels"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "gothicvania-church", url: "https://opengameart.org/content/gothicvania-church-pack"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-22
+  ships: true
+- path: assets/px/boss-bell.png
   origin: ai
-  tool: "an AI image generator, made by the project owner (exact tool not recorded); cut from hub-1.png and hub-2.png"
-  model: "unknown"
-  date: 2026-12-20
+  tool: "design/v11/boss_build.py; pixels placed from maps written in the script"
+  model: "claude-opus-5-6"
+  date: 2026-12-22
+  ships: true
+- path: assets/px/boss-bomb.png
+  origin: cc0
+  tool: "design/v11/boss_build.py; Fire-bomb, unchanged"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "gothicvania-magic9", url: "https://opengameart.org/content/gothicvania-magic-pack-9"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-22
+  ships: true
+- path: assets/px/boss-breath.png
+  origin: cc0
+  tool: "design/v11/boss_build.py; winged demon and its breath, blue fire remapped to the pack's orange"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "gothicvania-patreon", url: "https://opengameart.org/content/gothicvania-patreons-collection"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-22
+  ships: true
+- path: assets/px/boss-burst.png
+  origin: cc0
+  tool: "design/v11/boss_build.py; fireball / enemy-death / angel, recoloured; the skull mask is new pixels"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "gothicvania-church", url: "https://opengameart.org/content/gothicvania-church-pack"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-22
+  ships: true
+- path: assets/px/boss-chain.png
+  origin: ai
+  tool: "design/v11/boss_build.py; pixels placed from maps written in the script"
+  model: "claude-opus-5-6"
+  date: 2026-12-22
+  ships: true
+- path: assets/px/boss-clapper.png
+  origin: ai
+  tool: "design/v11/boss_build.py; pixels placed from maps written in the script"
+  model: "claude-opus-5-6"
+  date: 2026-12-22
+  ships: true
+- path: assets/px/boss-claw.png
+  origin: ai
+  tool: "design/v11/boss_build.py; pixels placed from maps written in the script"
+  model: "claude-opus-5-6"
+  date: 2026-12-22
+  ships: true
+- path: assets/px/boss-face1.png
+  origin: cc0
+  tool: "design/v11/boss_build.py; fire skull, recoloured"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "gothicvania-patreon", url: "https://opengameart.org/content/gothicvania-patreons-collection"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-22
+  ships: true
+- path: assets/px/boss-face2.png
+  origin: cc0
+  tool: "design/v11/boss_build.py; fire skull, recoloured"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "gothicvania-patreon", url: "https://opengameart.org/content/gothicvania-patreons-collection"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-22
+  ships: true
+- path: assets/px/boss-face3.png
+  origin: cc0
+  tool: "design/v11/boss_build.py; fire skull, recoloured"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "gothicvania-patreon", url: "https://opengameart.org/content/gothicvania-patreons-collection"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-22
+  ships: true
+- path: assets/px/boss-flame.png
+  origin: cc0
+  tool: "design/v11/boss_build.py; campfire, flames only"
+  source: {vendor: "ArlanTR", product: "campfire-arlantr", url: "https://opengameart.org/content/campfire-pixel-art-animated"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-22
+  ships: true
+- path: assets/px/boss-hand.png
+  origin: ai
+  tool: "design/v11/boss_build.py; pixels placed from maps written in the script"
+  model: "claude-opus-5-6"
+  date: 2026-12-22
+  ships: true
+- path: assets/px/boss-hollow.png
+  origin: ai
+  tool: "design/v11/boss_build.py; pixels placed from maps written in the script"
+  model: "claude-opus-5-6"
+  date: 2026-12-22
+  ships: true
+- path: assets/px/boss-kiln-attack.png
+  origin: cc0
+  tool: "design/v11/boss_build.py; winged demon and its breath, blue fire remapped to the pack's orange"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "gothicvania-patreon", url: "https://opengameart.org/content/gothicvania-patreons-collection"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-22
+  ships: true
+- path: assets/px/boss-kiln-idle.png
+  origin: cc0
+  tool: "design/v11/boss_build.py; winged demon and its breath, blue fire remapped to the pack's orange"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "gothicvania-patreon", url: "https://opengameart.org/content/gothicvania-patreons-collection"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-22
+  ships: true
+- path: assets/px/boss-kiln-leap.png
+  origin: cc0
+  tool: "design/v11/boss_build.py; winged demon and its breath, blue fire remapped to the pack's orange"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "gothicvania-patreon", url: "https://opengameart.org/content/gothicvania-patreons-collection"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-22
+  ships: true
+- path: assets/px/boss-kiln2-attack.png
+  origin: cc0
+  tool: "design/v11/boss_build.py; winged demon and its breath, blue fire remapped to the pack's orange"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "gothicvania-patreon", url: "https://opengameart.org/content/gothicvania-patreons-collection"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-22
+  ships: true
+- path: assets/px/boss-kiln2-idle.png
+  origin: cc0
+  tool: "design/v11/boss_build.py; winged demon and its breath, blue fire remapped to the pack's orange"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "gothicvania-patreon", url: "https://opengameart.org/content/gothicvania-patreons-collection"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-22
+  ships: true
+- path: assets/px/boss-kiln2-leap.png
+  origin: cc0
+  tool: "design/v11/boss_build.py; winged demon and its breath, blue fire remapped to the pack's orange"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "gothicvania-patreon", url: "https://opengameart.org/content/gothicvania-patreons-collection"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-22
+  ships: true
+- path: assets/px/boss-lash.png
+  origin: cc0
+  tool: "design/v11/boss_build.py; dead trees 1-3, cut, recombined and recoloured"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "gothicvania-cemetery", url: "https://opengameart.org/content/gothicvania-cemetery-pack"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-22
+  ships: true
+- path: assets/px/boss-orb.png
+  origin: cc0
+  tool: "design/v11/boss_build.py; fireball / enemy-death / angel, recoloured; the skull mask is new pixels"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "gothicvania-church", url: "https://opengameart.org/content/gothicvania-church-pack"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-22
+  ships: true
+- path: assets/px/boss-pillar.png
+  origin: cc0
+  tool: "design/v11/boss_build.py; hell-beast fire pillar, lengthened by repeating it"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "gothicvania-patreon", url: "https://opengameart.org/content/gothicvania-patreons-collection"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-22
+  ships: true
+- path: assets/px/boss-root-dead.png
+  origin: cc0
+  tool: "design/v11/boss_build.py; dead trees 1-3, cut, recombined and recoloured"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "gothicvania-cemetery", url: "https://opengameart.org/content/gothicvania-cemetery-pack"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-22
+  ships: true
+- path: assets/px/boss-root-glow.png
+  origin: cc0
+  tool: "design/v11/boss_build.py; dead trees 1-3, cut, recombined and recoloured"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "gothicvania-cemetery", url: "https://opengameart.org/content/gothicvania-cemetery-pack"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-22
+  ships: true
+- path: assets/px/boss-root1.png
+  origin: cc0
+  tool: "design/v11/boss_build.py; dead trees 1-3, cut, recombined and recoloured"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "gothicvania-cemetery", url: "https://opengameart.org/content/gothicvania-cemetery-pack"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-22
+  ships: true
+- path: assets/px/boss-root2.png
+  origin: cc0
+  tool: "design/v11/boss_build.py; dead trees 1-3, cut, recombined and recoloured"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "gothicvania-cemetery", url: "https://opengameart.org/content/gothicvania-cemetery-pack"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-22
+  ships: true
+- path: assets/px/boss-root3.png
+  origin: cc0
+  tool: "design/v11/boss_build.py; dead trees 1-3, cut, recombined and recoloured"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "gothicvania-cemetery", url: "https://opengameart.org/content/gothicvania-cemetery-pack"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-22
+  ships: true
+- path: assets/px/boss-slash.png
+  origin: cc0
+  tool: "design/v11/boss_build.py; sword slash, recoloured gold"
+  source: {vendor: "tbbk", product: "slash-tbbk", url: "https://opengameart.org/content/pixel-art-sword-slash-effect"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-22
+  ships: true
+- path: assets/px/boss-staff-diag.png
+  origin: ai
+  tool: "design/v11/boss_build.py; pixels placed from maps written in the script"
+  model: "claude-opus-5-6"
+  date: 2026-12-22
+  ships: true
+- path: assets/px/boss-staff-low.png
+  origin: ai
+  tool: "design/v11/boss_build.py; pixels placed from maps written in the script"
+  model: "claude-opus-5-6"
+  date: 2026-12-22
+  ships: true
+- path: assets/px/boss-staff.png
+  origin: ai
+  tool: "design/v11/boss_build.py; pixels placed from maps written in the script"
+  model: "claude-opus-5-6"
+  date: 2026-12-22
+  ships: true
+- path: assets/px/foe-archer-ash.png
+  origin: cc0
+  tool: "design/v11/foe_build.py, from: Player (hunter) + cemetery skeleton skull"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "gothicvania-swamp", url: "https://opengameart.org/content/gotthicvania-swamp"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-22
+  ships: true
+- path: assets/px/foe-archer.png
+  origin: cc0
+  tool: "design/v11/foe_build.py, from: Player (hunter) + cemetery skeleton skull"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "gothicvania-swamp", url: "https://opengameart.org/content/gotthicvania-swamp"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-22
+  ships: true
+- path: assets/px/foe-bonehound-ash.png
+  origin: cc0
+  tool: "design/v11/foe_build.py, from: Hell-Hound-Files"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "gothicvania-patreon", url: "https://opengameart.org/content/gothicvania-patreons-collection"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-22
+  ships: true
+- path: assets/px/foe-bonehound.png
+  origin: cc0
+  tool: "design/v11/foe_build.py, from: Hell-Hound-Files"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "gothicvania-patreon", url: "https://opengameart.org/content/gothicvania-patreons-collection"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-22
+  ships: true
+- path: assets/px/foe-censer-ash.png
+  origin: cc0
+  tool: "design/v11/foe_build.py, from: Ghost-Files + Gothic-hero-p2 slash"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "gothicvania-patreon", url: "https://opengameart.org/content/gothicvania-patreons-collection"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-22
+  ships: true
+- path: assets/px/foe-censer.png
+  origin: cc0
+  tool: "design/v11/foe_build.py, from: Ghost-Files + Gothic-hero-p2 slash"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "gothicvania-patreon", url: "https://opengameart.org/content/gothicvania-patreons-collection"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-22
+  ships: true
+- path: assets/px/foe-fx.png
+  origin: cc0
+  tool: "design/v11/foe_build.py, from: enemy-death, stone-4; swamp Explosion; small hand-pixelled pieces"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "gothicvania-cemetery", url: "https://opengameart.org/content/gothicvania-cemetery-pack"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-22
+  ships: true
+- path: assets/px/foe-gnawer-ash.png
+  origin: cc0
+  tool: "design/v11/foe_build.py, from: Spider"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "gothicvania-swamp", url: "https://opengameart.org/content/gotthicvania-swamp"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-22
+  ships: true
+- path: assets/px/foe-gnawer.png
+  origin: cc0
+  tool: "design/v11/foe_build.py, from: Spider"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "gothicvania-swamp", url: "https://opengameart.org/content/gotthicvania-swamp"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-22
+  ships: true
+- path: assets/px/foe-hollow-ash.png
+  origin: cc0
+  tool: "design/v11/foe_build.py, from: skeleton"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "gothicvania-cemetery", url: "https://opengameart.org/content/gothicvania-cemetery-pack"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-22
+  ships: true
+- path: assets/px/foe-hollow.png
+  origin: cc0
+  tool: "design/v11/foe_build.py, from: skeleton"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "gothicvania-cemetery", url: "https://opengameart.org/content/gothicvania-cemetery-pack"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-22
+  ships: true
+- path: assets/px/foe-knight-ash.png
+  origin: cc0
+  tool: "design/v11/foe_build.py, from: hero, hand-pixelled helm"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "gothicvania-cemetery", url: "https://opengameart.org/content/gothicvania-cemetery-pack"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-22
+  ships: true
+- path: assets/px/foe-knight.png
+  origin: cc0
+  tool: "design/v11/foe_build.py, from: hero, hand-pixelled helm"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "gothicvania-cemetery", url: "https://opengameart.org/content/gothicvania-cemetery-pack"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-22
+  ships: true
+- path: assets/px/foe-lantern-ash.png
+  origin: cc0
+  tool: "design/v11/foe_build.py, from: ghost"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "gothicvania-cemetery", url: "https://opengameart.org/content/gothicvania-cemetery-pack"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-22
+  ships: true
+- path: assets/px/foe-lantern.png
+  origin: cc0
+  tool: "design/v11/foe_build.py, from: ghost"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "gothicvania-cemetery", url: "https://opengameart.org/content/gothicvania-cemetery-pack"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-22
+  ships: true
+- path: assets/px/foe-mourner-ash.png
+  origin: cc0
+  tool: "design/v11/foe_build.py, from: ghost, ghost-halo, stone-4"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "gothicvania-cemetery", url: "https://opengameart.org/content/gothicvania-cemetery-pack"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-22
+  ships: true
+- path: assets/px/foe-mourner.png
+  origin: cc0
+  tool: "design/v11/foe_build.py, from: ghost, ghost-halo, stone-4"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "gothicvania-cemetery", url: "https://opengameart.org/content/gothicvania-cemetery-pack"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-22
+  ships: true
+- path: assets/px/foe-priest-ash.png
+  origin: cc0
+  tool: "design/v11/foe_build.py, from: wizard + patreon ghost-vanish"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "gothicvania-church", url: "https://opengameart.org/content/gothicvania-church-pack"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-22
+  ships: true
+- path: assets/px/foe-priest.png
+  origin: cc0
+  tool: "design/v11/foe_build.py, from: wizard + patreon ghost-vanish"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "gothicvania-church", url: "https://opengameart.org/content/gothicvania-church-pack"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-22
+  ships: true
+- path: assets/px/foe-reassembler-ash.png
+  origin: cc0
+  tool: "design/v11/foe_build.py, from: skeleton-clothed"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "gothicvania-cemetery", url: "https://opengameart.org/content/gothicvania-cemetery-pack"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-22
+  ships: true
+- path: assets/px/foe-reassembler.png
+  origin: cc0
+  tool: "design/v11/foe_build.py, from: skeleton-clothed"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "gothicvania-cemetery", url: "https://opengameart.org/content/gothicvania-cemetery-pack"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-22
+  ships: true
+- path: assets/px/foe-wisp-ash.png
+  origin: cc0
+  tool: "design/v11/foe_build.py, from: burning-ghoul flames + cemetery skeleton skull"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "gothicvania-church", url: "https://opengameart.org/content/gothicvania-church-pack"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-22
+  ships: true
+- path: assets/px/foe-wisp.png
+  origin: cc0
+  tool: "design/v11/foe_build.py, from: burning-ghoul flames + cemetery skeleton skull"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "gothicvania-church", url: "https://opengameart.org/content/gothicvania-church-pack"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-22
+  ships: true
+- path: assets/px/hero-wanderer.png
+  origin: cc0
+  tool: "body frames cut by design/v11/hero_build.py, recombined into the move set (in-betweens, weapons) by design/v11/hero_moves.py; head pixelled in design/v11/hero_heads.py"
+  model: "claude-opus-5-6"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "Gothicvania Patreon's Collection (Gothic Hero)", url: "https://opengameart.org/content/gothicvania-patreons-collection"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-22
+  ships: true
+- path: assets/px/hero-shade.png
+  origin: cc0
+  tool: "body frames cut by design/v11/hero_build.py, recombined into the move set (in-betweens, weapons) by design/v11/hero_moves.py; head pixelled in design/v11/hero_heads.py"
+  model: "claude-opus-5-6"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "Gothicvania Patreon's Collection (Gothic Hero)", url: "https://opengameart.org/content/gothicvania-patreons-collection"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-22
+  ships: true
+- path: assets/px/hero-warden.png
+  origin: cc0
+  tool: "body frames cut by design/v11/hero_build.py, recombined into the move set (in-betweens, weapons) by design/v11/hero_moves.py; head pixelled in design/v11/hero_heads.py"
+  model: "claude-opus-5-6"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "Gothicvania Patreon's Collection (Gothic Hero)", url: "https://opengameart.org/content/gothicvania-patreons-collection"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-22
+  ships: true
+- path: assets/px/hero-wick.png
+  origin: cc0
+  tool: "body frames cut by design/v11/hero_build.py, recombined into the move set (in-betweens, weapons) by design/v11/hero_moves.py; head pixelled in design/v11/hero_heads.py"
+  model: "claude-opus-5-6"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "Gothicvania Patreon's Collection (Gothic Hero)", url: "https://opengameart.org/content/gothicvania-patreons-collection"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-22
+  ships: true
+- path: assets/px/hero-hush.png
+  origin: cc0
+  tool: "body frames cut by design/v11/hero_build.py, recombined into the move set (in-betweens, weapons) by design/v11/hero_moves.py; head pixelled in design/v11/hero_heads.py"
+  model: "claude-opus-5-6"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "Gothicvania Patreon's Collection (Gothic Hero)", url: "https://opengameart.org/content/gothicvania-patreons-collection"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-22
+  ships: true
+- path: assets/px/hero-gravedigger.png
+  origin: cc0
+  tool: "body frames cut by design/v11/hero_build.py, recombined into the move set (in-betweens, weapons) by design/v11/hero_moves.py; head pixelled in design/v11/hero_heads.py"
+  model: "claude-opus-5-6"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "Gothicvania Patreon's Collection (Gothic Hero)", url: "https://opengameart.org/content/gothicvania-patreons-collection"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-22
+  ships: true
+- path: assets/px/hero-glasscrown.png
+  origin: cc0
+  tool: "body frames cut by design/v11/hero_build.py, recombined into the move set (in-betweens, weapons) by design/v11/hero_moves.py; head pixelled in design/v11/hero_heads.py"
+  model: "claude-opus-5-6"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "Gothicvania Patreon's Collection (Gothic Hero)", url: "https://opengameart.org/content/gothicvania-patreons-collection"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-22
+  ships: true
+- path: assets/px/hero-ebb.png
+  origin: cc0
+  tool: "body frames cut by design/v11/hero_build.py, recombined into the move set (in-betweens, weapons) by design/v11/hero_moves.py; head pixelled in design/v11/hero_heads.py"
+  model: "claude-opus-5-6"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "Gothicvania Patreon's Collection (Gothic Hero)", url: "https://opengameart.org/content/gothicvania-patreons-collection"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-22
+  ships: true
+- path: assets/px/hero-millstone.png
+  origin: cc0
+  tool: "body frames cut by design/v11/hero_build.py, recombined into the move set (in-betweens, weapons) by design/v11/hero_moves.py; head pixelled in design/v11/hero_heads.py"
+  model: "claude-opus-5-6"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "Gothicvania Patreon's Collection (Gothic Hero)", url: "https://opengameart.org/content/gothicvania-patreons-collection"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-22
+  ships: true
+- path: assets/px/hero-rotbeak.png
+  origin: cc0
+  tool: "body frames cut by design/v11/hero_build.py, recombined into the move set (in-betweens, weapons) by design/v11/hero_moves.py; head pixelled in design/v11/hero_heads.py"
+  model: "claude-opus-5-6"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "Gothicvania Patreon's Collection (Gothic Hero)", url: "https://opengameart.org/content/gothicvania-patreons-collection"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-22
+  ships: true
+- path: assets/px/hero-cradle.png
+  origin: cc0
+  tool: "body frames cut by design/v11/hero_build.py, recombined into the move set (in-betweens, weapons) by design/v11/hero_moves.py; head pixelled in design/v11/hero_heads.py"
+  model: "claude-opus-5-6"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "Gothicvania Patreon's Collection (Gothic Hero)", url: "https://opengameart.org/content/gothicvania-patreons-collection"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-22
+  ships: true
+- path: assets/px/hero-heads.png
+  origin: ai
+  tool: "skull heads pixelled by hand as pixel maps in design/v11/hero_heads.py"
+  model: "claude-opus-5-6"
+  date: 2026-12-22
+  ships: true
+- path: assets/px/prop-stone.png
+  origin: cc0
+  tool: "design/v11/prop_bake.py (cut, recombined and recoloured; small pieces pixelled by hand-written maps)"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "Gothicvania Church Pack", url: "https://opengameart.org/content/gothicvania-church-pack"}
+  also_from:
+    - {vendor: "Luis Zuno (ansimuz)", product: "Gothicvania Cemetery Pack", url: "https://opengameart.org/content/gothicvania-cemetery-pack"}
+    - {vendor: "Luis Zuno (ansimuz)", product: "Gothicvania Patreon's Collection", url: "https://opengameart.org/content/gothicvania-patreons-collection"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-22
+  ships: true
+- path: assets/px/prop-stone-kiln.png
+  origin: cc0
+  tool: "design/v11/prop_bake.py (cut, recombined and recoloured; small pieces pixelled by hand-written maps)"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "Gothicvania Church Pack", url: "https://opengameart.org/content/gothicvania-church-pack"}
+  also_from:
+    - {vendor: "Luis Zuno (ansimuz)", product: "Gothicvania Cemetery Pack", url: "https://opengameart.org/content/gothicvania-cemetery-pack"}
+    - {vendor: "Luis Zuno (ansimuz)", product: "Gothicvania Patreon's Collection", url: "https://opengameart.org/content/gothicvania-patreons-collection"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-22
+  ships: true
+- path: assets/px/prop-stone-choir.png
+  origin: cc0
+  tool: "design/v11/prop_bake.py (cut, recombined and recoloured; small pieces pixelled by hand-written maps)"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "Gothicvania Church Pack", url: "https://opengameart.org/content/gothicvania-church-pack"}
+  also_from:
+    - {vendor: "Luis Zuno (ansimuz)", product: "Gothicvania Cemetery Pack", url: "https://opengameart.org/content/gothicvania-cemetery-pack"}
+    - {vendor: "Luis Zuno (ansimuz)", product: "Gothicvania Patreon's Collection", url: "https://opengameart.org/content/gothicvania-patreons-collection"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-22
+  ships: true
+- path: assets/px/prop-own.png
+  origin: cc0
+  tool: "design/v11/prop_bake.py (cut, recombined and recoloured; small pieces pixelled by hand-written maps)"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "Gothicvania Town", url: "https://opengameart.org/content/gothicvania-town"}
+  also_from:
+    - {vendor: "Luis Zuno (ansimuz)", product: "Gothicvania Church Pack", url: "https://opengameart.org/content/gothicvania-church-pack"}
+    - {vendor: "Luis Zuno (ansimuz)", product: "Gothicvania Cemetery Pack", url: "https://opengameart.org/content/gothicvania-cemetery-pack"}
+    - {vendor: "Luis Zuno (ansimuz)", product: "Gothicvania Patreon's Collection", url: "https://opengameart.org/content/gothicvania-patreons-collection"}
+    - {vendor: "ArlanTR", product: "Campfire pixel art animated", url: "https://opengameart.org/content/campfire-pixel-art-animated"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-22
+  ships: true
+- path: assets/px/ui-icons.png
+  origin: cc0
+  tool: "design/v11/ui_build.py (icons copied into one sheet)"
+  source: {vendor: "Henrique Lazarini (7Soul1)", product: "496 RPG icons", url: "https://opengameart.org/node/39455"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-22
+  ships: true
+- path: assets/px/ui-campfire.png
+  origin: cc0
+  tool: "design/v11/ui_build.py (copied)"
+  source: {vendor: "ArlanTR", product: "Campfire", url: "https://opengameart.org/content/campfire-pixel-art-animated"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-22
+  ships: true
+- path: assets/px/ui-title-church.png
+  origin: cc0
+  tool: "design/v11/ui_build.py (window wall lifted off its flat backdrop, window glass recoloured)"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "Gothicvania Church Pack", url: "https://opengameart.org/content/gothicvania-church-pack"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-22
+  ships: true
+- path: assets/px/ui-title-sky.png
+  origin: cc0
+  tool: "design/v11/ui_build.py (flat palette swap, mirrored at both edges)"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "Gothicvania Cemetery Pack", url: "https://opengameart.org/content/gothicvania-cemetery-pack"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-22
+  ships: true
+- path: assets/px/ui-title-mountains.png
+  origin: cc0
+  tool: "design/v11/ui_build.py (flat palette swap)"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "Gothicvania Cemetery Pack", url: "https://opengameart.org/content/gothicvania-cemetery-pack"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-22
+  ships: true
+- path: assets/px/ui-title-graveyard.png
+  origin: cc0
+  tool: "design/v11/ui_build.py (flat palette swap)"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "Gothicvania Cemetery Pack", url: "https://opengameart.org/content/gothicvania-cemetery-pack"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-22
+  ships: true
+- path: assets/px/ui-title-objects.png
+  origin: cc0
+  tool: "design/v11/ui_build.py (flat palette swap)"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "Gothicvania Cemetery Pack", url: "https://opengameart.org/content/gothicvania-cemetery-pack"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-22
+  ships: true
+- path: assets/px/ui-title-ground.png
+  origin: cc0
+  tool: "design/v11/ui_build.py (flat palette swap)"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "Gothicvania Cemetery Pack", url: "https://opengameart.org/content/gothicvania-cemetery-pack"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-22
+  ships: true
+- path: assets/px/fonts/Jacquard12-Regular.ttf
+  origin: third-party
+  tool: "copied unchanged; licence text in assets/px/fonts/Jacquard12-OFL.txt"
+  source: {vendor: "The Soft Type Project Authors", product: "Jacquard 12", url: "https://github.com/scfried/soft-type-jacquard"}
+  licence: {id: OFL-1.1}
+  date: 2026-12-22
+  ships: true
+- path: assets/px/fonts/PixelifySans-wght.ttf
+  origin: third-party
+  tool: "copied unchanged; licence text in assets/px/fonts/PixelifySans-OFL.txt"
+  source: {vendor: "The Pixelify Sans Project Authors", product: "Pixelify Sans", url: "https://github.com/eifetx/Pixelify-Sans"}
+  licence: {id: OFL-1.1}
+  date: 2026-12-22
+  ships: true
+- path: assets/px/fx-burst.png
+  origin: cc0
+  tool: "cut and palette-swapped by design/v11/fx_build.py"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "Gothicvania Magic Pack 9", url: "https://opengameart.org/content/gothicvania-magic-pack-9"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-22
+  ships: true
+- path: assets/px/fx-jab.png
+  origin: cc0
+  tool: "cut and palette-swapped by design/v11/fx_build.py"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "Gothicvania Magic Pack 9", url: "https://opengameart.org/content/gothicvania-magic-pack-9"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-22
+  ships: true
+- path: assets/px/fx-ring.png
+  origin: cc0
+  tool: "cut and palette-swapped by design/v11/fx_build.py"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "Gothicvania Magic Pack 9", url: "https://opengameart.org/content/gothicvania-magic-pack-9"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-22
+  ships: true
+- path: assets/px/fx-glint.png
+  origin: cc0
+  tool: "cut and palette-swapped by design/v11/fx_build.py"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "Gothicvania Magic Pack 9", url: "https://opengameart.org/content/gothicvania-magic-pack-9"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-22
+  ships: true
+- path: assets/px/fx-dome.png
+  origin: cc0
+  tool: "cut and palette-swapped by design/v11/fx_build.py"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "Gothicvania Magic Pack 9", url: "https://opengameart.org/content/gothicvania-magic-pack-9"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-22
+  ships: true
+- path: assets/px/fx-bolt.png
+  origin: cc0
+  tool: "cut and palette-swapped by design/v11/fx_build.py"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "Gothicvania Magic Pack 9", url: "https://opengameart.org/content/gothicvania-magic-pack-9"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-22
+  ships: true
+- path: assets/px/fx-spark.png
+  origin: cc0
+  tool: "cut and palette-swapped by design/v11/fx_build.py"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "Gothicvania Magic Pack 9", url: "https://opengameart.org/content/gothicvania-magic-pack-9"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-22
+  ships: true
+- path: assets/px/fx-cloud.png
+  origin: cc0
+  tool: "cut and palette-swapped by design/v11/fx_build.py"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "Gothicvania Swamp", url: "https://opengameart.org/content/gotthicvania-swamp"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-22
+  ships: true
+- path: assets/px/fx-puff.png
+  origin: cc0
+  tool: "cut and palette-swapped by design/v11/fx_build.py"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "Gothicvania Swamp", url: "https://opengameart.org/content/gotthicvania-swamp"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-22
+  ships: true
+- path: assets/px/fx-flame.png
+  origin: cc0
+  tool: "cut and palette-swapped by design/v11/fx_build.py"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "Gothicvania Cemetery Pack", url: "https://opengameart.org/content/gothicvania-cemetery-pack"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-22
+  ships: true
+- path: assets/px/fx-spire.png
+  origin: cc0
+  tool: "cut and palette-swapped by design/v11/fx_build.py"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "Gothicvania Cemetery Pack", url: "https://opengameart.org/content/gothicvania-cemetery-pack"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-22
+  ships: true
+- path: assets/px/fx-stones.png
+  origin: cc0
+  tool: "cut and palette-swapped by design/v11/fx_build.py"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "Gothicvania Cemetery Pack", url: "https://opengameart.org/content/gothicvania-cemetery-pack"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-22
+  ships: true
+- path: assets/px/fx-fireball.png
+  origin: cc0
+  tool: "cut and palette-swapped by design/v11/fx_build.py"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "Gothicvania Patreon Collection", url: "https://opengameart.org/content/gothicvania-patreons-collection"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-22
+  ships: true
+- path: assets/px/fx-breath.png
+  origin: cc0
+  tool: "cut and palette-swapped by design/v11/fx_build.py"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "Gothicvania Patreon Collection", url: "https://opengameart.org/content/gothicvania-patreons-collection"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-22
+  ships: true
+- path: assets/px/fx-bigball.png
+  origin: cc0
+  tool: "cut and palette-swapped by design/v11/fx_build.py"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "Gothicvania Church Pack", url: "https://opengameart.org/content/gothicvania-church-pack"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-22
+  ships: true
+- path: assets/px/fx-slash.png
+  origin: cc0
+  tool: "cut and palette-swapped by design/v11/fx_build.py"
+  source: {vendor: "tbbk", product: "Pixel Art Sword Slash Effect", url: "https://opengameart.org/content/pixel-art-sword-slash-effect"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-22
+  ships: true
+- path: assets/px/fx-bits.png
+  origin: ai
+  tool: "pixel maps written by the model in design/v11/fx_bits.py"
+  model: "claude-opus-5-6"
+  date: 2026-12-22
+  ships: true
+- path: assets/px/room-choir.png
+  origin: cc0
+  tool: "design/v11/rooms_bake.py (cut out, colours remapped)"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "Gothicvania Patreon's Collection", url: "https://opengameart.org/content/gothicvania-patreons-collection"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-22
+  ships: true
+- path: assets/px/room-oven.png
+  origin: cc0
+  tool: "design/v11/rooms_bake.py (cut out, colours remapped)"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "Gothicvania Patreon's Collection", url: "https://opengameart.org/content/gothicvania-patreons-collection"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-22
+  ships: true
+- path: assets/px/room-flame.png
+  origin: cc0
+  tool: "design/v11/rooms_bake.py (cut out, colours remapped)"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "Gothicvania Cemetery Pack", url: "https://opengameart.org/content/gothicvania-cemetery-pack"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-22
+  ships: true
+- path: assets/px/room-column.png
+  origin: cc0
+  tool: "design/v11/rooms_bake.py (cut out, colours remapped)"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "Gothicvania Church Pack", url: "https://opengameart.org/content/gothicvania-church-pack"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-22
+  ships: true
+- path: assets/px/room-column-kiln.png
+  origin: cc0
+  tool: "design/v11/rooms_bake.py (cut out, colours remapped)"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "Gothicvania Church Pack", url: "https://opengameart.org/content/gothicvania-church-pack"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-22
+  ships: true
+- path: assets/px/room-column-choir.png
+  origin: cc0
+  tool: "design/v11/rooms_bake.py (cut out, colours remapped)"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "Gothicvania Church Pack", url: "https://opengameart.org/content/gothicvania-church-pack"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-22
+  ships: true
+- path: assets/px/boss-pillar-slim.png
+  origin: cc0
+  tool: "design/v11/boss_build.py + boss_slim.py; hell-beast fire pillar, lengthened by repeating it"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "gothicvania-patreon", url: "https://opengameart.org/content/gothicvania-patreons-collection"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-22
+  ships: true
+- path: assets/px/boss-breath-low.png
+  origin: cc0
+  tool: "design/v11/boss_build.py + boss_slim.py; winged demon and its breath, blue fire remapped to the pack's orange"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "gothicvania-patreon", url: "https://opengameart.org/content/gothicvania-patreons-collection"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-22
+  ships: true
+- path: assets/px/fonts/Jacquard12-OFL.txt
+  origin: licensed
+  tool: "licence text that comes with the font"
+  source: {vendor: "The Soft Type Project Authors", product: "Jacquard12", url: "https://fonts.google.com/specimen/Jacquard+12"}
+  licence: {id: OFL-1.1}
+  date: 2026-12-22
+  ships: true
+- path: assets/px/fonts/PixelifySans-OFL.txt
+  origin: licensed
+  tool: "licence text that comes with the font"
+  source: {vendor: "The Pixelify Sans Project Authors", product: "PixelifySans", url: "https://fonts.google.com/specimen/Pixelify+Sans"}
+  licence: {id: OFL-1.1}
+  date: 2026-12-22
+  ships: true
+- path: assets/px/crypt.png
+  origin: ai
+  tool: "design/v11/crypt_build.py (the crypt face, sculpted pixel by pixel in code)"
+  model: "claude-opus-5-6"
+  date: 2026-12-22
+  ships: true
+- path: assets/px/crypt-kiln.png
+  origin: ai
+  tool: "design/v11/crypt_build.py (the crypt face, sculpted pixel by pixel in code)"
+  model: "claude-opus-5-6"
+  date: 2026-12-22
+  ships: true
+- path: assets/px/crypt-choir.png
+  origin: ai
+  tool: "design/v11/crypt_build.py (the crypt face, sculpted pixel by pixel in code)"
+  model: "claude-opus-5-6"
+  date: 2026-12-22
+  ships: true
+- path: assets/px/more.png
+  origin: ai
+  tool: "design/v11/more_build.py (pixel maps written by hand in code; the shrine candles start from ansimuz's CC0 drawing)"
+  model: "claude-opus-5-6"
+  date: 2026-12-22
+  ships: true
+- path: assets/px/rooms.png
+  origin: ai
+  tool: "design/v11/rooms_build.py (wall faces, hands, masks, wicklings and the front rim, sculpted pixel by pixel in code)"
+  model: "claude-opus-5-6"
+  date: 2026-12-22
+  ships: true
+- path: assets/px/rooms-kiln.png
+  origin: ai
+  tool: "design/v11/rooms_build.py (wall faces, hands, masks, wicklings and the front rim, sculpted pixel by pixel in code)"
+  model: "claude-opus-5-6"
+  date: 2026-12-22
+  ships: true
+- path: assets/px/rooms-choir.png
+  origin: ai
+  tool: "design/v11/rooms_build.py (wall faces, hands, masks, wicklings and the front rim, sculpted pixel by pixel in code)"
+  model: "claude-opus-5-6"
+  date: 2026-12-22
+  ships: true
+- path: assets/px/slash-wanderer.png
+  origin: ai
+  tool: "design/v11/hero_slash_build.py (sword arcs drawn pixel by pixel in code)"
+  model: "claude-opus-5-6"
+  date: 2026-12-22
+  ships: true
+- path: assets/px/slash-shade.png
+  origin: ai
+  tool: "design/v11/hero_slash_build.py (sword arcs drawn pixel by pixel in code)"
+  model: "claude-opus-5-6"
+  date: 2026-12-22
+  ships: true
+- path: assets/px/slash-warden.png
+  origin: ai
+  tool: "design/v11/hero_slash_build.py (sword arcs drawn pixel by pixel in code)"
+  model: "claude-opus-5-6"
+  date: 2026-12-22
+  ships: true
+- path: assets/px/slash-wick.png
+  origin: ai
+  tool: "design/v11/hero_slash_build.py (sword arcs drawn pixel by pixel in code)"
+  model: "claude-opus-5-6"
+  date: 2026-12-22
+  ships: true
+- path: assets/px/slash-hush.png
+  origin: ai
+  tool: "design/v11/hero_slash_build.py (sword arcs drawn pixel by pixel in code)"
+  model: "claude-opus-5-6"
+  date: 2026-12-22
+  ships: true
+- path: assets/px/slash-gravedigger.png
+  origin: ai
+  tool: "design/v11/hero_slash_build.py (sword arcs drawn pixel by pixel in code)"
+  model: "claude-opus-5-6"
+  date: 2026-12-22
+  ships: true
+- path: assets/px/slash-glasscrown.png
+  origin: ai
+  tool: "design/v11/hero_slash_build.py (sword arcs drawn pixel by pixel in code)"
+  model: "claude-opus-5-6"
+  date: 2026-12-22
+  ships: true
+- path: assets/px/slash-ebb.png
+  origin: ai
+  tool: "design/v11/hero_slash_build.py (sword arcs drawn pixel by pixel in code)"
+  model: "claude-opus-5-6"
+  date: 2026-12-22
+  ships: true
+- path: assets/px/slash-millstone.png
+  origin: ai
+  tool: "design/v11/hero_slash_build.py (sword arcs drawn pixel by pixel in code)"
+  model: "claude-opus-5-6"
+  date: 2026-12-22
+  ships: true
+- path: assets/px/slash-rotbeak.png
+  origin: ai
+  tool: "design/v11/hero_slash_build.py (sword arcs drawn pixel by pixel in code)"
+  model: "claude-opus-5-6"
+  date: 2026-12-22
+  ships: true
+- path: assets/px/slash-cradle.png
+  origin: ai
+  tool: "design/v11/hero_slash_build.py (sword arcs drawn pixel by pixel in code)"
+  model: "claude-opus-5-6"
+  date: 2026-12-22
+  ships: true
+- path: assets/px/boss-reach.png
+  origin: ai
+  tool: "design/v11/reach_build.py (the Mother's hand, sculpted from strokes in code)"
+  model: "claude-opus-5-6"
+  date: 2026-12-22
+  ships: true
+- path: assets/px/boss-reach-arm.png
+  origin: ai
+  tool: "design/v11/reach_build.py (the Mother's hand, sculpted from strokes in code)"
+  model: "claude-opus-5-6"
+  date: 2026-12-22
   ships: true

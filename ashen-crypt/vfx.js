@@ -262,7 +262,7 @@ function vx_fx(kind, layer, x, y, dur, s, s1, col, a, delay) {
   if (!f) f = VX_FX[_vxFxNext];
   _vxFxNext = (_vxFxNext + 1) % VX_FX.length;
   f.on = true; f.kind = kind; f.layer = layer; f.x = x; f.y = y; f.x1 = x; f.t = -(delay || 0); f.dur = dur;
-  f.s = s; f.s1 = s1 === undefined ? s : s1; f.sy = 1; f.dir = 1; f.col = col; f.a = a === undefined ? 1 : a; f.seed = (vx_r() * 997) | 0; f.w = 0;
+  f.s = s; f.s1 = s1 === undefined ? s : s1; f.sy = 1; f.dir = 1; f.col = col; f.a = a === undefined ? 1 : a; f.seed = (vx_r() * 997) | 0; f.w = 0; f.el = null;
   return f;
 }
 function vx_img(spr, x, y, w, h, a) { if (a <= 0.004) return; G.globalAlpha = a; G.drawImage(spr.cv, x - w / 2, y - h / 2, w, h); }
@@ -332,11 +332,11 @@ function vx_drawFx(layer, cam) {
 // ---------------------------------------------------------------- feedback recipes
 function vx_floor(g, x, y) { return g.room ? groundBelow(x, y, g.room.solids, g.room.floor_y) : y; }
 /** Melee / skill impact. weight: 0 light, 1 heavy (finisher, special, big damage), 2 boss heavy. */
-function vx_impact(g, x, y, dir, weight, col, floorY) {
+function vx_impact(g, x, y, dir, weight, col, floorY, el) { // el: the striking skull's element, colours the star
   const ang = dir > 0 ? -0.3 : Math.PI + 0.3, heavy = weight > 0, bossK = weight === 2 ? 1.4 : 1;
   // front: the star itself (short, capped) and hot directional sparks
   const fl = vx_fx('flash', 1, x, y, heavy ? 0.11 : 0.07, heavy ? 22 : 14, (heavy ? 40 : 22) * bossK, heavy ? [255, 214, 140] : VX_IVORY, heavy ? 0.8 : 0.85); // heavy toned down a notch (v0.7)
-  fl.dir = dir;
+  fl.dir = dir; fl.el = el;
   vx_spray(4, 1, x, y, ang, 0.6, heavy ? 6 : 3, heavy ? 760 : 560, heavy ? 0.2 : 0.14, heavy ? 2.4 : 1.8, 300, 0, VX_IVORY, 5);
   // back: a short bloom behind the body so the hit reads even when the star is small
   vx_fx('glow', 0, x, y, heavy ? 0.2 : 0.12, heavy ? 30 : 20, (heavy ? 46 : 28) * bossK, col || VX_IVORY, heavy ? 0.65 : 0.5);
@@ -438,7 +438,7 @@ on('enemyHit', (g, en, out, died, src) => {
   const heavy = fin || src === 'special' || src === 'parry' || (p && p.actionResonant) || out >= tuneOr('pf_heavy_dmg', 30);
   const ix = dir > 0 ? r.left + Math.min(10, r.w * 0.3) : r.right - Math.min(10, r.w * 0.3), iy = r.centery - r.h * 0.12;
   const col = src === 'special' && p ? SK(p.actionSkull).color : null;
-  vx_impact(g, ix, iy, dir, heavy ? (en.boss_name ? 2 : 1) : 0, col, vx_floor(g, r.centerx, r.bottom - 2));
+  vx_impact(g, ix, iy, dir, heavy ? (en.boss_name ? 2 : 1) : 0, col, vx_floor(g, r.centerx, r.bottom - 2), src === 'melee' && p && typeof PXS_STAR !== 'undefined' ? PXS_STAR[p.actionSkull] : null);
   if (died) vx_death(g, en, dir);
 });
 

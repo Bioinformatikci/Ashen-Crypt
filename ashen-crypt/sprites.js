@@ -1,9 +1,9 @@
 // PROTOTYPE - NOT FOR PRODUCTION
 // Question: Do painted cut-out characters fit the game better than code-drawn ones?
-// Painted pieces (assets/sprites, cut from larger sheets) hung on the existing skeletons.
+// Painted pieces (assets/sprites, cut by design/v10/cut_sheets.py) hung on the existing skeletons.
 // Until an atlas has loaded, or if it is missing, the code-drawn figure is shown instead.
 const sp_img = {}, sp_tinted = new Map();
-for (const c in SP_DATA) { const im = new Image(); im.src = 'assets/sprites/' + c + '.webp'; im.decode().then(() => { // decoded before its first frame, so nothing hitches
+if (!window.PX_ONLY) for (const c in SP_DATA) { const im = new Image(); im.src = 'assets/sprites/' + c + '.webp'; im.decode().then(() => { // decoded before its first frame, so nothing hitches
   sp_img[c] = im; AN_ICONS.clear(); if (c === 'env') { _pfSolids.clear(); _pfSolidBytes = 0; } }, () => {}); }
 /** Colour laid over every piece drawn while set: { c: [r,g,b], k: 0..1 }; null = as painted. */
 let sp_tint = null;

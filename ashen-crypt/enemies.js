@@ -850,12 +850,18 @@ class KilnMatron {
       const dx = player.rect.centerx - this.rect.centerx;
       this.facing = dx > 0 ? 1 : -1;
       if (Math.abs(dx) > 160) this.pos_x += this.facing * 45 * dt;
-      if (t > (this.phase2 ? 0.6 : 0.9)) {
-        const options = ['breath', 'rain', 'slam'].filter(a => a !== this.last_attack);
+      if (t > (this.phase2 ? tune.bp_kiln_idle2 : tune.bp_kiln_idle)) {
+        const options = ['breath', 'rain', 'slam', 'firing'].filter(a => a !== this.last_attack);
         if (Math.abs(dx) < 420) options.push('breath'); // prefer breath when close
-        const atk = rngChoice(options);
+        const atk = this.leaps > 0 ? 'slam' : rngChoice(options); // three leaps at her last mark (boss_plus.js)
+        if (this.leaps > 0) this.leaps--;
         this.last_attack = atk;
-        this.setState(atk + '_windup');
+        this.firing = atk === 'firing'; this.leap_x = null;
+        this.setState((this.firing ? 'rain' : atk) + '_windup');              // she rears up the same way to fire the floor
+        if (this.firing) world.projectiles.push(new bp_Firing(this, 0, this.room_w, this.phase2 ? 3 : 2));
+        if (atk === 'slam' && (this.phase2 || Math.abs(dx) > tune.bp_leap_min)) { // out of reach is not out of danger: she leaps to where you stand
+          this.leap_x = Math.max(40, Math.min(this.room_w - this.rect.w - 40, player.rect.centerx - this.rect.w / 2)); this.state_t = -tune.bp_leap_extra;
+        }
         if (atk === 'rain') {
           const xs = [player.rect.centerx];
           const n = this.phase2 ? 4 : 3;
@@ -886,6 +892,7 @@ class KilnMatron {
       if (vrand() < 0.3) world.particles.burst(this.rect.centerx, this.rect.top, [90, 80, 90], 2, 80, 0.8, 5, -100);
       if (t > 1.4) this.afterAttack();
     } else if (st === 'slam_windup') {
+      if (this.leap_x !== null && this.leap_x !== undefined && t > 0.1) this.pos_x += (this.leap_x - this.pos_x) * Math.min(1, dt / Math.max(dt, 0.56 - t));
       if (t > 0.6) {
         this.setState('slam'); this.slam_t = 0;
         world.shake = Math.max(world.shake, 16);
@@ -900,21 +907,29 @@ class KilnMatron {
     } else if (st === 'slam') {
       if (t > 0.4) this.afterAttack();
     } else if (st === 'recover' || st === 'open') {
-      if (t > (st === 'open' ? 1.1 : 1.2)) this.setState('idle');
+      if (t > (st === 'open' ? tune.bp_kiln_open : tune.bp_kiln_recover)) this.setState('idle');
     }
 
     this.pos_x = Math.max(40, Math.min(this.room_w - this.rect.w - 40, this.pos_x));
     this.rect.x = Math.round(this.pos_x);
 
     // body contact: push the player out
-    if (this.rect.colliderect(player.rect) && !player.dead) {
+    const flying = this.state === 'slam_windup' && this.leap_x !== null && this.leap_x !== undefined && this.state_t > 0.1;
+    if (!flying && this.rect.colliderect(player.rect) && !player.dead) {
       if (player.rect.centerx < this.rect.centerx) player.rect.right = this.rect.left;
       else player.rect.left = this.rect.right;
       player.pos.x = player.rect.x;
     }
   }
 
-  afterAttack() { this.setState(this.phase2 ? 'open' : 'recover'); }
+  /** Another attack straight away while her chain lasts, else the rest that is your turn. */
+  afterAttack() {
+    if (this.leaps > 0) { this.setState('idle'); this.state_t = 0.2; return; }
+    this.chain = (this.chain || 0) + 1;
+    const n = this.phase2 ? (this.hp < this.max_hp * tune.bp_kiln_rage ? 3 : 2) : 2;
+    if (this.chain < n && (this.phase2 || rng() < tune.bp_kiln_chain)) { this.setState('idle'); this.state_t = 0.25; return; }
+    this.chain = 0; this.setState(this.phase2 ? 'open' : 'recover');
+  }
 
   draw(cam) { drawKiln(this, cam); }
 }

@@ -290,13 +290,15 @@ function meta_hubDecor(room) {
         if (!slab) { rect([30, 24, 38], ix - 230, 222, 460, 40, 0, 4, 170); rect(PAL.STONE, ix - 230, 222, 460, 40, 2, 4, 200); }
         textC('WHAT THE CRYPT BURNS, IT KEEPS', 'bold 22px ' + SERIF, [18, 14, 24], ix + 1, 243);
         textC('WHAT THE CRYPT BURNS, IT KEEPS', 'bold 22px ' + SERIF, slab ? [186, 168, 214] : PAL.STONE_LIGHT, ix, 242, 230);
-        // embers plaque
+        // embers plaque (hidden while the lore stone's words are up: they share the space)
+        if (!(run && run.player && Math.abs(run.player.rect.centerx - 205) < 200)) {
         const pulse = 0.85 + 0.15 * Math.sin(time * 2.4);
         glowAdd(ix, 300, 110 * pulse, [70, 30, 10], 0.8);
         if (!slab || !sh_slab(ix - 98, 275, 196, 52)) { rect([26, 20, 30], ix - 92, 278, 184, 46, 0, 6); rect(scaleCol(PAL.EMBER, 0.55), ix - 92, 278, 184, 46, 2, 6); }
         for (const sx of [-80, 80]) { circle(PAL.EMBER, ix + sx, 301, 3); glowAdd(ix + sx, 301, 14, [140, 60, 20], 1); }
         textC('EMBERS', 'bold 13px ' + SANS, slab ? [206, 190, 226] : PAL.MUTED, ix - 30, 301);
         textC(String(META.embers), 'bold 26px ' + SERIF, PAL.GOLD, ix + 28, 302);
+        }
       }
       meta_drawCage(300 - cam, 0, 150, time);
       for (const [cx, len] of [[935, 120], [1110, 80]]) meta_drawChain(cx - cam, 0, len, time, cx);
@@ -447,7 +449,7 @@ function meta_loreStone(x) {
         const d = Math.abs(g.player.rect.centerx - x);
         const k = clamp01((240 - d) / 90);
         if (k > 0) {
-          const tx = Math.max(250, Math.min(W - 250, sx + 40));
+          const half = 16 + artTextW('The crypt keeps what it burns. Each death snuffs a candle;', 'italic 16px ' + SERIF) / 2, tx = Math.max(half, Math.min(W - half, sx + 40)); // wide enough for the pixel font
           G.save(); G.translate(tx, 318); G.scale(1, 0.24); // soft dark behind the words, so they read over the gate
           const gr = G.createRadialGradient(0, 0, 60, 0, 0, 290); gr.addColorStop(0, `rgba(8,5,18,${0.8 * k})`); gr.addColorStop(0.6, `rgba(8,5,18,${0.62 * k})`); gr.addColorStop(1, 'rgba(8,5,18,0)');
           G.fillStyle = gr; G.fillRect(-290, -290, 580, 580); G.restore();

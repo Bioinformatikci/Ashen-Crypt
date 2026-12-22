@@ -30,14 +30,14 @@ const RM_CURSES = {
   thin: { name: 'Curse of Thin Blood', short: 'Thin Blood', desc: () => 'Flasks heal 30% less' },
   brittle: { name: 'Curse of Brittle Breath', short: 'Brittle Breath', desc: () => 'No stamina regen for 1s after a hit' },
 };
-// The Ash Peddler: Mardle, who sold urns to mourners and is now one. Wry, tired, never cruel.
+// The Ash Peddler: Mardle, who sold urns to mourners and now sells to the dead. Wry, tired, never cruel.
 const RM_PEDDLER_NAME = 'Mardle';
 /** Greeting on entering his room, by META.runs: [minRuns, line] (last match wins). */
 const RM_PEDDLER_GREET = [
   [0, 'A customer! Fresh-dug, by the smell. I am Mardle. I sell.'],
   [1, 'Back again? The crypt spits you out, you crawl back. Good.'],
   [3, 'You again. Mardle remembers faces. Even ones without skin.'],
-  [6, 'My oldest customer. No discount. I am an urn of principle.'],
+  [6, 'My oldest customer. No discount. I am a man of principle.'],
   [12, 'Still descending? Still buying? Then we are both still here.'],
 ];
 /** What he says about the head you wear (current skull key). */
@@ -45,7 +45,7 @@ const RM_PEDDLER_SKULL = {
   wanderer: 'A plain head. Nobody robs a plain head.',
   shade: 'A Shade. Mind it does not leave without you.',
   warden: 'Warden bone. Heavy. Your neck must hate you.',
-  wick: 'A Wick! Keep it well away from my lid.',
+  wick: 'A Wick! Keep it well away from my canvas.',
   hush: 'The Hush. Say nothing, then. I will talk for two.',
   gravedigger: 'A Gravedigger. Dug his own way down, I expect.',
   glasscrown: 'The Glass Crown. Do not sit near my wares.',
@@ -57,12 +57,12 @@ const RM_PEDDLER_CANDLES = {
   full: 'Every candle lit. Someone up there still misses you.',
 };
 const RM_PEDDLER_LINES = [
-  'Souls for ash, ash for souls.', 'Mind the lid. It is my head.', 'I sold urns to the grieving. Now I am the urn.',
-  'Buy something. The dead are poor company.', 'Bone Glue! Sticks to anything. Mostly you.', 'Do not tip me over. I have no hands to stand.',
+  'Souls for ash, ash for souls.', 'Mind the wagon. It is my home.', 'I sold urns to the grieving. Now I sell to the buried.',
+  'Buy something. The dead are poor company.', 'Bone Glue! Sticks to anything. Mostly you.', 'Do not lean on the wagon. It leans back.',
   'Every soul spent here is one the Mother never eats.', 'Haggle? With what tongue?',
 ];
 /** Shop opened: picked by runs + depth. */
-const RM_PEDDLER_OPEN = ['Look, but do not lick.', 'Everything is used. So are you.', 'Prices are fixed. Like my lid.', 'Touch nothing you cannot afford.'];
+const RM_PEDDLER_OPEN = ['Look, but do not lick.', 'Everything is used. So are you.', 'Prices are fixed. Like my axle.', 'Touch nothing you cannot afford.'];
 const RM_PEDDLER_THANKS = [
   'Robbery. I accept.', 'At that price I weep. Inside. Quietly.', 'Done. Tell no one what you paid.',
   'Ash to ash, coin to me.', 'Spend it well, little bones.', 'A fair trade. I hate fair trades.',
@@ -797,6 +797,7 @@ function rm_hallSetup(room, depth) {
       }
       for (let i = 0; i < segs.length - 1; i++) {
         const s = segs[i + 1], bx = s.x + 120 - cam; if (bx < -160 || bx > 1120 || s.w < 260) continue;
+        if (typeof pr_ok === 'function' && pr_ok()) { pr_s('rubble', bx + 50, FLOOR_Y + 1, { dim: 0.25 }); continue; }
         if (se_env()) { sp_with(SE_THEME[_artTheme.key].prop, () => sp_part('env', 'skulls', bx + 50, FLOOR_Y + 1, 0)); continue; }
         poly(PAL.STONE, [[bx, FLOOR_Y], [bx + 8, FLOOR_Y - 34], [bx + 70, FLOOR_Y - 46], [bx + 92, FLOOR_Y - 20], [bx + 96, FLOOR_Y]]);
         poly(PAL.STONE_LIGHT, [[bx + 8, FLOOR_Y - 34], [bx + 70, FLOOR_Y - 46], [bx + 66, FLOOR_Y - 38], [bx + 12, FLOOR_Y - 28]]);
@@ -860,11 +861,16 @@ function rm_drawAltar(pr, cam, time) {
     textC('The altar has taken its due', 'italic 13px ' + SERIF, PAL.MUTED, cx, b - 100);
   }
 }
+/** The curse this altar really gives: another one when you already carry the one it was made with. The sign shows the same. */
+function rm_altarCurse(g, pr) {
+  const st = rm_st(g);
+  if (!pr.used && st.curses.includes(pr.curse)) pr.curse = Object.keys(RM_CURSES).find(c => !st.curses.includes(c)) || pr.curse;
+  return pr.curse;
+}
 function rm_altarUse(g, room, pr) {
   if (pr.used) return;
   const st = rm_st(g);
-  let curse = pr.curse;
-  if (st.curses.includes(curse)) curse = Object.keys(RM_CURSES).find(c => !st.curses.includes(c)) || curse;
+  const curse = rm_altarCurse(g, pr);
   if (!st.curses.includes(curse)) st.curses.push(curse);
   pr.used = true; pr.active = false;
   g.addShake(10); g.sfx('boss_die');
@@ -888,8 +894,8 @@ ROOM_KINDS.altar = {
     const ids = Object.keys(RM_CURSES);
     const pr = {
       rect: new R(mid - 40, FLOOR_Y - 64, 80, 64), used: false, active: true, curse: ids[rngInt(0, ids.length - 1)],
-      interact: { prompt: () => `F  Take the ${RM_CURSES[pr.curse].name} for a skull or charm`, use: g => rm_altarUse(g, room, pr) },
-      draw(cam, time) { rm_drawAltar(this, cam, time); },
+      interact: { prompt: () => `F  Take the ${RM_CURSES[rm_altarCurse(run, pr)].name} for a skull or charm`, use: g => rm_altarUse(g, room, pr) },
+      draw(cam, time) { rm_altarCurse(run, pr); rm_drawAltar(this, cam, time); },
     };
     room.props.push(pr);
   },
@@ -948,7 +954,7 @@ function rm_setupFork(g, st) {
       const sx = this.rect.centerx - cam;
       rm_plaque(RM_LABEL[alt] || alt, sx, this.rect.y - 30, RM_COLORS[alt] || PAL.TEXT);
       const nk = fork.rooms[t + 1].kind, dr = room.door;
-      rm_plaque(RM_LABEL[nk] || nk, dr.centerx - cam, dr.y - 30, RM_COLORS[nk] || PAL.BONE_DARK);
+      rm_plaque(RM_LABEL[nk] || nk, dr.centerx - cam, dr.y - (typeof pc_im === 'function' && pc_im() ? 126 : 30), RM_COLORS[nk] || PAL.BONE_DARK);
       textC('Two ways onward', 'italic 13px ' + SERIF, PAL.MUTED, (sx + dr.centerx - cam) / 2, this.rect.y - 62);
     },
   };

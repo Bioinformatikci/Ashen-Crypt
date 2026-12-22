@@ -1724,6 +1724,18 @@ function artGradCached(key, make) {
   }
   return gr;
 }
+/** One light shaft in 2 px cells: stepped edges with a ragged rim, fading downwards in 9 flat bands. s as in artShafts. */
+function artPixelShaft(s, col) {
+  for (let b = 0; b < 9; b++) {
+    const p = (b + 0.5) / 9, k = p < 0.7 ? 0.22 - 0.16 * p / 0.7 : 0.06 * (1 - p) / 0.3;
+    G.fillStyle = rgb(scaleCol(col, k)); G.beginPath();
+    for (let y = b * 60; y < b * 60 + 60; y += 6) {
+      const q = (y + 20) / (H + 20), rag = (y / 6) & 1 ? 2 : 0, l = Math.round(lerp(s[0], s[2], q) / 2) * 2 + rag, r = Math.round(lerp(s[1], s[3], q) / 2) * 2 - rag;
+      G.rect(l, y, r - l, 6);
+    }
+    G.fill();
+  }
+}
 /** Multiply the darkness (with its light holes) over G, then add the volumetric shafts. */
 function artLightApply(time, shafts) {
   const th = _artTheme, dark = clamp01(tune.pr_dark) * (1 + _artDeep * 0.1);
@@ -1776,12 +1788,13 @@ function artLightApply(time, shafts) {
     G.fillStyle = gr;
     for (const s of shafts) {
       G.globalAlpha = s[4] * sk * 0.55;
-      G.beginPath(); G.moveTo(s[0], -20); G.lineTo(s[1], -20); G.lineTo(s[3], H); G.lineTo(s[2], H); G.closePath(); G.fill();
+      if (window.PX_ONLY) artPixelShaft(s, th.shaft);
+      else { G.beginPath(); G.moveTo(s[0], -20); G.lineTo(s[1], -20); G.lineTo(s[3], H); G.lineTo(s[2], H); G.closePath(); G.fill(); }
       // dust glinting in the beam
       for (let i = 0; i < 6; i++) {
         const p = _artMod(time * 0.05 + hh(i * 7 + (s[0] | 0)) , 1), yy = p * H * 0.85;
         const xx = lerp(lerp(s[0], s[2], p), lerp(s[1], s[3], p), hh(i * 13 + 3)) + Math.sin(time + i) * 4;
-        G.fillStyle = rgba(th.shaft, 120 * Math.sin(p * Math.PI)); G.fillRect(xx, yy, 1.5, 1.5);
+        G.fillStyle = rgba(th.shaft, 120 * Math.sin(p * Math.PI)); if (window.PX_ONLY) G.fillRect(Math.round(xx / 2) * 2, Math.round(yy / 2) * 2, 2, 2); else G.fillRect(xx, yy, 1.5, 1.5);
         G.fillStyle = gr;
       }
     }

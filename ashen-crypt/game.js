@@ -625,7 +625,7 @@ function skullDrop(x, y, key) {
   d.draw = (cam, time) => {
     const sx = d.rect.centerx - cam; if (sx < -60 || sx > W + 60) return;
     const c = SK(d.key).color, fall = Math.max(0, 1 - d.t / 0.35), sy = d.rect.y + 12 + Math.sin(time * 2.4) * 3 - fall * fall * 46;
-    ellipse([8, 6, 18], sx - 15, y - 4, 30, 8, 0, 120); glowAdd(sx, sy, 34 + 4 * Math.sin(time * 3), scaleCol(c, 0.5), 0.9); artLight(sx, sy, 130, lerpCol(c, PAL.WHITE, 0.4), 0.7);
+    px_shadow(sx, y, 30, 120); glowAdd(sx, sy, 34 + 4 * Math.sin(time * 3), scaleCol(c, 0.5), 0.9); artLight(sx, sy, 130, lerpCol(c, PAL.WHITE, 0.4), 0.7);
     drawSkullIcon(sx, sy, d.key, c, 1, 13);
   };
   return d;
@@ -1280,7 +1280,7 @@ class Game {
         if (this.souls) artText(`Your ${this.souls} souls remain where you fell`, 'italic 19px ' + SERIF, [180, 168, 176], 960 / 2, 540 / 2 + 26, 255 * k);
         const a = k * (150 + 105 * (0.5 + 0.5 * Math.sin(this.time * 2.6)));
         const w = artTextW('to rise again', '14px ' + SANS) + 62, x = 960 / 2 - w / 2, y = 540 / 2 + (this.souls ? 60 : 34);
-        artKeycap(x, y, 'ENTER', a); textC('to rise again', '14px ' + SANS, PAL.MUTED, x + 62, y, a, 'left');
+        artKeycap(x, y, typeof padLast !== 'undefined' && padLast ? 'A' : 'ENTER', a); textC('to rise again', '14px ' + SANS, PAL.MUTED, x + 62, y, a, 'left');
       }
     } else if (this.mode === 'bonfire') this.drawBonfireMenu();
     else if (this.mode === 'victory') this.drawVictory();

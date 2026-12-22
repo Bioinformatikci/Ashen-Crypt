@@ -234,7 +234,7 @@ on('input', (g, code) => { // observe only: never consumes the key
 });
 
 // ---------------------------------------------------------------- drawing (view coords 960x540)
-const OB_KEYFONT = 'bold 12px ' + SANS, OB_FONT = 'bold 15px ' + SANS, OB_SUBFONT = 'italic 14px ' + SERIF;
+const OB_KEYFONT = 'bold 12px ' + SANS, OB_FONT = 'bold 15px ' + SANS, OB_SUBFONT = 'bold 13px ' + SANS;
 /** Keycap labels as the player sees them: the hint's default key letters become the key bound
  *  now (keyLabelFor, index.html) or, after gamepad input, the pad button (padLabelFor); the two
  *  move keys both read LS on a pad, so a repeat of a different source key collapses to one cap. */
@@ -257,7 +257,7 @@ function ob_keyW(k) { return Math.max(18, artTextW(k, OB_KEYFONT) + 10); }
 function ob_card(lb, k, ok, okT) {
   if (k <= 0.01) return;
   const e = k * k * (3 - 2 * k), a = 255 * e;
-  const cx = 960 / 2, y = Math.round(tune.ob_card_y + (1 - e) * (ok ? -6 : 8));
+  const cx = 960 / 2, y = Math.round((typeof UC === 'object' && UI.ready ? UC.hint : tune.ob_card_y) + (1 - e) * (ok ? -6 : 8));
   const caps = ob_caps(lb.keys);
   let kw = 0; for (const key of caps) kw += ob_keyW(key) + 4;
   const tw = artTextW(lb.text, OB_FONT), sw = lb.sub ? artTextW(lb.sub, OB_SUBFONT) : 0;

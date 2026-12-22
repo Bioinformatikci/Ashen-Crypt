@@ -14,6 +14,7 @@
 // Dev: ?story=0 hides the opening card, ?story=1 shows it even when it was seen (?warp also hides it).
 
 Object.assign(CONFIG, {
+  st_sub_boss_y: { value: 176, min: 60, max: 470, step: 2 },   // the same in a boss fight: high up, clear of the warnings on the floor
   st_sub_y: { value: 450, min: 300, max: 470, step: 2 },        // view y of the subtitle line (HUD skull row starts at 479)
   st_sub_time: { value: 4.2, min: 1, max: 10, step: 0.1 },      // s a subtitle stays (default)
   st_sub_fade: { value: 0.6, min: 0.1, max: 2, step: 0.05 },    // s fade out (fade in is half)
@@ -40,7 +41,7 @@ const STORY = {
     'Candles burn for the remembered. Yours are borrowed.',
     'Ash holds a shape a little while. So does grief.',
     'The Bellwarden sang the dead to sleep, and would not stop.',
-    'The Peddler sold urns to mourners. Now he is one.',
+    'The Peddler sold urns to mourners. Now he sells to the dead.',
     'Embers are what the fire left unfinished. It wants them.',
     'The Mother was a hearth once, before it learned our names.',
     'You were the last log laid on the fire. You would not burn.',
@@ -138,8 +139,8 @@ on('drawFront', (g, cam) => {
   if (sx < -300 || sx > 960 + 300) return;
   const k = clamp01((240 - Math.abs(g.player.rect.centerx - ST_LORE_X)) / 90);   // same reveal as the stone's own lines
   if (k <= 0) return;
-  const i = storyLoreIndex(), tx = Math.max(250, Math.min(960 - 250, sx + 40)), y = tune.st_lore_y;
-  const s = `${ST_NUMERALS[i]}  ·  ${STORY.lore[i]}`;
+  const i = storyLoreIndex(), y = tune.st_lore_y;
+  const s = `${ST_NUMERALS[i]}  ·  ${STORY.lore[i]}`, half = 16 + artTextW(s, 'italic 17px ' + SERIF) / 2, tx = Math.max(half, Math.min(960 - half, sx + 40));
   glowAdd(tx, y, 150, [70, 34, 12], 0.5 * k);
   textC(s, 'italic 17px ' + SERIF, [255, 206, 150], tx, y, 245 * k);
 });
