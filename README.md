@@ -2,18 +2,21 @@
 
 A small 2D action roguelite about a skeleton who fights his way down through a burning crypt,
 swapping skulls to change how he fights. Plain JavaScript and a canvas, no engine and no build
-step. The painted characters and rooms are AI-generated images, cut into pieces and animated in code.
-Everything else (the characters not painted yet, effects, sound) is made in code.
+step. The look is hand-made pixel art from free packs (see [Credits](#credits)), with extra pieces and
+all sound made in code.
 
-It's a prototype (v0.10.9): three floors, three bosses, 11 skulls, 4 weapons, and plenty of rough edges.
+This is v1.0.0: three floors, three bosses, 11 skulls and 4 weapons.
 
-![Title screen](ashen-crypt/screenshots/02-title-screen.png)
+![Title screen](ashen-crypt/screenshots/01-title.png)
 
 | | |
 |---|---|
-| ![Boss fight](ashen-crypt/screenshots/19b-boss-1-fight.png) | ![The hub](ashen-crypt/screenshots/04-hub.png) |
+| ![The Kiln Matron](ashen-crypt/screenshots/09-kiln-matron-fire.png) | ![The Bellwarden](ashen-crypt/screenshots/12-bellwarden-echo.png) |
+| ![Mother of Cinders](ashen-crypt/screenshots/14-mother-of-cinders-memories.png) | ![A fight on floor 3](ashen-crypt/screenshots/06-floor-3-fight.png) |
+| ![The door opens](ashen-crypt/screenshots/04-the-door-opens.png) | ![The hub](ashen-crypt/screenshots/02-hub.png) |
 
 Every run starts with the Wanderer plus one random skull, and enemies sometimes drop another.
+A dead enemy leaves a flame behind: take it before the other dead do.
 
 ## Play it
 
@@ -24,7 +27,7 @@ chmod +x AshenCrypt-*.AppImage
 ./AshenCrypt-*.AppImage
 ```
 
-The release can be older than the source here; v0.9 still has the old art and keys.
+The release can be older than the source here. v0.9 still has the old art and keys.
 
 **Browser (any OS):** serve the `ashen-crypt` folder and open it.
 
@@ -40,7 +43,7 @@ Then go to http://localhost:8000.
 | Key | |
 |---|---|
 | ← / → | move |
-| Space | jump (Shade can double jump) |
+| Space or ↑ | jump (Shade can double jump) |
 | ↓ (hold) | crouch |
 | Z | attack, three-hit combo; hold and release for a charged hit |
 | Shift | dodge roll |
@@ -60,7 +63,7 @@ Gamepads work too. Keys can be remapped under Settings → Controls.
 |---|---|
 | `ashen-crypt/` | The game. `index.html` loads the scripts in order. |
 | `ashen-crypt/config.js` | Every tunable number: damage, speeds, timings, animation. Start here for balance changes. |
-| `ashen-crypt/assets/` | Painted art, and a note on where each file came from. |
+| `ashen-crypt/assets/` | Pixel art and fonts. `provenance.yaml` says where each file came from. |
 | `ashen-crypt/screenshots/` | More screenshots. |
 | `ashen-crypt-desktop/` | Electron wrapper that turns the game into the AppImage. |
 
@@ -83,6 +86,17 @@ changed and how you tried it.
 A few house rules:
 - Gameplay numbers go in `config.js`, not inline.
 - Gameplay randomness uses the seeded `rng()`, never `Math.random`, so runs can be replayed.
+
+## Credits
+
+- Most of the pixel art: Luis Zuno (ansimuz), the [Gothicvania](https://opengameart.org/content/gothicvania-patreons-collection) packs, CC0
+- [Campfire](https://opengameart.org/content/campfire-pixel-art-animated): ArlanTR, CC0
+- [Sword slashes](https://opengameart.org/content/pixel-art-sword-slash-effect): tbbk, CC0
+- [Icons](https://opengameart.org/node/39455): Henrique Lazarini (7Soul1), CC0
+- Fonts: Jacquard 12 and Pixelify Sans, SIL Open Font License
+
+The recolours, the stone faces and some other pieces were made in code with Claude, an AI model, and so was
+much of the game's code.
 
 ## License
 

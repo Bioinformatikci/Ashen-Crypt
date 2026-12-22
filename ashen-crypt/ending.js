@@ -19,7 +19,9 @@ const ENDING_LINES = [
 /** Credits: [text, style]. style: title | head | line | gap. */
 const ENDING_CREDITS = [
   ['ASHEN CRYPT', 'title'], ['', 'gap'],
-  ['Design, code, art, music', 'head'], ['made with Claude Code', 'line'], ['', 'gap'],
+  ['Design, code, music', 'head'], ['made with Claude Code', 'line'], ['', 'gap'],
+  ['Pixel art', 'head'], ['Luis Zuno (ansimuz)', 'line'], ['ArlanTR, tbbk, 7Soul1', 'line'], ['new pieces and changes made with Claude Code', 'line'], ['', 'gap'],
+  ['Lettering', 'head'], ['Pixelify Sans, Jacquard 12', 'line'], ['', 'gap'],
   ['Audio', 'head'], ['Procedural audio, synthesised live', 'line'], ['', 'gap'],
   ['A Claude Code Game Studios prototype', 'line'], ['', 'gap'], ['', 'gap'],
   ['Thanks for playing', 'title2'],

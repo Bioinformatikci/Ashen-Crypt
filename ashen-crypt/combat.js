@@ -809,7 +809,7 @@ on('drawHud', g => {
     rect(def ? scaleCol(rc, 0.8) : [70, 64, 80], sx, sy, cs, cs, 1.5, 5);
     if (def) cb_drawIcon(def, sx + cs / 2, sy + cs / 2, 1.05, t);
     else { poly([52, 46, 62], [[sx + 15, sy + 10], [sx + 20, sy + 15], [sx + 15, sy + 20], [sx + 10, sy + 15]], 1); }
-    if (def && glow > 0) artText(def.name, 'bold 13px ' + SANS, rc, sx + cs / 2, sy - 26, 255 * Math.min(1, glow * 2), 'left');
+    if (def && glow > 0) artText(def.name, 'bold 13px ' + SANS, rc, sx + cs / 2, sy - 30, 255 * Math.min(1, glow * 2), 'left');
   }
 });
 

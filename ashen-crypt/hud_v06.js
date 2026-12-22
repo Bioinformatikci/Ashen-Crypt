@@ -25,14 +25,14 @@ if (HV_ON) {
   // ---------------------------------------------------------------- cached icons (drawn once at SPRITE_K)
   const HV_ICONS = new Map();
   /** Returns a cached canvas of `size` view px drawn by draw(cx, cy, size) at SPRITE_K resolution. */
-  function hv_icon(key, size, draw) {
+  function hv_icon(key, size, draw, id) {
     let c = HV_ICONS.get(key);
     if (!c) {
       const ctx = makeLayer(size * SPRITE_K, size * SPRITE_K);
       ctx.scale(SPRITE_K, SPRITE_K);
       const old = setTarget(ctx);
       try { draw(size / 2, size / 2, size); } catch (e) { /* a broken icon draws nothing */ } finally { setTarget(old); }
-      c = ctx.canvas;
+      c = ctx.canvas; c.uiId = id;
       if (HV_ICONS.size > 96) HV_ICONS.clear();
       HV_ICONS.set(key, c);
     }
@@ -41,6 +41,7 @@ if (HV_ON) {
   /** Draws a cached icon canvas centred at (x, y), size view px, alpha 0..255. */
   globalThis.hv_weaponIcon = (id, size) => hv_weaponIcon(id, size); // the hub weapon rack shows the same icons
   function hv_blit(c, x, y, size, a = 255) {
+    if (c.uiId && ui_hudIcon(c.uiId, x, y, size, a)) return; // pixel icons (px_ui.js)
     G.save(); if (a < 255) G.globalAlpha *= Math.max(0, a) / 255;
     G.drawImage(c, x - size / 2, y - size / 2, size, size); G.restore();
   }
@@ -87,7 +88,7 @@ if (HV_ON) {
     if (!d) return null;
     const col = Array.isArray(d.color) ? d.color : PAL.GOLD;
     const fn = HV_WEAPON_DRAW[id] || ((cx, cy, S, c) => { line([200, 190, 170], [cx - S * 0.3, cy + S * 0.3], [cx + S * 0.3, cy - S * 0.3], S * 0.1); circle(c, cx + S * 0.3, cy - S * 0.3, S * 0.12); });
-    return hv_icon('w|' + id + '|' + size, size, (cx, cy, S) => fn(cx, cy, S, col));
+    return hv_icon('w|' + id + '|' + size, size, (cx, cy, S) => fn(cx, cy, S, col), id);
   }
   /** Relic glyph: a bone-set gem; legend: an eight-pointed gold star with a coloured core. */
   function hv_relicIcon(id, size) {
@@ -108,7 +109,7 @@ if (HV_ON) {
         poly(col, [[cx, cy - 6 * k], [cx + 5 * k, cy], [cx, cy + 6 * k], [cx - 5 * k, cy]]);
         poly(scaleCol(col, 1.4), [[cx, cy - 6 * k], [cx + 2 * k, cy - 1 * k], [cx - 2 * k, cy - 1 * k]]);
       }
-    });
+    }, id);
   }
 
   // ---------------------------------------------------------------- small helpers
@@ -188,19 +189,19 @@ if (HV_ON) {
         else artText(`${rv}/${rmax}`, 'bold 10px ' + SANS, wcol, sx + cs - 2, sy + cs - 5, 255, 'right');
       }
       if (p.chargeArmed) rect(lerpCol(wcol, [255, 255, 255], 0.5), sx - 2, sy - 2, cs + 4, cs + 4, 2, 6, 200 + 55 * pz);
-      if (HV.nameT > 0) {
+      if (HV.nameT > 0 && !(g.cb && g.cb.newSlotT > 0)) { // a charm's name has the row to itself
         const nm = wd.name + (w.temper ? ' +' + w.temper : ''), k = Math.min(1, HV.nameT * 2);
-        artText(nm, 'bold 13px ' + SANS, wcol, sx, sy - 26, 255 * k, 'left');
+        artText(nm, 'bold 13px ' + SANS, wcol, sx, sy - 30, 255 * k, 'left');
       }
     } else {
       line([52, 46, 62], [sx + 9, sy + 21], [sx + 21, sy + 9], 2); line([52, 46, 62], [sx + 8, sy + 16], [sx + 14, sy + 22], 2);
     }
     // 3) skill B / Rite rows (bottom right) and 4) the Reliquary slot
-    const xR = 896, f = '13px ' + SANS;
+    const xR = 896, f = 'bold 13px ' + SANS;
     const rows = [];
     const b = typeof p.skillAt === 'function' ? p.skillAt(1) : null, rt = typeof p.skillAt === 'function' ? p.skillAt(2) : null;
     if (b) rows.push([hv_label('B'), b, 1, 492]);
-    rows.push([hv_label('R'), rt, 2, 516]);
+    if (rt) rows.push([hv_label('R'), rt, 2, 516]); // most skulls have one skill: no key is shown that does nothing
     for (const [lab, def, idx, y] of rows) {
       const name = def ? def.name || def.id : 'Rite', grey = !def;
       const cd = def && p.skillCd ? p.skillCd[idx] || 0 : 0, cdMax = idx === 1 ? tune.sp_free_cd : def && def.cd > 0 ? def.cd : 1;
@@ -263,48 +264,47 @@ if (HV_ON) {
     }
     return !!hv_seenCache[id];
   }
+  /** Weapon, relic and legend. Everything in reading size when it fits, the descriptions in small print when it does not. */
   function hv_drawArms(g, x, y, w, h) {
-    artPanel(x, y, w, h, [170, 150, 190]);
-    artText('ARMS', 'bold 13px ' + SANS, [150, 140, 160], x + w / 2, y + 26, 255, 'center', 3);
-    artDivider(x + w / 2, y + 42, w - 40, [170, 150, 190], 160);
-    let yy = y + 62;
-    const entry = (icon, name, col, sub, desc) => {
-      if (icon) hv_blit(icon, x + 24, yy + 2, 24);
-      const nf = artTextW(name, 'bold 14px ' + SERIF) <= w - 62 ? 'bold 14px ' + SERIF : 'bold 12px ' + SERIF;
-      artText(name, nf, col, x + 42, yy - 4, 255, 'left');
-      if (sub) artText(sub, 'bold 11px ' + SANS, PAL.MUTED, x + 42, yy + 11, 255, 'left');
-      const ls = hv_wrap(desc || '', '12px ' + SANS, w - 28, 3);
-      ls.forEach((l, i) => artText(l, '12px ' + SANS, [180, 170, 186], x + 14, yy + 28 + i * 14, 255, 'left'));
-      yy += 38 + ls.length * 14 + 8;
-    };
-    const wd = g.weapon && typeof WEAPONS === 'object' ? WEAPONS[g.weapon.id] : null;
-    if (wd) entry(hv_weaponIcon(g.weapon.id, 24), wd.name + (g.weapon.temper ? ' +' + g.weapon.temper : ''), hv_col(wd.color, PAL.TEXT), 'WEAPON', wd.desc);
-    else { artText('No weapon.', 'italic 13px ' + SERIF, PAL.MUTED, x + 14, yy, 255, 'left'); yy += 26; }
-    for (const id of [g.relic, g.legend]) {
-      const d = id && typeof RELICS === 'object' ? RELICS[id] : null;
-      if (d && yy < y + h - 40) entry(hv_relicIcon(id, 24), d.name, hv_col(d.color, PAL.TEXT), d.tier === 'legend' ? 'LEGEND' : 'RELIC', d.desc);
+    artText('IN YOUR HANDS', HV_READ, [190, 160, 130], x + w / 2, y + 26, 255, 'center', 3);
+    artDivider(x + w / 2, y + 42, w - 40, [170, 140, 120], 200);
+    const list = [], wd = g.weapon && typeof WEAPONS === 'object' ? WEAPONS[g.weapon.id] : null;
+    if (wd) list.push([hv_weaponIcon(g.weapon.id, 24), wd.name + (g.weapon.temper ? ' +' + g.weapon.temper : ''), hv_col(wd.color, PAL.TEXT), 'weapon', wd.desc]);
+    for (const id of [g.relic, g.legend]) { const d = id && typeof RELICS === 'object' ? RELICS[id] : null; if (d) list.push([hv_relicIcon(id, 24), d.name, hv_col(d.color, PAL.TEXT), d.tier === 'legend' ? 'legend' : 'relic', d.desc]); }
+    const size = big => list.reduce((s, e) => s + 44 + hv_wrap(e[4] || '', big ? HV_READ : HV_SMALL, w - 32, 12).length * (big ? 15 : 13), 0), big = size(true) <= h - 70, f = big ? HV_READ : HV_SMALL, lh = big ? 15 : 13;
+    let yy = y + 66;
+    for (const [icon, name, col, sub, desc] of list) {
+      if (icon) hv_blit(icon, x + 30, yy + 3, 24);
+      artText(name, artTextW(name, HV_READ) <= w - 58 ? HV_READ : HV_SMALL, lerpCol(col, PAL.BONE, 0.25), x + 48, yy - 4, 255, 'left');
+      artText(sub, HV_SMALL, PAL.MUTED, x + 48, yy + 11, 255, 'left');
+      const ls = hv_wrap(desc || '', f, w - 32, 12); ls.forEach((l, i) => artText(l, f, [206, 192, 200], x + 16, yy + 30 + i * lh, 255, 'left'));
+      yy += 44 + ls.length * lh;
     }
-    if (!g.relic && !g.legend && yy < y + h - 30) artText('Reliquary empty.', 'italic 13px ' + SERIF, PAL.MUTED, x + 14, yy, 255, 'left');
+    if (!list.length) ['Nothing yet.', 'Mardle sells arms;', 'bosses leave relics.'].forEach((l, i) => artText(l, HV_READ, i ? PAL.MUTED : PAL.TEXT, x + 16, yy + i * 18, 255, 'left'));
   }
+  /** Reactions found so far: which two afflictions, laid on one enemy, make what. */
   function hv_drawCodex(g, x, y, w, h) {
-    artPanel(x, y, w, h, [170, 150, 190]);
-    artText('REACTION CODEX', 'bold 13px ' + SANS, [150, 140, 160], x + w / 2, y + 26, 255, 'center', 2);
-    artDivider(x + w / 2, y + 42, w - 40, [170, 150, 190], 160);
-    const list = hv_codexList(), now = g.time || 0, rowH = Math.min(34, (h - 64) / Math.max(1, list.length));
+    artText('REACTIONS', HV_READ, [190, 160, 130], x + w / 2, y + 26, 255, 'center', 3);
+    artDivider(x + w / 2, y + 42, w - 40, [170, 140, 120], 200);
+    const list = hv_codexList(), now = g.time || 0, n = list.filter(e => hv_seen(e.id, now)).length, rowH = Math.min(36, (h - 100) / Math.max(1, list.length));
     list.forEach((e, i) => {
-      const yy = y + 64 + i * rowH, seen = hv_seen(e.id, now);
-      poly(seen ? e.col : [60, 54, 70], [[x + 20, yy - 4], [x + 24, yy], [x + 20, yy + 4], [x + 16, yy]]);
-      artText(seen ? e.name : '???', 'bold 13px ' + SERIF, seen ? e.col : PAL.MUTED, x + 32, yy - 6, 255, 'left');
-      artText(seen ? `${hv_cap(e.a)} + ${hv_cap(e.b)}` : '? + ?', '11px ' + SANS, seen ? [180, 170, 186] : [110, 102, 120], x + 32, yy + 8, 255, 'left');
+      const yy = y + 66 + i * rowH, seen = hv_seen(e.id, now);
+      poly(seen ? e.col : [70, 62, 80], [[x + 20, yy - 4], [x + 24, yy], [x + 20, yy + 4], [x + 16, yy]]);
+      artText(seen ? e.name : 'not found yet', HV_READ, seen ? lerpCol(e.col, PAL.BONE, 0.25) : [140, 128, 146], x + 34, yy - (seen ? 5 : 0), 255, 'left');
+      if (seen) artText(`${hv_cap(e.a)} + ${hv_cap(e.b)}`, HV_SMALL, [196, 182, 196], x + 34, yy + 9, 255, 'left');
     });
+    artText(`${n} of ${list.length} found`, HV_SMALL, PAL.MUTED, x + w / 2, y + h - 20);
   }
+  const HV_READ = 'bold 13px ' + SANS, HV_SMALL = '12px ' + SANS;
+  /** The two side panels' contents on the pause screen (their frames are drawn by ui_crypt.js). */
+  globalThis.hv_sides = (g, y, h) => { hv_drawArms(g, 12, y, 210, h); hv_drawCodex(g, 738, y, 210, h); };
   if (typeof Game === 'function' && Game.prototype && typeof Game.prototype.drawPause === 'function') {
     const hv_prevPause = Game.prototype.drawPause;
     Game.prototype.drawPause = function (controlsLine) {
       hv_prevPause.call(this, controlsLine);
       try {
-        hv_drawArms(this, 14, 74, 176, 300);
-        hv_drawCodex(this, 770, 74, 176, 300);
+        artPanel(14, 74, 176, 300, [170, 150, 190]); artPanel(770, 74, 176, 300, [170, 150, 190]);
+        hv_drawArms(this, 14, 74, 176, 300); hv_drawCodex(this, 770, 74, 176, 300);
         const kl = c => (typeof keyLabelFor === 'function' ? keyLabelFor(c) : c.replace('Key', ''));
         rect(PAL.BLACK, 0, 428, 960, 28, 0, 0, 170);
         artControls(`${kl('KeyU')} skill 1   ${kl('KeyI')} skill 2   ${kl('KeyO')} skill 3 (Rite)   ${kl('KeyJ')} hold: weapon charge`, 960 / 2, 442, 210);

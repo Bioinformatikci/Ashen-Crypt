@@ -1,14 +1,14 @@
-ASHEN CRYPT v0.10.9 — how to play
+ASHEN CRYPT v1.0.0 — how to play
 ================================
 
 SETUP (Linux)
-  1. Download AshenCrypt-0.10.9.AppImage.
+  1. Download AshenCrypt-1.0.0.AppImage.
   2. Make it executable: right-click > Properties > "Allow executing file as program",
-     or in a terminal:  chmod +x AshenCrypt-0.10.9.AppImage
+     or in a terminal:  chmod +x AshenCrypt-1.0.0.AppImage
   3. Double-click it. The first start can take a few seconds.
 
 KEYBOARD
-  Right hand:  ←/→ move · ↓ (hold) crouch
+  Right hand:  ←/→ move · ↓ (hold) crouch · ↑ jump (same as SPACE)
   Left hand:   Q skill 1 · W skill 2 · E skill 3 (Rite)
                A swap skull · S empower (costs Ember) · D potion · F use/talk
                Z attack (3-hit combo) · SHIFT dodge roll · SPACE jump
@@ -31,7 +31,16 @@ SETTINGS (O on the title screen or while paused)
 GRAPHICS CARD
   The game uses the dedicated graphics card when there is one. On Linux the app restarts itself
   once at launch to do this (you only see one window). If that fails it falls back to the
-  default card. To force the default card:  ./AshenCrypt-0.10.9.AppImage --ac-no-dgpu
+  default card. To force the default card:  ./AshenCrypt-1.0.0.AppImage --ac-no-dgpu
+
+NEW IN 1.0
+  A new look: hand-made pixel art for every character, enemy, boss, room and menu.
+  The crypt has a face. Its doors are mouths, its pillars watch you, and it burns a candle for every enemy killed.
+  Every enemy you kill leaves a flame. Take it, or another enemy will.
+  The three bosses have new attacks, and new phases. Their health is the same.
+  New motion and sword trails for the hero, with a different cut for each skull.
+  Clearer menus, health bars and messages. Giving up a run now asks first and pays out your Embers.
+  The up arrow jumps too.
 
 NEW IN 0.10.9
   Every run gives you the Wanderer plus one random skull. Enemies drop a skull 5% of the time (F takes it).

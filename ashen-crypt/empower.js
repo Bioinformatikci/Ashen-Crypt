@@ -206,7 +206,7 @@ on('drawFront', (g, cam) => {
 });
 on('drawHud', g => { // beside the Ember gauge: key and power name; while it runs, the time left
   const p = g.player, e = EMPOWER[em_worn(g)]; if (!p || !e) return;
-  const pad = typeof padLast !== 'undefined' && padLast, x = 216, y = 60, f = 'bold 12px ' + SANS;
+  const pad = typeof padLast !== 'undefined' && padLast, x = 216, y = 60, f = 'bold 13px ' + SANS;
   const act = em_active(g), ready = em_ready(g, p), lab = (pad ? padLabelFor('KeyR') : keyLabelFor('KeyR')) || 'R';
   const kw = artKeycap(x, y, lab, ready || act ? 240 : 120) + 6, c = act ? SK(g.em.key).color : ready ? PAL.GOLD : PAL.MUTED;
   artText(e.name + (act ? '  ' + g.em.t.toFixed(1) : ''), f, c, x + kw, y, 255, 'left');

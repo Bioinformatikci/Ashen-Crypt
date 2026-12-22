@@ -7,7 +7,7 @@ let st_img = null, st_lit = null, st_sword = null, st_shade = null;
 /** The sword in the bonfire, cut out of the picture: the flames burn behind it. */
 const ST_SWORD = [[1406, 552], [1432, 552], [1434, 578], [1421, 586], [1405, 628], [1438, 649], [1434, 669], [1402, 656], [1370, 752], [1343, 757], [1382, 646], [1348, 639], [1350, 621], [1392, 626], [1409, 582]];
 const ST_BOX = [1340, 545, 105, 220];
-{ const im = new Image(); im.src = 'assets/sprites/bg-title.webp'; im.decode().then(() => { st_bake(im); st_img = im; }, () => {}); }
+if (!window.PX_ONLY) { const im = new Image(); im.src = 'assets/sprites/bg-title.webp'; im.decode().then(() => { st_bake(im); st_img = im; }, () => {}); }
 /** Baked once: the picture as the fire lights it (added with a flicker), and the sword. */
 function st_bake(im) {
   const L = makeLayer(im.width, im.height); L.drawImage(im, 0, 0);

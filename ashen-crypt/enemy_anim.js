@@ -690,9 +690,8 @@ on('update', (g, dt) => {
     ea2_step(en, a, dt, p);
   }
   ea2_prev.length = 0; for (const en of g.enemies) ea2_prev.push(en);
-  const life = tuneOr('ea2_ghost_time', 0.4);
   for (const gh of ea2_ghosts) gh.t += dt;
-  keepIf(ea2_ghosts, gh => gh.t < life);
+  keepIf(ea2_ghosts, gh => gh.t < pxf_dieTime(gh.en)); // px_foes.js
   ea2_stepShards(dt);
 });
 
