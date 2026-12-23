@@ -2,7 +2,7 @@
 // Question: Does the Pygame version's combat feel and Ash Echo loop work the same in the browser, with tunable values?
 // Date: 2026-11-18
 // Every tuning value lives here, each with value, min, max and step. The game reads them live
-// through tune.<name> (index.html); the tweak panel, an add-on, writes them back here.
+// through tune.<name> (ashen-crypt-run.html); the tweak panel, an add-on, writes them back here.
 // Values are taken 1:1 from the pygame version's settings.py / skulls.py / enemies.py / boss.py.
 window.CONFIG = {
   seed: 1, // every gameplay random call reads rng(), seeded from ?seed= or the clock (this one for ?scene= checks)
@@ -40,11 +40,11 @@ window.CONFIG = {
 
   // --- Player ---
   player_hp: { value: 100, min: 20, max: 300, step: 5 },
-  player_stamina: { value: 100, min: 20, max: 300, step: 5 },
+  player_stamina: { value: 70, min: 20, max: 300, step: 5 },
   stamina_regen: { value: 45, min: 5, max: 150, step: 1 },       // per second
   stamina_delay: { value: 0.6, min: 0, max: 2, step: 0.05 },     // s before regen starts
   swap_cd: { value: 0.5, min: 0, max: 2, step: 0.05 },           // s
-  flask_charges: { value: 3, min: 0, max: 8, step: 1 },
+  flask_charges: { value: 2, min: 0, max: 8, step: 1 },
   flask_heal: { value: 45, min: 5, max: 150, step: 5 },
   flask_time: { value: 0.8, min: 0.2, max: 2, step: 0.05 },      // s
 
@@ -59,7 +59,7 @@ window.CONFIG = {
 
   // --- Bonfire levelling ---
   vigor_hp: { value: 12, min: 1, max: 40, step: 1 },             // +max HP per level
-  endurance_stamina: { value: 10, min: 1, max: 40, step: 1 },    // +max stamina per level
+  endurance_stamina: { value: 7, min: 1, max: 40, step: 1 },    // +max stamina per level
   strength_mult: { value: 0.1, min: 0.01, max: 0.5, step: 0.01 },// +damage per level
   level_base_cost: { value: 80, min: 10, max: 400, step: 5 },    // souls
   level_cost_growth: { value: 1.15, min: 1, max: 2, step: 0.01 },
@@ -72,7 +72,11 @@ window.CONFIG = {
   enemies_per_room_max: { value: 6, min: 1, max: 12, step: 1 },
   boss_hp: { value: 700, min: 100, max: 3000, step: 50 },
   boss_hp_per_depth: { value: 0.4, min: 0, max: 1, step: 0.05 },
+  boss_dmg: { value: 1.15, min: 0.5, max: 3, step: 0.05 },         // all damage the hero takes in a boss's room x this
   boss_souls: { value: 500, min: 0, max: 3000, step: 50 },
+  soul_gain: { value: 0.6, min: 0.1, max: 2, step: 0.05 },       // share of a kill's souls that is paid out (bosses too)
+  cache_souls: { value: 90, min: 0, max: 600, step: 10 },        // souls x depth in a treasure room's chest
+  landing_heal: { value: 0.5, min: 0, max: 1, step: 0.05 },      // share of the missing HP given back on arriving at floor 2 and 3 (no bonfire there)
   arrow_speed: { value: 520, min: 200, max: 1000, step: 10 },    // px/s
   arrow_gravity: { value: 300, min: 0, max: 1000, step: 10 },    // px/s²
   // --- [player variety] ---
@@ -103,10 +107,10 @@ window.CONFIG = {
   pc_air_fwd: { value: 10, min: -20, max: 40, step: 1 },            // px the air-slash box sits ahead of the player's center
   // --- [meta] ---
   meta_candles: { value: 3, min: 0, max: 8, step: 1 },              // candles (spare lives) a run starts with
-  meta_embers_floor: { value: 10, min: 0, max: 100, step: 1 },      // embers per floor reached at run end
-  meta_embers_boss: { value: 25, min: 0, max: 200, step: 1 },       // embers per boss killed
-  meta_souls_per_ember: { value: 20, min: 1, max: 200, step: 1 },   // souls held at run end per ember
-  meta_offer_embers: { value: 30, min: 0, max: 200, step: 1 },      // embers for a Bonfire Offering
+  meta_embers_floor: { value: 6, min: 0, max: 100, step: 1 },      // embers per floor reached at run end
+  meta_embers_boss: { value: 15, min: 0, max: 200, step: 1 },       // embers per boss killed
+  meta_souls_per_ember: { value: 35, min: 1, max: 200, step: 1 },   // souls held at run end per ember
+  meta_offer_embers: { value: 20, min: 0, max: 200, step: 1 },      // embers for a Bonfire Offering
   enemy_scale: { value: 1.2, min: 0.8, max: 1.6, step: 0.02 },      // enemies (not bosses): drawn size and the body your blows hit
   player_scale: { value: 0.9, min: 0.6, max: 1.2, step: 0.02 },     // the hero's drawn size
   an_crouch_drop: { value: 14, min: 0, max: 20, step: 0.5 },        // px the hips sink in a full crouch
@@ -203,7 +207,7 @@ window.CONFIG = {
   rm_elite_souls: { value: 2.5, min: 1, max: 6, step: 0.1 },      // elite souls multiplier
   rm_shrine_cost: { value: 0.2, min: 0.05, max: 0.5, step: 0.05 },// fraction of max HP offered at a shrine
   rm_trial_time: { value: 30, min: 10, max: 60, step: 1 },        // s, Ember Trial length
-  rm_trial_souls: { value: 300, min: 0, max: 1500, step: 25 },    // souls x depth for enduring a trial
+  rm_trial_souls: { value: 180, min: 0, max: 1500, step: 25 },    // souls x depth for enduring a trial
   rm_spike_dmg: { value: 20, min: 0, max: 80, step: 1 },          // spike pit damage
   rm_rock_dmg: { value: 18, min: 0, max: 80, step: 1 },           // falling rock damage
   rm_rock_tele: { value: 0.7, min: 0.2, max: 2, step: 0.05 },     // s, falling rock shadow telegraph
@@ -218,7 +222,7 @@ window.CONFIG = {
   // --- [bosses] ---
   bs_bell_hp: { value: 900, min: 200, max: 4000, step: 50 },        // Bellwarden HP on its home floor (2)
   bs_root_hp: { value: 1300, min: 200, max: 5000, step: 50 },       // Mother of Cinders HP on its home floor (3)
-  bs_recover: { value: 0.95, min: 0.6, max: 2, step: 0.05 },         // s rest window after each boss attack
+  bs_recover: { value: 0.75, min: 0.6, max: 2, step: 0.05 },         // s rest window after each boss attack
   bs_weak_mult: { value: 2, min: 1, max: 4, step: 0.1 },            // damage x while stunned / core exposed
   bs_bell_phase2: { value: 0.4, min: 0.1, max: 0.9, step: 0.05 },   // HP fraction where Dissonance starts
   bs_toll_speed: { value: 420, min: 150, max: 800, step: 10 },      // px/s toll ring waves
@@ -345,7 +349,7 @@ window.CONFIG = {
 };
 
 window.PX_ONLY = true; // the old painted sheets (assets/sprites) are not loaded: every picture comes from assets/px
-window.GAME_VERSION = '1.0.0'; // the one place the version text comes from (splash screen; the desktop build checks it)
+window.GAME_VERSION = '1.0.1'; // the one place the version text comes from (splash screen; the desktop build checks it)
 // Data tables: one row per skull / enemy kind. Not sliders; edit the numbers here.
 window.TABLES = {
   // dmg, atk_time (s), active window (s), reach (w,h px), speed (px/s), jumps, special, sp_cost, sp_cd (s), sp_dur (s)

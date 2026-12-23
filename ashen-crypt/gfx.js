@@ -95,7 +95,7 @@ function clamp01(x) { return x < 0 ? 0 : x > 1 ? 1 : x; }
 /** Removes items failing keep(), in place and in order (no new array each step); returns arr. */
 function keepIf(arr, keep) { let w = 0; for (let i = 0; i < arr.length; i++) if (keep(arr[i])) arr[w++] = arr[i]; arr.length = w; return arr; }
 function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
-/** Numeric tune[name], else def (tune is defined by index.html's inline script; only call inside functions). */
+/** Numeric tune[name], else def (tune is defined by ashen-crypt-run.html's inline script; only call inside functions). */
 function tuneOr(name, def) { try { const v = tune[name]; return typeof v === 'number' ? v : def; } catch (e) { return def; } }
 function easeOut(p) { return 1 - (1 - p) ** 3; }
 function easeInOut(p) { return 3 * p * p - 2 * p * p * p; }

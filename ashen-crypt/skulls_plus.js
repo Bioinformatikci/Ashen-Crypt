@@ -321,7 +321,7 @@ on('actionStart', (p, name) => {
 });
 
 on('playerHitIntercept', (p, dmg, fromX) => {
-  if (p.action === 'special' && p.actionSkull === 'hush') {
+  if (p.action === 'special' && p.actionSkull === 'hush' && !p.skillId) {
     if (!p.sp_parried) sp_stillHour(p, fromX);
     return true;
   }
@@ -366,7 +366,7 @@ on('update', (g, dt) => {
   g.sp_lastMax = max;
   if (p.hp > max) p.hp = max;
   // Hush stance motes
-  if (p.action === 'special' && p.actionSkull === 'hush' && vrand() < 0.5) {
+  if (p.action === 'special' && p.actionSkull === 'hush' && !p.skillId && vrand() < 0.5) {
     const a = vuniform(0, Math.PI * 2);
     sp_spark(g, p.rect.centerx + Math.cos(a) * 30, p.rect.centery + Math.sin(a) * 30, -Math.cos(a) * 40, -Math.sin(a) * 40, 0.4, PAL.GOLD, 2, 0);
   }

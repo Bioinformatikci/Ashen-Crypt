@@ -485,7 +485,7 @@ function ui_drawHud(g) {
     if (boss.hp < s.bossLast) s.bossT = tune.pr_ghost_delay;
     s.bossLast = boss.hp;
     if ((s.bossT -= s.dt) <= 0) s.bossGhost = Math.max(boss.hp, s.bossGhost - boss.max_hp * tune.pr_ghost_rate * 0.5 * s.dt);
-    const nm = boss.boss_name, nw = artTextW(nm, '17px ' + SERIF), bw = Math.min(360, 920 - (labelEnd + 24)), bcx = Math.max(490, labelEnd + 24 + Math.max(bw, nw) / 2), bx = ui_h(bcx - bw / 2);
+    const nm = boss.boss_name, nw = artTextW(nm, '17px ' + SERIF), x1 = typeof hv_rowsLeft === 'function' ? hv_rowsLeft(p) - 10 : 920, bw = Math.min(360, x1 - (labelEnd + 24)), bcx = Math.max(Math.min(490, x1 - bw / 2), labelEnd + 24 + Math.max(bw, nw) / 2), bx = ui_h(bcx - bw / 2);
     artText(nm, '17px ' + SERIF, [240, 224, 200], bcx, 487, 255, 'center', 1);
     uc_waxBar(bx, 508, bw, 10.5, boss.hp / boss.max_hp, s.bossGhost / boss.max_hp, boss.bp_seal > 0 ? [206, 150, 62] : [184, 42, 48], { rim: [134, 88, 66], cap: [214, 160, 90] }, t, true);
     uc_bossSeals(boss, bx, bw, 513); // where she will seal herself; cracked once she has answered
@@ -612,7 +612,7 @@ function ui_boonIcons(opts, t) {
     if (o.kind === 'purse') artSoulIcon(264, y + 3, 1, t); else ui_icon(o.ref || 'w_' + o.kind, 264, y);
   });
 }
-/** Functions of index.html's inline script and late wrappers: put in UI mode once they all exist. */
+/** Functions of ashen-crypt-run.html's inline script and late wrappers: put in UI mode once they all exist. */
 function ui_late() {
   if (typeof scenes === 'undefined') return;
   for (const k of Object.keys(MODES)) { const f = MODES[k].draw; if (f && !f.__ui) {
@@ -764,12 +764,18 @@ function uc_pause(g, controls) {
   artText('PAUSED', 'bold 30px ' + SERIF, PAL.TEXT, 480, y0 + 34, 255); artDivider(480, y0 + 56, 320, B);
   uc_head('SKULLS', 256, y0 + 80);
   g.skulls.forEach((key, i) => {
-    const s = SK(key), y = y0 + 108 + i * 100, em = EMPOWER[key], on = i === g.skullIdx;
+    const s = SK(key), y = y0 + 105 + i * 117, em = EMPOWER[key], on = i === g.skullIdx;
     ui_slot(258, y - 12, 34, on ? PAL.GOLD : ART_UI.iron, on); drawSkullIcon(275, y + 5, key, s.color, 1, 11);
     artText(s.name, 'bold 15px ' + SANS, on ? PAL.GOLD : PAL.TEXT, 304, y - 6, 255, 'left');
     artText(on ? 'worn' : 'carried', S, PAL.MUTED, 304, y + 11, 255, 'left');
-    let yy = y + 34; const row = (code, name, c) => { const kw = artKeycap(258, yy, ui_key(code, '?')); artText(name, R1, c, 258 + kw + 7, yy, 255, 'left'); yy += 20; };
-    row('KeyU', s.sp_name, [226, 214, 196]); if (em) { row('KeyR', em.name, [240, 160, 96]); artText(em.desc, S, [196, 182, 196], 258, yy - 3, 255, 'left'); }
+    const cell = (code, name, c, x, yy, f = S) => { const kw = artKeycap(x, yy, ui_key(code, '?')) + 5; artText(name, f, c, x + kw, yy, 255, 'left'); }, sk = s.skills || [];
+    ['KeyU', 'KeyI', 'KeyO', 'Skill4'].forEach((code, k) => { // two by two; a skill still waiting is dim and says how long
+      const d = k ? sk[k - 1] : { name: s.sp_name }; if (!d) return; const cd = ((g.player._cds || {})[key] || [])[k] || 0;
+      cell(code, d.name + (cd > 0 ? '  ' + Math.ceil(cd) : ''), cd > 0 ? PAL.MUTED : [236, 224, 206], k & 1 ? 370 : 258, y + 33 + (k >> 1) * 19);
+    });
+    const last = sk[sk.length - 1]; // the newest skill in a few words
+    if (last && last.desc) uc_wrap((sk.length > 1 ? ui_key('Skill4', 'R') + ': ' : '') + last.desc, S, 230).slice(0, sk.length > 1 ? 1 : 2).forEach((l, k) => artText(l, S, [196, 182, 196], 258, y + (sk.length > 1 ? 67 : 49) + k * 12, 255, 'left'));
+    if (em) { cell('KeyR', em.name, [240, 160, 96], 258, y + 83, R1); artText(em.desc, S, [196, 182, 196], 258, y + 98, 255, 'left'); }
   });
   uc_head('BONE CHARMS', 492, y0 + 80);
   const charms = (g.charms || []).filter(id => CHARMS[id]); let cy = y0 + 108;
@@ -784,7 +790,7 @@ function uc_pause(g, controls) {
   if (g.quitAsk) artText(g.meta_roomsCleared > 0 ? 'The run ends here. You keep the Embers it earned.' : 'Nothing burned yet, so nothing is earned.', S, [196, 150, 140], 480, y0 + h - 15);
   rect([8, 6, 12], 0, 430, 960, 60, 0, 0, 225); rect([74, 48, 52], 0, 430, 960, 1.5); rect([74, 48, 52], 0, 488.5, 960, 1.5);
   const L = c => padLabelFor(c) || '?';
-  artControls(pads === items ? controls || controlsLine() : [['KeyA', 'move'], ['Space', 'jump'], ['KeyS', 'crouch'], ['KeyJ', 'attack'], ['KeyK', 'dodge'], ['KeyL', 'swap'], ['KeyU', 'skill 1'], ['KeyI', 'skill 2'], ['KeyO', 'rite'], ['KeyR', 'empower'], ['KeyE', 'heal'], ['KeyF', 'use']].map(([c, n]) => `${L(c)} ${n}`).join('   '), 480, 460);
+  artControls(pads === items ? controls || controlsLine() : [['KeyA', 'move'], ['Space', 'jump'], ['KeyS', 'crouch'], ['KeyJ', 'attack'], ['KeyK', 'dodge'], ['KeyL', 'swap'], ['KeyU', 'skill 1'], ['KeyI', 'skill 2'], ['KeyO', 'skill 3'], ['Skill4', 'skill 4'], ['KeyR', 'empower'], ['KeyE', 'heal'], ['KeyF', 'use']].map(([c, n]) => `${L(c)} ${n}`).join('   '), 480, 460);
   if (g.weapon) uc_centre(`Hold ${ui_key('KeyJ', 'Z')} after a swing to charge your weapon`, 506);
 }
 const uc_centre = (s, y) => { const w = artTextW(s, UC.READ); ui_ribbon(480 - w / 2 - 10, 480 + w / 2 + 10, y - 11, 22, 1); artText(s, UC.READ, [214, 190, 160], 480, y); };
@@ -820,7 +826,7 @@ function uc_victory(g) {
   GP.drawBonfireMenu = function () { return UI.ready ? ui_in(() => uc_bonfire(this)) : was.b.call(this); };
   GP.drawVictory = function () { return UI.ready ? ui_in(() => uc_victory(this)) : was.v.call(this); };
 }
-/** The title's mode row, in reading size (index.html's drawModePick, taken over once it exists). */
+/** The title's mode row, in reading size (ashen-crypt-run.html's drawModePick, taken over once it exists). */
 function uc_modePick() {
   const y = 356, w = 268, c = devMode ? PAL.EMBER : PAL.GOLD, b = Math.round(Math.sin(titleT * 3)) * 2;
   rect([10, 7, 14], 480 - w / 2, y - 15, w, 30, 0, 8, 215); rect(c, 480 - w / 2, y - 15, w, 30, 1.2, 8, 200);

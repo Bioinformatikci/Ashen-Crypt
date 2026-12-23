@@ -36,7 +36,7 @@ if (CONFIG.v06_content.value === 1) {
     ec_temper_cost_1: { value: 250, min: 50, max: 1500, step: 25 },
     ec_temper_cost_2: { value: 600, min: 100, max: 3000, step: 25 },
     ec_peddler_from: { value: 2, min: 1, max: 4, step: 1 },              // Mardle guaranteed from this floor
-    ec_boon_purse: { value: 300, min: 0, max: 1500, step: 25 },           // soul purse x boss floor
+    ec_boon_purse: { value: 180, min: 0, max: 1500, step: 25 },           // soul purse x boss floor
     ec_boon_legend: { value: 0.2, min: 0, max: 1, step: 0.05 },           // F2 boon: legendary chance in slot 3
     ec_legend_pity: { value: 2, min: 0, max: 6, step: 1 },                // dry runs before the F2 boon guarantees one
     meta_unlock_t1: { value: 70, min: 0, max: 1000, step: 5 },

@@ -95,6 +95,7 @@ on('runStart', g => {
   const prevDraw = g.draw.bind(g);
   g.draw = function () { prevDraw(); meta_drawAfter(this); };
 });
+on('playerTakeDamage', (dmg, p) => (p && p.game && p.game.room && p.game.room.kind === 'boss' ? dmg * tune.boss_dmg : undefined));
 on('playerDied', g => { g.meta_deathPending = true; }); // resolved next step, after every other handler
 on('enemyKilled', (g, en) => { if (en && en.boss_name) g.meta_bosses = (g.meta_bosses || 0) + 1; });
 on('update', (g, dt) => {
@@ -103,7 +104,17 @@ on('update', (g, dt) => {
   if (g.meta_deathPending) {
     g.meta_deathPending = false;
     if (g.mode === 'dead') {
-      if (g.meta_candles > 0) { g.meta_candles--; g.meta_snuffIdx = g.meta_candles; g.meta_snuffT = 0; }
+      // A boss sends the hero back to the bonfire once, and costs no candle; a second fall to the same boss ends the run.
+      const boss = g.room && g.room.kind === 'boss' && !g.room.cleared;
+      g.meta_bossFall = boss;
+      if (boss) {
+        const fell = g.meta_bossFell || (g.meta_bossFell = {});
+        g.meta_snuffIdx = -1;
+        if (fell[g.depth]) meta_endRun(g, false); else {
+          fell[g.depth] = true; // back to this floor's bonfire, rested there or not
+          for (let i = g.roomIdx; i >= g.checkpoint; i--) if (g.rooms[i] && g.rooms[i].kind === 'rest') { g.checkpoint = i; break; }
+        }
+      } else if (g.meta_candles > 0) { g.meta_candles--; g.meta_snuffIdx = g.meta_candles; g.meta_snuffT = 0; }
       else meta_endRun(g, false);
     }
   }
@@ -194,8 +205,8 @@ function meta_drawAfter(g) {
     }
     G.restore();
     const c = g.meta_candles;
-    const msg = c > 0 ? c === 1 ? 'One candle still burns' : `${c} candles still burn` : 'No candles remain. The next death ends the run.';
-    textC(msg, '17px ' + SERIF, c > 0 ? PAL.TEXT : PAL.EMBER, W / 2, by + 26, 255 * k);
+    const msg = g.meta_bossFall ? 'The bonfire takes you back once. Fall to this foe again and the run ends.' : c > 0 ? c === 1 ? 'One candle still burns' : `${c} candles still burn` : 'No candles remain. The next death ends the run.';
+    textC(msg, '17px ' + SERIF, c > 0 && !g.meta_bossFall ? PAL.TEXT : PAL.EMBER, W / 2, by + 26, 255 * k);
   } else if (g.mode === 'victory') {
     const a = meta_award(g, true);
     if (g.victoryT > 2.2) {

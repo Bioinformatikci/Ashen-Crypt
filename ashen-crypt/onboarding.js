@@ -37,7 +37,7 @@ Object.assign(CONFIG, {
 
 const OB_KEY = 'ashen-crypt-onboarding';
 /** Hint order = priority order. */
-const OB_IDS = ['move', 'jump', 'attack', 'crouch', 'dodge', 'air', 'flask', 'interact', 'special', 'empower', 'swap'];
+const OB_IDS = ['move', 'jump', 'attack', 'crouch', 'dodge', 'air', 'flask', 'interact', 'special', 'skills', 'empower', 'swap'];
 const OB_URL = (() => { try { return new URLSearchParams(location.search).get('onboarding'); } catch (e) { return null; } })();
 
 function ob_load() {
@@ -133,6 +133,12 @@ const OB_HINTS = {
     when: (g, p) => ob_specialReady(g, p) && ob_near(g, p, tune.ob_near_range * 1.5),
     keep: (g, p) => ob_specialReady(g, p),
   },
+  skills: { // the worn skull's other skills, on their own keys
+    after: ['special'],
+    label: (g, p) => { const l = [1, 2, 3].filter(i => p.skillAt(i)); return { keys: l.map(i => ['', 'I', 'O', 'SKILL4'][i]), text: l.length === 1 ? p.skillAt(l[0]).name : 'More skills', sub: 'each one waits on its own' }; },
+    when: (g, p) => !!p.skillAt(1) && ob_near(g, p, tune.ob_near_range * 1.5),
+    keep: (g, p) => !!p.skillAt(1),
+  },
   empower: {
     after: ['special'],
     label: (g, p) => ({ keys: ['R'], text: EMPOWER[p.skull.key] ? EMPOWER[p.skull.key].name : 'Empower', sub: 'your Ember is kindled: empower the skull for a while' }),
@@ -225,7 +231,7 @@ on('actionStart', (p, name) => {
   if (!OB.on || !p || !p.game || p.game.player !== p) return;
   if (name === 'dodge') ob_done('dodge', p.game);
   else if (name === 'heal') ob_done('flask', p.game);
-  else if (name === 'special') ob_done('special', p.game);
+  else if (name === 'special') ob_done(p.skillId ? 'skills' : 'special', p.game);
 });
 on('playerHurt', p => { if (OB.on) OB.hurtT = tune.ob_hurt_memory; });
 on('input', (g, code) => { // observe only: never consumes the key
@@ -236,13 +242,13 @@ on('input', (g, code) => { // observe only: never consumes the key
 // ---------------------------------------------------------------- drawing (view coords 960x540)
 const OB_KEYFONT = 'bold 12px ' + SANS, OB_FONT = 'bold 15px ' + SANS, OB_SUBFONT = 'bold 13px ' + SANS;
 /** Keycap labels as the player sees them: the hint's default key letters become the key bound
- *  now (keyLabelFor, index.html) or, after gamepad input, the pad button (padLabelFor); the two
+ *  now (keyLabelFor, ashen-crypt-run.html) or, after gamepad input, the pad button (padLabelFor); the two
  *  move keys both read LS on a pad, so a repeat of a different source key collapses to one cap. */
 function ob_caps(keys) {
   const pad = typeof padLast !== 'undefined' && padLast, out = [];
   let prev = null;
   for (const k of keys) {
-    const code = k === 'SPACE' ? 'Space' : /^[A-Z]$/.test(k) ? 'Key' + k : null;
+    const code = k === 'SPACE' ? 'Space' : k === 'SKILL4' ? 'Skill4' : /^[A-Z]$/.test(k) ? 'Key' + k : null;
     let l = k;
     if (code && pad && typeof padLabelFor === 'function') l = padLabelFor(code) || k;
     else if (code && typeof keyLabelFor === 'function') l = keyLabelFor(code);

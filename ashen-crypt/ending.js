@@ -4,7 +4,7 @@
 //   the credits scroll, then a run summary card; ENTER skips a part, ESC skips to the card.
 // - Persistent extras kept in META (meta.js save): bestTime (s) and totalDeaths. meta_load() keeps
 //   only the fields it knows, so they are read back from the raw save here.
-// - Wraps the scenes at runtime (index.html defines them after this file): a 2 s studio splash on
+// - Wraps the scenes at runtime (ashen-crypt-run.html defines them after this file): a 2 s studio splash on
 //   a plain page load (any URL parameter skips it; ?splash=1 forces it), and on the title DELETE
 //   opens "Erase all progress? Y / N" (Y clears the save and onboarding, keeps settings, reloads).
 // Nothing here reads W/H/tune at load time.
@@ -220,6 +220,6 @@ function end_installScenes() {
   if (scene === 'title' && (force || !location.search)) { end_splashT = 0; scene = 'splash'; }
   return true;
 }
-// index.html's inline script defines `scenes` after this file runs: install once it exists.
+// ashen-crypt-run.html's inline script defines `scenes` after this file runs: install once it exists.
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => { if (!end_installScenes()) setTimeout(end_installScenes, 0); });
 else setTimeout(end_installScenes, 0);

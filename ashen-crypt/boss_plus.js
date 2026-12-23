@@ -6,12 +6,12 @@
 // The choice of attack sits in each boss's update (enemies.js, bosses.js); this file holds the hazards and their numbers.
 Object.assign(CONFIG, {
   // Kiln Matron
-  bp_kiln_idle: { value: 0.6, min: 0.2, max: 2, step: 0.05 },         // s between her attacks
+  bp_kiln_idle: { value: 0.45, min: 0.2, max: 2, step: 0.05 },         // s between her attacks
   bp_kiln_idle2: { value: 0.4, min: 0.2, max: 2, step: 0.05 },        // the same, lid off
-  bp_kiln_recover: { value: 0.95, min: 0.3, max: 3, step: 0.05 },     // s of rest after a chain
-  bp_kiln_open: { value: 1.7, min: 0.5, max: 4, step: 0.05 },         // s she stands open (weak) after a chain, lid off
-  bp_kiln_chain: { value: 0.35, min: 0, max: 1, step: 0.05 },         // chance of a second attack straight after the first, lid on
-  bp_kiln_rage: { value: 0.25, min: 0, max: 0.5, step: 0.05 },        // life share under which she chains three
+  bp_kiln_recover: { value: 0.75, min: 0.3, max: 3, step: 0.05 },     // s of rest after a chain
+  bp_kiln_open: { value: 1.4, min: 0.5, max: 4, step: 0.05 },         // s she stands open (weak) after a chain, lid off
+  bp_kiln_chain: { value: 0.5, min: 0, max: 1, step: 0.05 },         // chance of a second attack straight after the first, lid on
+  bp_kiln_rage: { value: 0.35, min: 0, max: 0.5, step: 0.05 },        // life share under which she chains three
   bp_leap_min: { value: 170, min: 0, max: 800, step: 10 },            // px: further than this her slam becomes a leap
   bp_leap_extra: { value: 0.25, min: 0, max: 1, step: 0.05 },         // s more warning before a leap
   bp_tile_w: { value: 92, min: 60, max: 200, step: 2 },               // px, one floor tile of the firing
@@ -19,18 +19,18 @@ Object.assign(CONFIG, {
   bp_tile_burn: { value: 0.32, min: 0.1, max: 1, step: 0.02 },        // s it burns
   bp_tile_dmg: { value: 18, min: 0, max: 80, step: 1 },
   // Bellwarden
-  bp_bell_idle: { value: 0.6, min: 0.2, max: 2, step: 0.05 },         // s between his attacks
+  bp_bell_idle: { value: 0.45, min: 0.2, max: 2, step: 0.05 },         // s between his attacks
   bp_echo_len: { value: 3, min: 1, max: 6, step: 0.25 },              // s of your own past the bell keeps
   bp_echo_wait: { value: 0.7, min: 0.3, max: 2, step: 0.05 },         // s the echo stands harmless before it moves
   bp_echo_dmg: { value: 20, min: 0, max: 80, step: 1 },
-  bp_hands_again: { value: 0.6, min: 0, max: 1, step: 0.05 },         // bell cracked: chance the hands rise twice
+  bp_hands_again: { value: 0.8, min: 0, max: 1, step: 0.05 },         // bell cracked: chance the hands rise twice
   // Mother of Cinders
   bp_tide_tele: { value: 1.45, min: 0.8, max: 3, step: 0.05 },        // s of warning before the floor burns
   bp_tide_burn: { value: 1.2, min: 0.3, max: 3, step: 0.05 },
   bp_tide_dmg: { value: 18, min: 0, max: 80, step: 1 },
   bp_tide_reach: { value: 260, min: 0, max: 800, step: 10 },          // px: a ledge further off than this is never the only safe one
-  bp_root_idle: { value: 0.5, min: 0.1, max: 2, step: 0.05 },         // s she waits between attacks, first phase
-  bp_root_rest: { value: 0.75, min: 0.2, max: 2, step: 0.05 },        // s she rests after one, first phase
+  bp_root_idle: { value: 0.4, min: 0.1, max: 2, step: 0.05 },         // s she waits between attacks, first phase
+  bp_root_rest: { value: 0.6, min: 0.2, max: 2, step: 0.05 },        // s she rests after one, first phase
   bp_root_quick: { value: 0.72, min: 0.4, max: 1, step: 0.02 },       // both times this for each later phase
   bp_reach_track: { value: 0.75, min: 0.3, max: 2, step: 0.05 },      // s her hand follows you
   bp_reach_speed: { value: 270, min: 0, max: 600, step: 10 },         // px/s it follows with: a little slower than you run

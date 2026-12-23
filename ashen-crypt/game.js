@@ -194,8 +194,8 @@ class Player {
   get dmgMult() { return pipe('dmgMult', 1 + this.game.stats.strength * tune.strength_mult, this); }
   get dead() { return this.hp <= 0; }
   get maxFlasks() { return pipe('flaskCharges', tune.flask_charges, this); }
-  /** Cooldowns of the worn skull: [special, skill B, Rite], s. Each skull keeps its own, so a swap never skips a wait. */
-  get skillCd() { const k = this.skull.key; return this._cds[k] || (this._cds[k] = [0, 0, 0]); }
+  /** Cooldowns of the worn skull: [special, skill B, Rite, skill 4], s. Each skull keeps its own, so a swap never skips a wait. */
+  get skillCd() { const k = this.skull.key; return this._cds[k] || (this._cds[k] = [0, 0, 0, 0]); }
   get specialCd() { return this.skillCd[0]; }
   set specialCd(v) { this.skillCd[0] = v; }
   /** Id of the special/skill the current action runs (skill B / Rite id, else the skull's special). */
@@ -209,7 +209,7 @@ class Player {
     const k = key || this.skull.key, o = this.skRes[k] || (this.skRes[k] = {});
     return (o[id] = Math.max(0, Math.min(max, (o[id] || 0) + n)));
   }
-  get dashing() { return this.action === 'special' && SK(this.actionSkull).special === 'dash'; }
+  get dashing() { return this.action === 'special' && !this.skillId && SK(this.actionSkull).special === 'dash'; }
   get invincible() {
     const di = this.action === 'dodge' && tune.dodge_iframe_start <= this.actionT && this.actionT <= tune.dodge_iframe_end;
     return di || this.dashing || this.iframes > 0 || !!ask('playerInvincible', this);
@@ -318,6 +318,7 @@ class Player {
     else if (code === 'KeyU') this.tryAction('special'); // skill 1
     else if (code === 'KeyI') this.trySkill(1); // skill 2
     else if (code === 'KeyO') this.trySkill(2); // skill 3 (Rite)
+    else if (code === 'Skill4') this.trySkill(3); // skill 4
     else if (code === 'KeyE' && free && this.flasks > 0 && this.onGround) { this.flasks--; this.start('heal', tune.flask_time); }
     else if (code === 'KeyL' && free && this.swapCd <= 0 && g.skulls.length > 1) {
       g.skullIdx = (g.skullIdx + 1) % g.skulls.length;
@@ -408,7 +409,7 @@ class Player {
   update(dt, solids, keyDown) {
     for (const k of ['iframes', 'hurtT', 'swapCd', 'coyote', 'jumpBuffer', 'comboT', 'comboLock']) this[k] = Math.max(0, this[k] - dt);
     this.lastHitT += dt;
-    for (const k in this._cds) { const c = this._cds[k]; for (let i = 0; i < 3; i++) c[i] = Math.max(0, c[i] - dt); }
+    for (const k in this._cds) { const c = this._cds[k]; for (let i = 0; i < c.length; i++) c[i] = Math.max(0, c[i] - dt); }
     this._kd = keyDown;
     if (tune.v06_content) this._chargeStep(dt, keyDown);
     if (this.action) {
@@ -416,7 +417,7 @@ class Player {
       if (this.action === 'heal' && !this.healed && this.actionT >= tune.flask_time * 0.55) {
         this.healed = true; this.hp = Math.min(this.maxHp, this.hp + pipe('flaskHeal', tune.flask_heal, this)); this.events.push(['healed']);
       }
-      if (this.action === 'special' && SK(this.actionSkull).special === 'slam' && !this.slamFired && this.actionT >= 0.25) {
+      if (this.action === 'special' && !this.skillId && SK(this.actionSkull).special === 'slam' && !this.slamFired && this.actionT >= 0.25) {
         this.slamFired = true; this.events.push(['slam']);
       }
       const spd = this.action === 'special' && skillDef(this.activeSpecialId);
@@ -580,7 +581,7 @@ class Room {
     if (kind === 'rest') this.bonfire = new R(mid - 20, FLOOR_Y - 50, 40, 50);
     else if (kind === 'treasure') {
       if (skullKey) { this.skullKey = skullKey; this.pedestal = new R(mid - 20, FLOOR_Y - 40, 40, 40); }
-      else { this.cache = 150 * depth; this.cacheRect = new R(mid - 15, FLOOR_Y - 30, 30, 30); }
+      else { this.cache = tune.cache_souls * depth; this.cacheRect = new R(mid - 15, FLOOR_Y - 30, 30, 30); }
     } else if (kind === 'combat') {
       const n = Math.min(tune.enemies_per_room_max, rngInt(2, 3) + (depth - 1) + Math.floor(index / 4));
       const table = TABLES.spawn_table.filter(r => r[1] <= depth);
@@ -640,7 +641,7 @@ on('enemyKilled', (g, en) => {
   g.room.props.push(skullDrop(x, g.room.floor_y, key)); g.sfx('pickup'); g.toast(`${SK(key).name} skull dropped`);
 });
 function generateFloor(depth, owned) {
-  const kinds = ['rest'];
+  const kinds = [depth > 1 ? 'landing' : 'rest'];
   for (let i = rngInt(2, 3); i > 0; i--) kinds.push('combat');
   kinds.push('treasure');
   for (let i = rngInt(1, 2); i > 0; i--) kinds.push('combat');
@@ -657,7 +658,7 @@ const STATS = [['vigor', 'Vigor', () => `+${tune.vigor_hp} max HP`], ['endurance
   ['strength', 'Strength', () => `+${Math.round(tune.strength_mult * 100)}% damage`]];
 const CONTROLS_LINE = '←/→ move   SPACE jump   ↓ crouch   Z attack   SHIFT dodge   A swap   Q/W/E skills   S empower   D heal   F use   ESC pause';
 
-/** Menu choice 0..2 from a key: 1/2/3 on the keyboard; X/Y/LB on a gamepad (index.html synthesises
+/** Menu choice 0..2 from a key: 1/2/3 on the keyboard; X/Y/LB on a gamepad (ashen-crypt-run.html synthesises
  *  them as KeyJ/KeyU/KeyL, accepted only while the pad is the active device so J never buys by accident). */
 const MENU_DIGITS = { Digit1: 0, Digit2: 1, Digit3: 2, Numpad1: 0, Numpad2: 1, Numpad3: 2 }, MENU_PAD = { KeyJ: 0, KeyU: 1, KeyL: 2 };
 function menuPick(c) { return c in MENU_DIGITS ? MENU_DIGITS[c] : (typeof padLast !== 'undefined' && padLast ? MENU_PAD[c] : undefined); }
@@ -701,6 +702,7 @@ class Game {
   }
   descend() {
     this.depth++; emit('descend', this); this.rooms = generateFloor(this.depth, this.skulls); this.checkpoint = 0; this.ash = null;
+    const p = this.player; p.hp = Math.min(p.maxHp, Math.round(p.hp + (p.maxHp - p.hp) * tune.landing_heal));
     this.enterRoom(0); this.toast(`Floor ${this.depth} — ${floorName(this.depth)}`);
   }
   transition(fn) { if (!this.trans) this.trans = { t: 0, fn, phase: 'out' }; }
@@ -790,7 +792,7 @@ class Game {
       if (en.vel && !en.boss_name && heavy && typeof en.vel.x === 'number' && Math.abs(en.vel.x) > 120) en.vel.x *= 1.25;
     }
     if (died) {
-      this.souls += Math.round(pipe('soulGain', en.souls, this, en)); this.kills++; this.sfx('enemy_die');
+      this.souls += Math.round(pipe('soulGain', en.souls * tune.soul_gain, this, en)); this.kills++; this.sfx('enemy_die');
       emit('enemyKilled', this, en);
       this.floaters.add(`+${en.souls}`, r.centerx, r.top - 54, PAL.GOLD, 1.1, { size: 16 });
       this.particles.burst(r.centerx, r.centery, PAL.VOID, 26, 300, 0.8, 4);

@@ -15,7 +15,7 @@ for (const [key, suf, fill] of [['ossuary', '', [39, 38, 56]], ['kiln', '-kiln',
 // floor 2: oven mouths burn between the panels (px.js draws 'oven'); floor 3: the Old Dark Castle hall instead of the church (design/v11/rooms_bake.py)
 PX_DEF.bg.kiln.order = [4, 'oven', 1, 3, 'oven', 4, 0, 'oven', 1, 4, 'oven', 2];
 PX_DEF.bg.kiln.layers.push({ file: 'room-oven.png' }, { file: 'room-flame.png' });
-PX_DEF.bg.choir = { fill: [20, 27, 41], scale: 2, speed: 0.35, hall: [960, 304, 262], layers: [{ file: 'room-choir.png' }, { file: 'room-column-choir.png' }] };
+PX_DEF.bg.choir = { fill: [20, 27, 41], scale: 2, speed: 0.35, hall: [960, 304, 262], fillPx: [23, 31, 43], layers: [{ file: 'room-choir.png' }, { file: 'room-column-choir.png' }] };
 
 // ---- who wears which sheet (figures in px_chars.js, Gothicvania Cemetery and the Gothicvania Patreon collection, ansimuz, public domain)
 Object.assign(PX_DEF.enemies, {

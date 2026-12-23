@@ -22,7 +22,7 @@ const RM_WARES = {
   charm: { name: 'Bone Charm', desc: 'A random charm, worn until death.', price: 160 },
   whetstone: { name: 'Ember Whetstone', desc: '+10% damage for this run.', price: 150 },
   refill: { name: 'Ash Draught', desc: 'Refill every flask.', price: 50 },
-  flask: { name: 'Spare Flask', desc: '+1 flask charge for this run.', price: 140 },
+  flask: { name: 'Spare Flask', desc: '+1 flask charge for this run.', price: 200 },
   glue: { name: 'Bone Glue', desc: 'Mend 50 HP at once.', price: 40 },
 };
 const RM_CURSES = {
@@ -236,6 +236,8 @@ function rm_combatLayout(room) {
   });
   room.spawns = out;
 }
+// Floors 2 and 3 open on a landing, not a bonfire: the only bonfire of a floor burns before its boss.
+ROOM_KINDS.landing = { mapColor: PAL.MUTED, setup(room) { room.cleared = true; } };
 ROOM_KINDS.combat = {
   mapColor: PAL.MUTED,
   setup(room) { if (room.spawns.length) rm_combatLayout(room); },

@@ -144,7 +144,7 @@ se_background = function (th, cam, time) {
   const d = PX_DEF.bg[th.key], im = d && PX_IMG[d.layers[0].file];
   if (!im) { if (!window.PX_ONLY) return px_prevBackground(th, cam, time); rect(d ? d.fill : [14, 12, 22], 0, 0, W, H); return true; }
   const k = d.scale, room = typeof ra_room === 'function' ? ra_room() : null, plan = room && ra_plan(room); let fill = d.fill; // rooms_alive.js: each room starts at its own stretch of wall
-  if (d.hall) fill = d.fillPx || (d.fillPx = px_pixel(im));
+  if (d.hall) fill = d.fillPx; // the picture's top left colour, written down: a page opened as a file may not read pixels
   rect(fill, 0, 0, W, H);
   G.save(); G.imageSmoothingEnabled = false;
   if (d.hall) {
@@ -187,8 +187,6 @@ function px_oven(d, x, base, k, time, seed) {
   G.restore();
   glowAdd(x + 48 * k, base - 16 * k, 110, [46, 16, 6], 0.7 + 0.08 * Math.sin(time * 7 + seed));
 }
-/** The picture's own top left colour, so the wall above it goes on seamlessly. */
-function px_pixel(im) { const L = makeLayer(1, 1); L.setTransform(1, 0, 0, 1, 0, 0); L.drawImage(im, 0, 0, 1, 1, 0, 0, 1, 1); return [...L.getImageData(0, 0, 1, 1).data.slice(0, 3)]; }
 /** Floors and ledges: stone slabs from the tileset, repeated along the solid; a ledge is the slab's top. */
 const px_prevSolid = drawSolid;
 drawSolid = function (r, isFloor) {
