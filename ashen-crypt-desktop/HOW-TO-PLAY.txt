@@ -1,15 +1,15 @@
-ASHEN CRYPT v1.0.0 — how to play
+ASHEN CRYPT v1.0.1 — how to play
 ================================
 
 SETUP (Linux)
-  1. Download AshenCrypt-1.0.0.AppImage.
+  1. Download AshenCrypt-1.0.1.AppImage.
   2. Make it executable: right-click > Properties > "Allow executing file as program",
-     or in a terminal:  chmod +x AshenCrypt-1.0.0.AppImage
+     or in a terminal:  chmod +x AshenCrypt-1.0.1.AppImage
   3. Double-click it. The first start can take a few seconds.
 
 KEYBOARD
   Right hand:  ←/→ move · ↓ (hold) crouch · ↑ jump (same as SPACE)
-  Left hand:   Q skill 1 · W skill 2 · E skill 3 (Rite)
+  Left hand:   Q skill 1 · W skill 2 · E skill 3 (Rite) · R skill 4
                A swap skull · S empower (costs Ember) · D potion · F use/talk
                Z attack (3-hit combo) · SHIFT dodge roll · SPACE jump
   Hold Z, then release: the weapon's charged attack · ESC pause · M sound · F11 fullscreen · Alt+F4 quit
@@ -17,7 +17,7 @@ KEYBOARD
 
 GAMEPAD (Xbox / PlayStation layout)
   Left stick move (down: crouch) · A jump · X attack · B dodge · LB swap skull · RB use
-  Y skill 1 · RT skill 2 · LT skill 3 · R3 empower · d-pad up: potion
+  Y skill 1 · RT skill 2 · LT skill 3 · L3 skill 4 · R3 empower · d-pad up: potion
   START pause · VIEW settings · X / Y / LB choose at bonfires and in the shop.
 
 GAME MODE (choose with ←/→ on the title screen)
@@ -31,7 +31,17 @@ SETTINGS (O on the title screen or while paused)
 GRAPHICS CARD
   The game uses the dedicated graphics card when there is one. On Linux the app restarts itself
   once at launch to do this (you only see one window). If that fails it falls back to the
-  default card. To force the default card:  ./AshenCrypt-1.0.0.AppImage --ac-no-dgpu
+  default card. To force the default card:  ./AshenCrypt-1.0.1.AppImage --ac-no-dgpu
+
+NEW IN 1.0.1
+  Four new enemies: the Sunken, the Kindled, the Spitter and the Nightmare.
+  One more skill for every skull. It is on W, or on R for Millstone, Rotbeak, Ebb and Cat's Cradle.
+  Rooms have high and low routes, and some hide something. Look for cracks, bars and staring eyes.
+  Less to live on: stamina 70 (was 100), 2 potions (was 3), one bonfire per floor, fewer souls and Embers.
+  Reaching floor 2 or 3 heals half of your missing health.
+  Bosses hit harder and rest less. Their health is the same.
+  If a boss kills you, you go back to the floor's bonfire once. If the same boss kills you again, the run ends.
+  Key bindings are reset once, because of the new R key.
 
 NEW IN 1.0
   A new look: hand-made pixel art for every character, enemy, boss, room and menu.

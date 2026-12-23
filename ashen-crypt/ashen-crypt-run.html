@@ -68,6 +68,10 @@
 <script src="foes_keep.js"></script>
 <script src="rooms_alive.js"></script>
 <script src="boss_plus.js"></script>
+<script src="foes_new.js"></script>
+<script src="skills_new_a.js"></script>
+<script src="skills_new_b.js"></script>
+<script src="rooms_explore.js"></script>
 <script src="px_ui.js"></script>
 <script>
 'use strict';
@@ -135,13 +139,13 @@ const BIND_ACTIONS = [ // [action, label, logical code the game reads, its defau
   ['left', 'Move left', 'KeyA', 'ArrowLeft'], ['right', 'Move right', 'KeyD', 'ArrowRight'], ['jump', 'Jump', 'Space'],
   ['down', 'Crouch (hold)', 'KeyS', 'ArrowDown'],
   ['attack', 'Attack', 'KeyJ', 'KeyZ'], ['dodge', 'Dodge', 'KeyK', 'ShiftLeft'], ['swap', 'Swap skull', 'KeyL', 'KeyA'],
-  ['special', 'Skill 1', 'KeyU', 'KeyQ'], ['skill2', 'Skill 2', 'KeyI', 'KeyW'], ['rite', 'Skill 3 (Rite)', 'KeyO', 'KeyE'],
+  ['special', 'Skill 1', 'KeyU', 'KeyQ'], ['skill2', 'Skill 2', 'KeyI', 'KeyW'], ['rite', 'Skill 3 (Rite)', 'KeyO', 'KeyE'], ['skill4', 'Skill 4', 'Skill4', 'KeyR'],
   ['empower', 'Empower (uses Ember)', 'KeyR', 'KeyS'], ['flask', 'Heal (flask)', 'KeyE', 'KeyD'], ['interact', 'Use / talk', 'KeyF'],
   ['pause', 'Pause', 'Escape'],
 ];
 const BIND_DEFAULT = Object.fromEntries(BIND_ACTIONS.map(([a, , c, key]) => [a, key || c]));
 const BIND = { ...BIND_DEFAULT };
-const BIND_VERSION = 6; // v0.10.6 layout: arrows move, Z attacks, Shift dodges, Q W E skills, A S D F the rest
+const BIND_VERSION = 7; // v1.0.1 layout: arrows move, Z attacks, Shift dodges, Q W E R skills, A S D F the rest
 /** Keys that can never be bound: menu back/confirm, mute, settings, browser/system keys. */
 const BIND_RESERVED = new Set(['Escape', 'Enter', 'NumpadEnter', 'Tab', 'Backspace', 'KeyM', 'KeyO',
   'MetaLeft', 'MetaRight', 'ContextMenu', 'CapsLock', 'F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8', 'F9', 'F10', 'F11', 'F12']);
@@ -185,7 +189,7 @@ function keyLabelFor(defaultCode) {
   const b = BIND_ACTIONS.find(([, , d]) => d === defaultCode);
   return keyName(b ? BIND[b[0]] : defaultCode);
 }
-const PAD_NAMES = { 0: 'A', 1: 'B', 2: 'X', 3: 'Y', 4: 'LB', 5: 'RB', 6: 'LT', 7: 'RT', 8: 'VIEW', 9: 'START', 11: 'R3', 12: 'D-UP', 13: 'D-DOWN' };
+const PAD_NAMES = { 0: 'A', 1: 'B', 2: 'X', 3: 'Y', 4: 'LB', 5: 'RB', 6: 'LT', 7: 'RT', 8: 'VIEW', 9: 'START', 10: 'L3', 11: 'R3', 12: 'D-UP', 13: 'D-DOWN' };
 /** The gamepad button that sends defaultCode (per PAD_BUTTONS); left/right move is the stick (LS). */
 function padLabelFor(defaultCode) {
   if (defaultCode === 'KeyA' || defaultCode === 'KeyD') return 'LS';
@@ -197,7 +201,7 @@ function controlsLine() {
   const k = a => keyName(BIND[a]);
   const mv = k('left') + '/' + k('right');
   const pz = BIND.pause === 'Escape' ? 'ESC' : 'ESC/' + k('pause');
-  const sk = [k('special'), k('skill2'), k('rite')].join('/');
+  const sk = [k('special'), k('skill2'), k('rite'), k('skill4')].join('/');
   return `${mv} move   ${k('jump')}${upJumps() ? '/↑' : ''} jump   ${k('down')} crouch   ${k('attack')} attack   ${k('dodge')} dodge   ${k('swap')} swap   ` +
     `${sk} skills   ${k('empower')} empower   ${k('flask')} heal   ${k('interact')} use   ${pz} pause`;
 }
@@ -237,7 +241,7 @@ addEventListener('blur', () => { down.clear(); kbHeld.clear(); padHeld.clear(); 
 // A: Space + Enter · B: KeyK · X: KeyJ · Y: KeyU (skill 1) · RT: KeyI (skill 2) · LT: KeyO (skill 3) · R3: KeyR (empower) · LB: KeyL · RB: KeyF · d-pad up: KeyE (heal) · Start: Escape
 // View/Back: PadSelect (opens settings from pause/title only) · d-pad/left stick: KeyA/KeyD, and PadUp/Down/Left/Right for menus · B in menus: PadBack
 const PAD_BUTTONS = { 0: ['Space', 'Enter'], 1: ['KeyK', 'PadBack'], 2: ['KeyJ'], 3: ['KeyU'], 4: ['KeyL'], 5: ['KeyF'],
-  6: ['KeyO'], 7: ['KeyI'], 8: ['PadSelect'], 9: ['Escape'], 11: ['KeyR'], 12: ['PadUp', 'KeyE'], 13: ['PadDown', 'KeyS'], 14: ['KeyA', 'PadLeft'], 15: ['KeyD', 'PadRight'] };
+  6: ['KeyO'], 7: ['KeyI'], 8: ['PadSelect'], 9: ['Escape'], 10: ['Skill4'], 11: ['KeyR'], 12: ['PadUp', 'KeyE'], 13: ['PadDown', 'KeyS'], 14: ['KeyA', 'PadLeft'], 15: ['KeyD', 'PadRight'] };
 const padHeld = new Set(); // codes the gamepad held last step
 let soundNoteT = 0;        // s left on the "Sound off / on" note
 let padNoteT = 0;          // s left on the "gamepad connected" note

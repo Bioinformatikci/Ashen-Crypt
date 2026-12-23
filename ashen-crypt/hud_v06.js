@@ -10,7 +10,7 @@
 // Layout (960×540 HUD space), chosen so nothing v0.5 moves:
 //   - skull resource pips: gems set into the top edge of the worn skull's slot (x 24.., y 482)
 //   - weapon slot: charm-sized slot right after the 3 charm slots (x 250, y 498); name flashes above it on change
-//   - skill B / Rite keycaps: two right-aligned rows at the bottom right (y 492 / 516), clear of the boss bar
+//   - skills 2, 3 and 4: right-aligned rows with their keys at the bottom right (lowest y 516), clear of the boss bar
 //   - Reliquary slot (relic, legend badge): bottom-right corner (x 906, y 498)
 //   - pause: side panels "ARMS" (left) and "REACTION CODEX" (right) beside the v0.5 panel, plus a v0.6 controls line
 
@@ -115,11 +115,12 @@ if (HV_ON) {
   // ---------------------------------------------------------------- small helpers
   const hv_col = (c, def) => (Array.isArray(c) && c.length >= 3 ? c : def);
   function hv_skullRow(g) { const k = g.skulls && g.skulls[g.skullIdx]; return (k && TABLES.skulls[k]) || null; }
-  function hv_label(def) {
+  /** Key or button of skill slot idx (0..3). */
+  function hv_label(idx) {
     let pad = false; try { pad = typeof padLast !== 'undefined' && padLast; } catch (e) { pad = false; }
     const kl = c => (typeof keyLabelFor === 'function' ? keyLabelFor(c) : c.replace('Key', ''));
     const pl = c => (typeof padLabelFor === 'function' ? padLabelFor(c) : null);
-    const c = def === 'B' ? 'KeyI' : 'KeyO'; // skill 2 / skill 3 (Rite)
+    const c = ['KeyU', 'KeyI', 'KeyO', 'Skill4'][idx];
     return pad ? pl(c) || kl(c) : kl(c);
   }
   /** A row of pips centred at cx: n filled of max, colour col; pulse 0..1 brightens the filled ones. */
@@ -134,6 +135,13 @@ if (HV_ON) {
       else circle([90, 82, 100], x, y, r, 1, 200);
     }
   }
+  /** The skill rows of the bottom right, top to bottom: [label, skill, slot, y]. */
+  function hv_rows(p) {
+    const rows = []; for (let i = 1; i <= 3; i++) { const d = p.skillAt(i); if (d) rows.push([hv_label(i), d, i, 0]); } // no key is shown that does nothing
+    rows.forEach((r, i) => { r[3] = 516 - (rows.length - 1 - i) * 22; }); return rows;
+  }
+  /** Left edge of the rows a boss's life bar would meet, their countdown included. */
+  globalThis.hv_rowsLeft = p => hv_rows(p).reduce((x, r) => r[3] < 490 ? x : Math.min(x, 896 - 30 - 6 - Math.max(18, artTextW(r[0], 'bold 12px ' + SANS) + 10) - artTextW(r[1].name, 'bold 13px ' + SANS)), 896);
   const HV_WRAP = new Map();
   /** Splits s into lines no wider than w in font (cached), at most maxL lines (last one gets an ellipsis). */
   function hv_wrap(s, font, w, maxL) {
@@ -196,12 +204,9 @@ if (HV_ON) {
     } else {
       line([52, 46, 62], [sx + 9, sy + 21], [sx + 21, sy + 9], 2); line([52, 46, 62], [sx + 8, sy + 16], [sx + 14, sy + 22], 2);
     }
-    // 3) skill B / Rite rows (bottom right) and 4) the Reliquary slot
+    // 3) rows of skills 2, 3 and 4 (bottom right) and 4) the Reliquary slot
     const xR = 896, f = 'bold 13px ' + SANS;
-    const rows = [];
-    const b = typeof p.skillAt === 'function' ? p.skillAt(1) : null, rt = typeof p.skillAt === 'function' ? p.skillAt(2) : null;
-    if (b) rows.push([hv_label('B'), b, 1, 492]);
-    if (rt) rows.push([hv_label('R'), rt, 2, 516]); // most skulls have one skill: no key is shown that does nothing
+    const rows = hv_rows(p);
     for (const [lab, def, idx, y] of rows) {
       const name = def ? def.name || def.id : 'Rite', grey = !def;
       const cd = def && p.skillCd ? p.skillCd[idx] || 0 : 0, cdMax = idx === 1 ? tune.sp_free_cd : def && def.cd > 0 ? def.cd : 1;
@@ -210,9 +215,9 @@ if (HV_ON) {
       const kw = Math.max(18, artTextW(lab, 'bold 12px ' + SANS) + 10), nw = artTextW(name, f);
       const x = xR - kw - 6 - nw;
       artKeycap(x, y, lab, grey ? 110 : 235);
-      if (cd > 0) { const fr = clamp01(cd / cdMax); rect(ART_UI.ink, x, y - 9, kw * fr, 17, 0, 4, 170); }
+      if (cd > 0) { const fr = clamp01(cd / cdMax); rect(ART_UI.ink, x, y - 9, kw * fr, 17, 0, 4, 170); artText(cd.toFixed(1), '12px ' + SANS, PAL.MUTED, x - 5, y, 255, 'right'); }
       artText(name, f, grey ? [96, 88, 106] : ok ? [212, 200, 184] : PAL.MUTED, x + kw + 6, y, grey ? 200 : 255, 'left');
-      if (ok && idx === 2 && cost > 0) glowAdd(x + kw / 2, y, 16, scaleCol(hv_col(pas && pas.color, PAL.GOLD), 0.5), 0.4 + 0.2 * Math.sin(t * pulseW));
+      if (ok && cost > 0) glowAdd(x + kw / 2, y, 16, scaleCol(hv_col(pas && pas.color, PAL.GOLD), 0.5), 0.4 + 0.2 * Math.sin(t * pulseW));
     }
     const rx = 906, ry = 498;
     const rel = typeof RELICS === 'object' && g.relic ? RELICS[g.relic] : null, leg = typeof RELICS === 'object' && g.legend ? RELICS[g.legend] : null;
@@ -307,7 +312,7 @@ if (HV_ON) {
         hv_drawArms(this, 14, 74, 176, 300); hv_drawCodex(this, 770, 74, 176, 300);
         const kl = c => (typeof keyLabelFor === 'function' ? keyLabelFor(c) : c.replace('Key', ''));
         rect(PAL.BLACK, 0, 428, 960, 28, 0, 0, 170);
-        artControls(`${kl('KeyU')} skill 1   ${kl('KeyI')} skill 2   ${kl('KeyO')} skill 3 (Rite)   ${kl('KeyJ')} hold: weapon charge`, 960 / 2, 442, 210);
+        artControls(`${kl('KeyU')} skill 1   ${kl('KeyI')} skill 2   ${kl('KeyO')} skill 3   ${kl('Skill4')} skill 4   ${kl('KeyJ')} hold: weapon charge`, 960 / 2, 442, 210);
       } catch (e) { /* the pause screen must never break */ }
     };
   }

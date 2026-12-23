@@ -66,7 +66,7 @@ on('update', (g, dt) => {
       continue;
     }
     for (const en of g.enemies) {
-      if (!en.alive || en.boss_name || en.rm_sentinel || en.fk_t > 0 || typeof en.dmg !== 'number' || FK_ACT.has(en.state) || en.state === 'pile' || en.state === 'blink' || en.state === 'hang') continue;
+      if (!en.alive || en.boss_name || en.rm_sentinel || en.fk_t > 0 || typeof en.dmg !== 'number' || FK_ACT.has(en.state) || en.state === 'pile' || en.state === 'blink' || en.state === 'hang' || en.nf_deep) continue;
       if (Math.abs(en.rect.centerx - m.x) > tune.fk_foe_reach || Math.abs(en.rect.bottom - m.y) > 26) continue;
       fk_bear(en, tune.fk_hold); fk_take(g, m, en, 'foe');
       break;

@@ -102,7 +102,7 @@ function createWindow() {
     if (input.code === 'F4' && input.alt) win.close();
   });
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' })); // the game never opens links
-  win.loadFile(path.join(__dirname, 'game', 'index.html'));
+  win.loadFile(path.join(__dirname, 'game', 'ashen-crypt-run.html'));
 }
 
 app.whenReady().then(() => { if (!exiting) createWindow(); });
