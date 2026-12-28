@@ -753,6 +753,14 @@
   licence: {id: CC0-1.0}
   date: 2026-12-22
   ships: true
+- path: assets/px/hero-cracked.png
+  origin: cc0
+  tool: "body frames cut by design/v11/hero_build.py (cape torn there), recombined into the move set (in-betweens, weapons) by design/v11/hero_moves.py; head pixelled in design/v11/hero_heads.py"
+  model: "claude-opus-5-6"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "Gothicvania Patreon's Collection (Gothic Hero)", url: "https://opengameart.org/content/gothicvania-patreons-collection"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-25
+  ships: true
 - path: assets/px/hero-heads.png
   origin: ai
   tool: "skull heads pixelled by hand as pixel maps in design/v11/hero_heads.py"
@@ -1101,6 +1109,12 @@
   model: "claude-opus-5-6"
   date: 2026-12-22
   ships: true
+- path: assets/px/slash-cracked.png
+  origin: ai
+  tool: "design/v11/hero_slash_build.py (sword arcs drawn pixel by pixel in code)"
+  model: "claude-opus-5-6"
+  date: 2026-12-25
+  ships: true
 - path: assets/px/slash-wanderer.png
   origin: ai
   tool: "design/v11/hero_slash_build.py (sword arcs drawn pixel by pixel in code)"
@@ -1241,4 +1255,784 @@
   source: {vendor: "Luis Zuno (ansimuz)", product: "gothicvania-patreon and Gothicvania Church Pack", url: "https://opengameart.org/content/gothicvania-patreons-collection"}
   licence: {id: CC0-1.0}
   date: 2026-12-22
+  ships: true
+- path: assets/px/songs/ossuary.ogg
+  origin: code
+  tool: "tools/songs/make_songs.py; own work: notes and sound both come from the script, no samples or recordings"
+  model: "claude-opus-5-6"
+  licence: {id: CC0-1.0}
+  date: 2026-12-25
+  ships: true
+- path: assets/px/songs/kiln.ogg
+  origin: code
+  tool: "tools/songs/make_songs.py; own work: notes and sound both come from the script, no samples or recordings"
+  model: "claude-opus-5-6"
+  licence: {id: CC0-1.0}
+  date: 2026-12-25
+  ships: true
+- path: assets/px/songs/deep.ogg
+  origin: code
+  tool: "tools/songs/make_songs.py; own work: notes and sound both come from the script, no samples or recordings"
+  model: "claude-opus-5-6"
+- path: assets/px/crypt/boss-bell-figure.png
+  origin: cc0
+  tool: "tools/art/crypt_style.py from assets/px/boss-bell-figure.png (changed: shared palette, lit upper edge, ink outline)"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "gothicvania-church", url: "https://opengameart.org/content/gothicvania-church-pack"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-25
+  ships: true
+- path: assets/px/crypt/boss-bell-figure2.png
+  origin: cc0
+  tool: "tools/art/crypt_style.py from assets/px/boss-bell-figure2.png (changed: shared palette, lit upper edge, ink outline)"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "gothicvania-church", url: "https://opengameart.org/content/gothicvania-church-pack"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-25
+  ships: true
+- path: assets/px/crypt/boss-bell.png
+  origin: ai
+  tool: "tools/art/crypt_style.py from assets/px/boss-bell.png (changed: shared palette, lit upper edge, ink outline)"
+  model: "claude-opus-5-6"
+  date: 2026-12-25
+  ships: true
+- path: assets/px/crypt/boss-chain.png
+  origin: ai
+  tool: "tools/art/crypt_style.py from assets/px/boss-chain.png (changed: shared palette, lit upper edge, ink outline)"
+  model: "claude-opus-5-6"
+  date: 2026-12-25
+  ships: true
+- path: assets/px/crypt/boss-clapper.png
+  origin: ai
+  tool: "tools/art/crypt_style.py from assets/px/boss-clapper.png (changed: shared palette, lit upper edge, ink outline)"
+  model: "claude-opus-5-6"
+  date: 2026-12-25
+  ships: true
+- path: assets/px/crypt/boss-claw.png
+  origin: ai
+  tool: "tools/art/crypt_style.py from assets/px/boss-claw.png (changed: shared palette, lit upper edge, ink outline)"
+  model: "claude-opus-5-6"
+  date: 2026-12-25
+  ships: true
+- path: assets/px/crypt/boss-face1.png
+  origin: cc0
+  tool: "tools/art/crypt_style.py from assets/px/boss-face1.png (changed: shared palette, lit upper edge, ink outline)"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "gothicvania-patreon", url: "https://opengameart.org/content/gothicvania-patreons-collection"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-25
+  ships: true
+- path: assets/px/crypt/boss-face2.png
+  origin: cc0
+  tool: "tools/art/crypt_style.py from assets/px/boss-face2.png (changed: shared palette, lit upper edge, ink outline)"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "gothicvania-patreon", url: "https://opengameart.org/content/gothicvania-patreons-collection"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-25
+  ships: true
+- path: assets/px/crypt/boss-face3.png
+  origin: cc0
+  tool: "tools/art/crypt_style.py from assets/px/boss-face3.png (changed: shared palette, lit upper edge, ink outline)"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "gothicvania-patreon", url: "https://opengameart.org/content/gothicvania-patreons-collection"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-25
+  ships: true
+- path: assets/px/crypt/boss-hand.png
+  origin: ai
+  tool: "tools/art/crypt_style.py from assets/px/boss-hand.png (changed: shared palette, lit upper edge, ink outline)"
+  model: "claude-opus-5-6"
+  date: 2026-12-25
+  ships: true
+- path: assets/px/crypt/boss-hollow.png
+  origin: ai
+  tool: "tools/art/crypt_style.py from assets/px/boss-hollow.png (changed: shared palette, lit upper edge, ink outline)"
+  model: "claude-opus-5-6"
+  date: 2026-12-25
+  ships: true
+- path: assets/px/crypt/boss-kiln-attack.png
+  origin: cc0
+  tool: "tools/art/crypt_style.py from assets/px/boss-kiln-attack.png (changed: shared palette, lit upper edge, ink outline)"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "gothicvania-patreon", url: "https://opengameart.org/content/gothicvania-patreons-collection"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-25
+  ships: true
+- path: assets/px/crypt/boss-kiln-idle.png
+  origin: cc0
+  tool: "tools/art/crypt_style.py from assets/px/boss-kiln-idle.png (changed: shared palette, lit upper edge, ink outline)"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "gothicvania-patreon", url: "https://opengameart.org/content/gothicvania-patreons-collection"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-25
+  ships: true
+- path: assets/px/crypt/boss-kiln-leap.png
+  origin: cc0
+  tool: "tools/art/crypt_style.py from assets/px/boss-kiln-leap.png (changed: shared palette, lit upper edge, ink outline)"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "gothicvania-patreon", url: "https://opengameart.org/content/gothicvania-patreons-collection"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-25
+  ships: true
+- path: assets/px/crypt/boss-kiln2-attack.png
+  origin: cc0
+  tool: "tools/art/crypt_style.py from assets/px/boss-kiln2-attack.png (changed: shared palette, lit upper edge, ink outline)"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "gothicvania-patreon", url: "https://opengameart.org/content/gothicvania-patreons-collection"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-25
+  ships: true
+- path: assets/px/crypt/boss-kiln2-idle.png
+  origin: cc0
+  tool: "tools/art/crypt_style.py from assets/px/boss-kiln2-idle.png (changed: shared palette, lit upper edge, ink outline)"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "gothicvania-patreon", url: "https://opengameart.org/content/gothicvania-patreons-collection"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-25
+  ships: true
+- path: assets/px/crypt/boss-kiln2-leap.png
+  origin: cc0
+  tool: "tools/art/crypt_style.py from assets/px/boss-kiln2-leap.png (changed: shared palette, lit upper edge, ink outline)"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "gothicvania-patreon", url: "https://opengameart.org/content/gothicvania-patreons-collection"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-25
+  ships: true
+- path: assets/px/crypt/boss-reach-arm.png
+  origin: ai
+  tool: "tools/art/crypt_style.py from assets/px/boss-reach-arm.png (changed: shared palette, lit upper edge, ink outline)"
+  model: "claude-opus-5-6"
+  date: 2026-12-25
+  ships: true
+- path: assets/px/crypt/boss-reach.png
+  origin: ai
+  tool: "tools/art/crypt_style.py from assets/px/boss-reach.png (changed: shared palette, lit upper edge, ink outline)"
+  model: "claude-opus-5-6"
+  date: 2026-12-25
+  ships: true
+- path: assets/px/crypt/boss-root-dead.png
+  origin: cc0
+  tool: "tools/art/crypt_style.py from assets/px/boss-root-dead.png (changed: shared palette, lit upper edge, ink outline)"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "gothicvania-cemetery", url: "https://opengameart.org/content/gothicvania-cemetery-pack"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-25
+  ships: true
+- path: assets/px/crypt/boss-root1.png
+  origin: cc0
+  tool: "tools/art/crypt_style.py from assets/px/boss-root1.png (changed: shared palette, lit upper edge, ink outline)"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "gothicvania-cemetery", url: "https://opengameart.org/content/gothicvania-cemetery-pack"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-25
+  ships: true
+- path: assets/px/crypt/boss-root2.png
+  origin: cc0
+  tool: "tools/art/crypt_style.py from assets/px/boss-root2.png (changed: shared palette, lit upper edge, ink outline)"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "gothicvania-cemetery", url: "https://opengameart.org/content/gothicvania-cemetery-pack"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-25
+  ships: true
+- path: assets/px/crypt/boss-root3.png
+  origin: cc0
+  tool: "tools/art/crypt_style.py from assets/px/boss-root3.png (changed: shared palette, lit upper edge, ink outline)"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "gothicvania-cemetery", url: "https://opengameart.org/content/gothicvania-cemetery-pack"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-25
+  ships: true
+- path: assets/px/crypt/boss-staff-diag.png
+  origin: ai
+  tool: "tools/art/crypt_style.py from assets/px/boss-staff-diag.png (changed: shared palette, lit upper edge, ink outline)"
+  model: "claude-opus-5-6"
+  date: 2026-12-25
+  ships: true
+- path: assets/px/crypt/boss-staff-low.png
+  origin: ai
+  tool: "tools/art/crypt_style.py from assets/px/boss-staff-low.png (changed: shared palette, lit upper edge, ink outline)"
+  model: "claude-opus-5-6"
+  date: 2026-12-25
+  ships: true
+- path: assets/px/crypt/boss-staff.png
+  origin: ai
+  tool: "tools/art/crypt_style.py from assets/px/boss-staff.png (changed: shared palette, lit upper edge, ink outline)"
+  model: "claude-opus-5-6"
+  date: 2026-12-25
+  ships: true
+- path: assets/px/crypt/foe-archer-ash.png
+  origin: cc0
+  tool: "tools/art/crypt_style.py from assets/px/foe-archer-ash.png (changed: shared palette, lit upper edge, ink outline)"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "gothicvania-swamp", url: "https://opengameart.org/content/gotthicvania-swamp"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-25
+  ships: true
+- path: assets/px/crypt/foe-archer.png
+  origin: cc0
+  tool: "tools/art/crypt_style.py from assets/px/foe-archer.png (changed: shared palette, lit upper edge, ink outline)"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "gothicvania-swamp", url: "https://opengameart.org/content/gotthicvania-swamp"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-25
+  ships: true
+- path: assets/px/crypt/foe-bonehound-ash.png
+  origin: cc0
+  tool: "tools/art/crypt_style.py from assets/px/foe-bonehound-ash.png (changed: shared palette, lit upper edge, ink outline)"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "gothicvania-patreon", url: "https://opengameart.org/content/gothicvania-patreons-collection"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-25
+  ships: true
+- path: assets/px/crypt/foe-bonehound.png
+  origin: cc0
+  tool: "tools/art/crypt_style.py from assets/px/foe-bonehound.png (changed: shared palette, lit upper edge, ink outline)"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "gothicvania-patreon", url: "https://opengameart.org/content/gothicvania-patreons-collection"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-25
+  ships: true
+- path: assets/px/crypt/foe-censer-ash.png
+  origin: cc0
+  tool: "tools/art/crypt_style.py from assets/px/foe-censer-ash.png (changed: shared palette, lit upper edge, ink outline)"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "gothicvania-patreon", url: "https://opengameart.org/content/gothicvania-patreons-collection"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-25
+  ships: true
+- path: assets/px/crypt/foe-censer.png
+  origin: cc0
+  tool: "tools/art/crypt_style.py from assets/px/foe-censer.png (changed: shared palette, lit upper edge, ink outline)"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "gothicvania-patreon", url: "https://opengameart.org/content/gothicvania-patreons-collection"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-25
+  ships: true
+- path: assets/px/crypt/foe-gnawer-ash.png
+  origin: cc0
+  tool: "tools/art/crypt_style.py from assets/px/foe-gnawer-ash.png (changed: shared palette, lit upper edge, ink outline)"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "gothicvania-swamp", url: "https://opengameart.org/content/gotthicvania-swamp"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-25
+  ships: true
+- path: assets/px/crypt/foe-gnawer.png
+  origin: cc0
+  tool: "tools/art/crypt_style.py from assets/px/foe-gnawer.png (changed: shared palette, lit upper edge, ink outline)"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "gothicvania-swamp", url: "https://opengameart.org/content/gotthicvania-swamp"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-25
+  ships: true
+- path: assets/px/crypt/foe-hollow-ash.png
+  origin: cc0
+  tool: "tools/art/crypt_style.py from assets/px/foe-hollow-ash.png (changed: shared palette, lit upper edge, ink outline)"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "gothicvania-cemetery", url: "https://opengameart.org/content/gothicvania-cemetery-pack"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-25
+  ships: true
+- path: assets/px/crypt/foe-hollow.png
+  origin: cc0
+  tool: "tools/art/crypt_style.py from assets/px/foe-hollow.png (changed: shared palette, lit upper edge, ink outline)"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "gothicvania-cemetery", url: "https://opengameart.org/content/gothicvania-cemetery-pack"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-25
+  ships: true
+- path: assets/px/crypt/foe-kindled-ash.png
+  origin: cc0
+  tool: "tools/art/crypt_style.py from assets/px/foe-kindled-ash.png (changed: shared palette, lit upper edge, ink outline)"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "Gothicvania Church Pack", url: "https://opengameart.org/content/gothicvania-church-pack"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-25
+  ships: true
+- path: assets/px/crypt/foe-kindled.png
+  origin: cc0
+  tool: "tools/art/crypt_style.py from assets/px/foe-kindled.png (changed: shared palette, lit upper edge, ink outline)"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "Gothicvania Church Pack", url: "https://opengameart.org/content/gothicvania-church-pack"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-25
+  ships: true
+- path: assets/px/crypt/foe-knight-ash.png
+  origin: cc0
+  tool: "tools/art/crypt_style.py from assets/px/foe-knight-ash.png (changed: shared palette, lit upper edge, ink outline)"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "gothicvania-cemetery", url: "https://opengameart.org/content/gothicvania-cemetery-pack"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-25
+  ships: true
+- path: assets/px/crypt/foe-knight.png
+  origin: cc0
+  tool: "tools/art/crypt_style.py from assets/px/foe-knight.png (changed: shared palette, lit upper edge, ink outline)"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "gothicvania-cemetery", url: "https://opengameart.org/content/gothicvania-cemetery-pack"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-25
+  ships: true
+- path: assets/px/crypt/foe-lantern-ash.png
+  origin: cc0
+  tool: "tools/art/crypt_style.py from assets/px/foe-lantern-ash.png (changed: shared palette, lit upper edge, ink outline)"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "gothicvania-cemetery", url: "https://opengameart.org/content/gothicvania-cemetery-pack"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-25
+  ships: true
+- path: assets/px/crypt/foe-lantern.png
+  origin: cc0
+  tool: "tools/art/crypt_style.py from assets/px/foe-lantern.png (changed: shared palette, lit upper edge, ink outline)"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "gothicvania-cemetery", url: "https://opengameart.org/content/gothicvania-cemetery-pack"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-25
+  ships: true
+- path: assets/px/crypt/foe-mourner-ash.png
+  origin: cc0
+  tool: "tools/art/crypt_style.py from assets/px/foe-mourner-ash.png (changed: shared palette, lit upper edge, ink outline)"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "gothicvania-cemetery", url: "https://opengameart.org/content/gothicvania-cemetery-pack"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-25
+  ships: true
+- path: assets/px/crypt/foe-mourner.png
+  origin: cc0
+  tool: "tools/art/crypt_style.py from assets/px/foe-mourner.png (changed: shared palette, lit upper edge, ink outline)"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "gothicvania-cemetery", url: "https://opengameart.org/content/gothicvania-cemetery-pack"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-25
+  ships: true
+- path: assets/px/crypt/foe-nightmare-ash.png
+  origin: cc0
+  tool: "tools/art/crypt_style.py from assets/px/foe-nightmare-ash.png (changed: shared palette, lit upper edge, ink outline)"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "gothicvania-patreon", url: "https://opengameart.org/content/gothicvania-patreons-collection"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-25
+  ships: true
+- path: assets/px/crypt/foe-nightmare.png
+  origin: cc0
+  tool: "tools/art/crypt_style.py from assets/px/foe-nightmare.png (changed: shared palette, lit upper edge, ink outline)"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "gothicvania-patreon", url: "https://opengameart.org/content/gothicvania-patreons-collection"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-25
+  ships: true
+- path: assets/px/crypt/foe-priest-ash.png
+  origin: cc0
+  tool: "tools/art/crypt_style.py from assets/px/foe-priest-ash.png (changed: shared palette, lit upper edge, ink outline)"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "gothicvania-church", url: "https://opengameart.org/content/gothicvania-church-pack"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-25
+  ships: true
+- path: assets/px/crypt/foe-priest.png
+  origin: cc0
+  tool: "tools/art/crypt_style.py from assets/px/foe-priest.png (changed: shared palette, lit upper edge, ink outline)"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "gothicvania-church", url: "https://opengameart.org/content/gothicvania-church-pack"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-25
+  ships: true
+- path: assets/px/crypt/foe-reassembler-ash.png
+  origin: cc0
+  tool: "tools/art/crypt_style.py from assets/px/foe-reassembler-ash.png (changed: shared palette, lit upper edge, ink outline)"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "gothicvania-cemetery", url: "https://opengameart.org/content/gothicvania-cemetery-pack"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-25
+  ships: true
+- path: assets/px/crypt/foe-reassembler.png
+  origin: cc0
+  tool: "tools/art/crypt_style.py from assets/px/foe-reassembler.png (changed: shared palette, lit upper edge, ink outline)"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "gothicvania-cemetery", url: "https://opengameart.org/content/gothicvania-cemetery-pack"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-25
+  ships: true
+- path: assets/px/crypt/foe-spitter-ash.png
+  origin: cc0
+  tool: "tools/art/crypt_style.py from assets/px/foe-spitter-ash.png (changed: shared palette, lit upper edge, ink outline)"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "gothicvania-patreon", url: "https://opengameart.org/content/gothicvania-patreons-collection"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-25
+  ships: true
+- path: assets/px/crypt/foe-spitter.png
+  origin: cc0
+  tool: "tools/art/crypt_style.py from assets/px/foe-spitter.png (changed: shared palette, lit upper edge, ink outline)"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "gothicvania-patreon", url: "https://opengameart.org/content/gothicvania-patreons-collection"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-25
+  ships: true
+- path: assets/px/crypt/foe-sunken-ash.png
+  origin: cc0
+  tool: "tools/art/crypt_style.py from assets/px/foe-sunken-ash.png (changed: shared palette, lit upper edge, ink outline)"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "gothicvania-swamp", url: "https://opengameart.org/content/gotthicvania-swamp"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-25
+  ships: true
+- path: assets/px/crypt/foe-sunken.png
+  origin: cc0
+  tool: "tools/art/crypt_style.py from assets/px/foe-sunken.png (changed: shared palette, lit upper edge, ink outline)"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "gothicvania-swamp", url: "https://opengameart.org/content/gotthicvania-swamp"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-25
+  ships: true
+- path: assets/px/crypt/foe-wisp-ash.png
+  origin: cc0
+  tool: "tools/art/crypt_style.py from assets/px/foe-wisp-ash.png (changed: shared palette, lit upper edge, ink outline)"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "gothicvania-church", url: "https://opengameart.org/content/gothicvania-church-pack"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-25
+  ships: true
+- path: assets/px/crypt/foe-wisp.png
+  origin: cc0
+  tool: "tools/art/crypt_style.py from assets/px/foe-wisp.png (changed: shared palette, lit upper edge, ink outline)"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "gothicvania-church", url: "https://opengameart.org/content/gothicvania-church-pack"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-25
+  ships: true
+- path: assets/px/crypt/hero-cradle.png
+  origin: cc0
+  tool: "tools/art/crypt_style.py from assets/px/hero-cradle.png (changed: shared palette, lit upper edge, ink outline)"
+  model: "claude-opus-5-6"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "Gothicvania Patreon's Collection (Gothic Hero)", url: "https://opengameart.org/content/gothicvania-patreons-collection"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-25
+  ships: true
+- path: assets/px/crypt/hero-ebb.png
+  origin: cc0
+  tool: "tools/art/crypt_style.py from assets/px/hero-ebb.png (changed: shared palette, lit upper edge, ink outline)"
+  model: "claude-opus-5-6"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "Gothicvania Patreon's Collection (Gothic Hero)", url: "https://opengameart.org/content/gothicvania-patreons-collection"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-25
+  ships: true
+- path: assets/px/crypt/hero-glasscrown.png
+  origin: cc0
+  tool: "tools/art/crypt_style.py from assets/px/hero-glasscrown.png (changed: shared palette, lit upper edge, ink outline)"
+  model: "claude-opus-5-6"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "Gothicvania Patreon's Collection (Gothic Hero)", url: "https://opengameart.org/content/gothicvania-patreons-collection"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-25
+  ships: true
+- path: assets/px/crypt/hero-gravedigger.png
+  origin: cc0
+  tool: "tools/art/crypt_style.py from assets/px/hero-gravedigger.png (changed: shared palette, lit upper edge, ink outline)"
+  model: "claude-opus-5-6"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "Gothicvania Patreon's Collection (Gothic Hero)", url: "https://opengameart.org/content/gothicvania-patreons-collection"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-25
+  ships: true
+- path: assets/px/crypt/hero-heads.png
+  origin: ai
+  tool: "tools/art/crypt_style.py from assets/px/hero-heads.png (changed: shared palette, lit upper edge, ink outline)"
+  model: "claude-opus-5-6"
+  date: 2026-12-25
+  ships: true
+- path: assets/px/crypt/hero-hush.png
+  origin: cc0
+  tool: "tools/art/crypt_style.py from assets/px/hero-hush.png (changed: shared palette, lit upper edge, ink outline)"
+  model: "claude-opus-5-6"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "Gothicvania Patreon's Collection (Gothic Hero)", url: "https://opengameart.org/content/gothicvania-patreons-collection"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-25
+  ships: true
+- path: assets/px/crypt/hero-millstone.png
+  origin: cc0
+  tool: "tools/art/crypt_style.py from assets/px/hero-millstone.png (changed: shared palette, lit upper edge, ink outline)"
+  model: "claude-opus-5-6"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "Gothicvania Patreon's Collection (Gothic Hero)", url: "https://opengameart.org/content/gothicvania-patreons-collection"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-25
+  ships: true
+- path: assets/px/crypt/hero-rotbeak.png
+  origin: cc0
+  tool: "tools/art/crypt_style.py from assets/px/hero-rotbeak.png (changed: shared palette, lit upper edge, ink outline)"
+  model: "claude-opus-5-6"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "Gothicvania Patreon's Collection (Gothic Hero)", url: "https://opengameart.org/content/gothicvania-patreons-collection"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-25
+  ships: true
+- path: assets/px/crypt/hero-shade.png
+  origin: cc0
+  tool: "tools/art/crypt_style.py from assets/px/hero-shade.png (changed: shared palette, lit upper edge, ink outline)"
+  model: "claude-opus-5-6"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "Gothicvania Patreon's Collection (Gothic Hero)", url: "https://opengameart.org/content/gothicvania-patreons-collection"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-25
+  ships: true
+- path: assets/px/crypt/hero-wanderer.png
+  origin: cc0
+  tool: "tools/art/crypt_style.py from assets/px/hero-wanderer.png (changed: shared palette, lit upper edge, ink outline)"
+  model: "claude-opus-5-6"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "Gothicvania Patreon's Collection (Gothic Hero)", url: "https://opengameart.org/content/gothicvania-patreons-collection"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-25
+  ships: true
+- path: assets/px/crypt/hero-warden.png
+  origin: cc0
+  tool: "tools/art/crypt_style.py from assets/px/hero-warden.png (changed: shared palette, lit upper edge, ink outline)"
+  model: "claude-opus-5-6"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "Gothicvania Patreon's Collection (Gothic Hero)", url: "https://opengameart.org/content/gothicvania-patreons-collection"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-25
+  ships: true
+- path: assets/px/crypt/hero-wick.png
+  origin: cc0
+  tool: "tools/art/crypt_style.py from assets/px/hero-wick.png (changed: shared palette, lit upper edge, ink outline)"
+  model: "claude-opus-5-6"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "Gothicvania Patreon's Collection (Gothic Hero)", url: "https://opengameart.org/content/gothicvania-patreons-collection"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-25
+  ships: true
+- path: assets/px/foe-bloat.png
+  origin: cc0
+  tool: "design/v102/foes_floor_build.py, cut, recombined and recoloured, from: bearded townsman"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "gothicvania-town", url: "https://opengameart.org/content/gothicvania-town"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-25
+  ships: true
+- path: assets/px/foe-bloat-ash.png
+  origin: cc0
+  tool: "design/v102/foes_floor_build.py, cut, recombined and recoloured, from: bearded townsman"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "gothicvania-town", url: "https://opengameart.org/content/gothicvania-town"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-25
+  ships: true
+- path: assets/px/foe-stoker.png
+  origin: cc0
+  tool: "design/v102/foes_floor_build.py, cut, recombined and recoloured, from: hat-man townsman + cemetery skeleton skull"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "gothicvania-town", url: "https://opengameart.org/content/gothicvania-town"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-25
+  ships: true
+- path: assets/px/foe-stoker-ash.png
+  origin: cc0
+  tool: "design/v102/foes_floor_build.py, cut, recombined and recoloured, from: hat-man townsman + cemetery skeleton skull"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "gothicvania-town", url: "https://opengameart.org/content/gothicvania-town"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-25
+  ships: true
+- path: assets/px/foe-vigil.png
+  origin: cc0
+  tool: "design/v102/foes_floor_build.py, cut, recombined and recoloured, from: swamp Ghost"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "gothicvania-swamp", url: "https://opengameart.org/content/gotthicvania-swamp"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-25
+  ships: true
+- path: assets/px/foe-vigil-ash.png
+  origin: cc0
+  tool: "design/v102/foes_floor_build.py, cut, recombined and recoloured, from: swamp Ghost"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "gothicvania-swamp", url: "https://opengameart.org/content/gotthicvania-swamp"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-25
+  ships: true
+- path: assets/px/foe-fx3.png
+  origin: cc0
+  tool: "design/v102/foes_floor_build.py, cut, recombined and recoloured, from: Fire-bomb and spark, recoloured; hook, chain and scraps from pixel maps in the script"
+  source: {vendor: "Luis Zuno (ansimuz)", product: "gothicvania-magic9", url: "https://opengameart.org/content/gothicvania-magic-pack-9"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-25
+  ships: true
+- path: assets/px/sfx/attack-1.ogg
+  origin: cc0
+  tool: "tools/sfx/make_sfx.py (layered from 2 packs, cut, filtered, levelled; the exact files are named there)"
+  source: {vendor: "artisticdude + StarNinjas", product: "Swishes Sound Pack + 20 Sword Sound Effects (Attacks and Clashes)", url: "https://opengameart.org/content/swishes-sound-pack https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-25
+  ships: true
+- path: assets/px/sfx/attack-2.ogg
+  origin: cc0
+  tool: "tools/sfx/make_sfx.py (layered from 2 packs, cut, filtered, levelled; the exact files are named there)"
+  source: {vendor: "artisticdude + StarNinjas", product: "Swishes Sound Pack + 20 Sword Sound Effects (Attacks and Clashes)", url: "https://opengameart.org/content/swishes-sound-pack https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-25
+  ships: true
+- path: assets/px/sfx/attack-3.ogg
+  origin: cc0
+  tool: "tools/sfx/make_sfx.py (layered from 2 packs, cut, filtered, levelled; the exact files are named there)"
+  source: {vendor: "artisticdude + StarNinjas", product: "Swishes Sound Pack + 20 Sword Sound Effects (Attacks and Clashes)", url: "https://opengameart.org/content/swishes-sound-pack https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-25
+  ships: true
+- path: assets/px/sfx/attack3-1.ogg
+  origin: cc0
+  tool: "tools/sfx/make_sfx.py (layered from 2 packs, cut, filtered, levelled; the exact files are named there)"
+  source: {vendor: "artisticdude + StarNinjas", product: "Swishes Sound Pack + 20 Sword Sound Effects (Attacks and Clashes)", url: "https://opengameart.org/content/swishes-sound-pack https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-25
+  ships: true
+- path: assets/px/sfx/hit-1.ogg
+  origin: cc0
+  tool: "tools/sfx/make_sfx.py (layered from 2 packs, cut, filtered, levelled; the exact files are named there)"
+  source: {vendor: "rubberduck + congusbongus", product: "80 CC0 RPG SFX + Bones rattle", url: "https://opengameart.org/content/80-cc0-rpg-sfx https://opengameart.org/content/bones-rattle"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-25
+  ships: true
+- path: assets/px/sfx/hit-2.ogg
+  origin: cc0
+  tool: "tools/sfx/make_sfx.py (layered from 2 packs, cut, filtered, levelled; the exact files are named there)"
+  source: {vendor: "rubberduck + congusbongus", product: "100 CC0 SFX + Bones rattle", url: "https://opengameart.org/content/100-cc0-sfx https://opengameart.org/content/bones-rattle"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-25
+  ships: true
+- path: assets/px/sfx/hit-3.ogg
+  origin: cc0
+  tool: "tools/sfx/make_sfx.py (layered from 2 packs, cut, filtered, levelled; the exact files are named there)"
+  source: {vendor: "rubberduck + congusbongus", product: "100 CC0 SFX #2 + Bones rattle", url: "https://opengameart.org/content/100-cc0-sfx-2 https://opengameart.org/content/bones-rattle"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-25
+  ships: true
+- path: assets/px/sfx/hit-4.ogg
+  origin: cc0
+  tool: "tools/sfx/make_sfx.py (layered from 2 packs, cut, filtered, levelled; the exact files are named there)"
+  source: {vendor: "rubberduck + congusbongus", product: "100 CC0 SFX #2 + Bones rattle", url: "https://opengameart.org/content/100-cc0-sfx-2 https://opengameart.org/content/bones-rattle"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-25
+  ships: true
+- path: assets/px/sfx/block-1.ogg
+  origin: cc0
+  tool: "tools/sfx/make_sfx.py (layered from 2 packs, cut, filtered, levelled; the exact files are named there)"
+  source: {vendor: "StarNinjas + rubberduck", product: "20 Sword Sound Effects (Attacks and Clashes) + 100 CC0 SFX", url: "https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes https://opengameart.org/content/100-cc0-sfx"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-25
+  ships: true
+- path: assets/px/sfx/block-2.ogg
+  origin: cc0
+  tool: "tools/sfx/make_sfx.py (layered from 2 packs, cut, filtered, levelled; the exact files are named there)"
+  source: {vendor: "StarNinjas + rubberduck", product: "20 Sword Sound Effects (Attacks and Clashes) + 100 CC0 SFX", url: "https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes https://opengameart.org/content/100-cc0-sfx"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-25
+  ships: true
+- path: assets/px/sfx/block-3.ogg
+  origin: cc0
+  tool: "tools/sfx/make_sfx.py (layered from 2 packs, cut, filtered, levelled; the exact files are named there)"
+  source: {vendor: "StarNinjas + rubberduck", product: "20 Sword Sound Effects (Attacks and Clashes) + 100 CC0 SFX", url: "https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes https://opengameart.org/content/100-cc0-sfx"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-25
+  ships: true
+- path: assets/px/sfx/enemy_die-1.ogg
+  origin: cc0
+  tool: "tools/sfx/make_sfx.py (layered from 2 packs, cut, filtered, levelled; the exact files are named there)"
+  source: {vendor: "congusbongus + rubberduck", product: "Bones rattle + 80 CC0 RPG SFX", url: "https://opengameart.org/content/bones-rattle https://opengameart.org/content/80-cc0-rpg-sfx"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-25
+  ships: true
+- path: assets/px/sfx/enemy_die-2.ogg
+  origin: cc0
+  tool: "tools/sfx/make_sfx.py (layered from 2 packs, cut, filtered, levelled; the exact files are named there)"
+  source: {vendor: "congusbongus + rubberduck", product: "Bones rattle + 80 CC0 RPG SFX", url: "https://opengameart.org/content/bones-rattle https://opengameart.org/content/80-cc0-rpg-sfx"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-25
+  ships: true
+- path: assets/px/sfx/hurt-1.ogg
+  origin: cc0
+  tool: "tools/sfx/make_sfx.py (layered from 2 packs, cut, filtered, levelled; the exact files are named there)"
+  source: {vendor: "rubberduck + congusbongus", product: "100 CC0 SFX #2 + Bones rattle", url: "https://opengameart.org/content/100-cc0-sfx-2 https://opengameart.org/content/bones-rattle"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-25
+  ships: true
+- path: assets/px/sfx/hurt-2.ogg
+  origin: cc0
+  tool: "tools/sfx/make_sfx.py (layered from 2 packs, cut, filtered, levelled; the exact files are named there)"
+  source: {vendor: "rubberduck + congusbongus", product: "100 CC0 SFX + Bones rattle", url: "https://opengameart.org/content/100-cc0-sfx https://opengameart.org/content/bones-rattle"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-25
+  ships: true
+- path: assets/px/sfx/step-1.ogg
+  origin: cc0
+  tool: "tools/sfx/make_sfx.py (cut, filtered, levelled; the exact files are named there)"
+  source: {vendor: "Fantozzi", product: "Fantozzi's Footsteps (Grass/Sand & Stone)", url: "https://opengameart.org/content/fantozzis-footsteps-grasssand-stone"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-25
+  ships: true
+- path: assets/px/sfx/step-2.ogg
+  origin: cc0
+  tool: "tools/sfx/make_sfx.py (cut, filtered, levelled; the exact files are named there)"
+  source: {vendor: "Fantozzi", product: "Fantozzi's Footsteps (Grass/Sand & Stone)", url: "https://opengameart.org/content/fantozzis-footsteps-grasssand-stone"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-25
+  ships: true
+- path: assets/px/sfx/step-3.ogg
+  origin: cc0
+  tool: "tools/sfx/make_sfx.py (cut, filtered, levelled; the exact files are named there)"
+  source: {vendor: "Fantozzi", product: "Fantozzi's Footsteps (Grass/Sand & Stone)", url: "https://opengameart.org/content/fantozzis-footsteps-grasssand-stone"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-25
+  ships: true
+- path: assets/px/sfx/step-4.ogg
+  origin: cc0
+  tool: "tools/sfx/make_sfx.py (cut, filtered, levelled; the exact files are named there)"
+  source: {vendor: "Fantozzi", product: "Fantozzi's Footsteps (Grass/Sand & Stone)", url: "https://opengameart.org/content/fantozzis-footsteps-grasssand-stone"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-25
+  ships: true
+- path: assets/px/sfx/step-5.ogg
+  origin: cc0
+  tool: "tools/sfx/make_sfx.py (cut, filtered, levelled; the exact files are named there)"
+  source: {vendor: "Fantozzi", product: "Fantozzi's Footsteps (Grass/Sand & Stone)", url: "https://opengameart.org/content/fantozzis-footsteps-grasssand-stone"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-25
+  ships: true
+- path: assets/px/sfx/step-6.ogg
+  origin: cc0
+  tool: "tools/sfx/make_sfx.py (cut, filtered, levelled; the exact files are named there)"
+  source: {vendor: "Fantozzi", product: "Fantozzi's Footsteps (Grass/Sand & Stone)", url: "https://opengameart.org/content/fantozzis-footsteps-grasssand-stone"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-25
+  ships: true
+- path: assets/px/sfx/dodge-1.ogg
+  origin: cc0
+  tool: "tools/sfx/make_sfx.py (layered from 2 packs, cut, filtered, levelled; the exact files are named there)"
+  source: {vendor: "Kenney + rubberduck", product: "50 RPG sound effects + 100 CC0 SFX #2", url: "https://opengameart.org/content/50-rpg-sound-effects https://opengameart.org/content/100-cc0-sfx-2"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-25
+  ships: true
+- path: assets/px/sfx/dodge-2.ogg
+  origin: cc0
+  tool: "tools/sfx/make_sfx.py (layered from 2 packs, cut, filtered, levelled; the exact files are named there)"
+  source: {vendor: "Kenney + rubberduck", product: "50 RPG sound effects + 100 CC0 SFX #2", url: "https://opengameart.org/content/50-rpg-sound-effects https://opengameart.org/content/100-cc0-sfx-2"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-25
+  ships: true
+- path: assets/px/sfx/door-1.ogg
+  origin: cc0
+  tool: "tools/sfx/make_sfx.py (layered from 2 packs, cut, filtered, levelled; the exact files are named there)"
+  source: {vendor: "Kenney + rubberduck", product: "50 RPG sound effects + 100 CC0 SFX", url: "https://opengameart.org/content/50-rpg-sound-effects https://opengameart.org/content/100-cc0-sfx"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-25
+  ships: true
+- path: assets/px/sfx/door-2.ogg
+  origin: cc0
+  tool: "tools/sfx/make_sfx.py (layered from 2 packs, cut, filtered, levelled; the exact files are named there)"
+  source: {vendor: "Kenney + rubberduck", product: "50 RPG sound effects + 100 CC0 SFX", url: "https://opengameart.org/content/50-rpg-sound-effects https://opengameart.org/content/100-cc0-sfx"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-25
+  ships: true
+- path: assets/px/sfx/chest-1.ogg
+  origin: cc0
+  tool: "tools/sfx/make_sfx.py (layered from 2 packs, cut, filtered, levelled; the exact files are named there)"
+  source: {vendor: "rubberduck + Kenney", product: "100 CC0 SFX + 50 RPG sound effects", url: "https://opengameart.org/content/100-cc0-sfx https://opengameart.org/content/50-rpg-sound-effects"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-25
+  ships: true
+- path: assets/px/sfx/bs_chain-1.ogg
+  origin: cc0
+  tool: "tools/sfx/make_sfx.py (cut, filtered, levelled; the exact files are named there)"
+  source: {vendor: "rubberduck", product: "80 CC0 RPG SFX", url: "https://opengameart.org/content/80-cc0-rpg-sfx"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-25
+  ships: true
+- path: assets/px/sfx/bs_chain-2.ogg
+  origin: cc0
+  tool: "tools/sfx/make_sfx.py (cut, filtered, levelled; the exact files are named there)"
+  source: {vendor: "rubberduck", product: "80 CC0 RPG SFX", url: "https://opengameart.org/content/80-cc0-rpg-sfx"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-25
+  ships: true
+- path: assets/px/sfx/bs_roar-1.ogg
+  origin: cc0
+  tool: "tools/sfx/make_sfx.py (cut, filtered, levelled; the exact files are named there)"
+  source: {vendor: "trazzz123", product: "CC0 Deep Monster Roar", url: "https://opengameart.org/content/cc0-deep-monster-roar"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-25
+  ships: true
+- path: assets/px/sfx/bs_roar-2.ogg
+  origin: cc0
+  tool: "tools/sfx/make_sfx.py (layered from 2 packs, cut, filtered, levelled; the exact files are named there)"
+  source: {vendor: "rubberduck + trazzz123", product: "80 CC0 RPG SFX + CC0 Deep Monster Roar", url: "https://opengameart.org/content/80-cc0-rpg-sfx https://opengameart.org/content/cc0-deep-monster-roar"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-25
+  ships: true
+- path: assets/px/sfx/bonfire-1.ogg
+  origin: cc0
+  tool: "tools/sfx/make_sfx.py (cut, filtered, levelled; the exact files are named there)"
+  source: {vendor: "PagDev", product: "Fireplace Sound loop", url: "https://opengameart.org/content/fireplace-sound-loop"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-25
+  ships: true
+- path: assets/px/sfx/bed-crypt.ogg
+  origin: cc0
+  tool: "tools/sfx/make_sfx.py (cut, filtered, levelled; the exact files are named there)"
+  source: {vendor: "JaggedStone", product: "Loopable Dungeon Ambience", url: "https://opengameart.org/content/loopable-dungeon-ambience"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-25
+  ships: true
+- path: assets/px/sfx/bed-fire.ogg
+  origin: cc0
+  tool: "tools/sfx/make_sfx.py (cut, filtered, levelled; the exact files are named there)"
+  source: {vendor: "PagDev", product: "Fireplace Sound loop", url: "https://opengameart.org/content/fireplace-sound-loop"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-25
+  ships: true
+- path: assets/px/sfx/music-boss.ogg
+  origin: cc0
+  tool: "tools/sfx/make_sfx.py (cut, filtered, levelled; the exact files are named there)"
+  source: {vendor: "SubspaceAudio (Juhani Junkala)", product: "Boss Battle Music", url: "https://opengameart.org/content/boss-battle-music"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-25
   ships: true

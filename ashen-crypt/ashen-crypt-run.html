@@ -26,6 +26,7 @@
 <script src="skulls_plus.js"></script>
 <script src="empower.js"></script>
 <script src="second_wind.js"></script>
+<script src="bonfire.js"></script>
 <script src="status.js"></script>
 <script src="skulls_v06a.js"></script>
 <script src="skulls_v06b.js"></script>
@@ -56,6 +57,7 @@
 <script src="sprites_hub.js"></script>
 <script src="px_data.js"></script>
 <script src="px_chars.js"></script>
+<script src="art_style.js"></script>
 <script src="px.js"></script>
 <script src="px_hero.js"></script>
 <script src="px_foes.js"></script>
@@ -72,7 +74,21 @@
 <script src="skills_new_a.js"></script>
 <script src="skills_new_b.js"></script>
 <script src="rooms_explore.js"></script>
+<script src="dungeon.js"></script>
+<script src="bag.js"></script>
+<script src="cursed.js"></script>
+<script src="passages.js"></script>
+<script src="laps.js"></script>
+<script src="difficulty.js"></script>
+<script src="heavy.js"></script>
+<script src="foes_floor.js"></script>
+<script src="first_skull.js"></script>
 <script src="px_ui.js"></script>
+<script src="story_text.js"></script>
+<script src="talks.js"></script>
+<script src="memories.js"></script>
+<script src="sfx_data.js"></script>
+<script src="sounds_rec.js"></script>
 <script>
 'use strict';
 // The one-shot's starter: only what the checks read. Keep the fixed step, the clock hook,
@@ -138,9 +154,9 @@ let padLast = false;      // the last input came from a gamepad (menus show pad 
 const BIND_ACTIONS = [ // [action, label, logical code the game reads, its default key when that is another one]
   ['left', 'Move left', 'KeyA', 'ArrowLeft'], ['right', 'Move right', 'KeyD', 'ArrowRight'], ['jump', 'Jump', 'Space'],
   ['down', 'Crouch (hold)', 'KeyS', 'ArrowDown'],
-  ['attack', 'Attack', 'KeyJ', 'KeyZ'], ['dodge', 'Dodge', 'KeyK', 'ShiftLeft'], ['swap', 'Swap skull', 'KeyL', 'KeyA'],
+  ['attack', 'Attack (hold: heavy)', 'KeyJ', 'KeyZ'], ['dodge', 'Dodge', 'KeyK', 'ShiftLeft'], ['swap', 'Swap skull', 'KeyL', 'KeyA'],
   ['special', 'Skill 1', 'KeyU', 'KeyQ'], ['skill2', 'Skill 2', 'KeyI', 'KeyW'], ['rite', 'Skill 3 (Rite)', 'KeyO', 'KeyE'], ['skill4', 'Skill 4', 'Skill4', 'KeyR'],
-  ['empower', 'Empower (uses Ember)', 'KeyR', 'KeyS'], ['flask', 'Heal (flask)', 'KeyE', 'KeyD'], ['interact', 'Use / talk', 'KeyF'],
+  ['empower', 'Empower (uses Ember)', 'KeyR', 'KeyS'], ['flask', 'Heal (flask)', 'KeyE', 'KeyD'], ['interact', 'Use / talk', 'KeyF'], ['bag', 'Bag', 'Bag', 'KeyG'],
   ['pause', 'Pause', 'Escape'],
 ];
 const BIND_DEFAULT = Object.fromEntries(BIND_ACTIONS.map(([a, , c, key]) => [a, key || c]));
@@ -163,6 +179,7 @@ function keyTranslate(p) {
   if (p === 'ArrowUp' && upJumps() && scene === 'play' && run && run.mode === 'play') out.push('Space'); // not in menus, where up only moves the choice
   if (p === 'KeyO') out.push('MenuO'); // menus always open Settings with O and quit with Q, whatever those keys play
   if (p === 'KeyQ') out.push('MenuQ');
+  if (p === 'KeyT') out.push('MenuT');
   return out;
 }
 /** Binds an action to a physical key; an action already on that key takes the old one (a swap). */
@@ -202,8 +219,8 @@ function controlsLine() {
   const mv = k('left') + '/' + k('right');
   const pz = BIND.pause === 'Escape' ? 'ESC' : 'ESC/' + k('pause');
   const sk = [k('special'), k('skill2'), k('rite'), k('skill4')].join('/');
-  return `${mv} move   ${k('jump')}${upJumps() ? '/↑' : ''} jump   ${k('down')} crouch   ${k('attack')} attack   ${k('dodge')} dodge   ${k('swap')} swap   ` +
-    `${sk} skills   ${k('empower')} empower   ${k('flask')} heal   ${k('interact')} use   ${pz} pause`;
+  return `${mv} move   ${k('jump')}${upJumps() ? '/↑' : ''} jump   ${k('down')} crouch   ${k('attack')} attack (hold: ${scene === 'title' || hv_ok(run) ? 'heavy' : 'charge'})   ${k('dodge')} dodge   ${k('swap')} swap   ` +
+    `${sk} skills   ${k('empower')} empower   ${k('flask')} heal   ${k('interact')} use   ${k('bag')} bag   ${pz} pause`;
 }
 let bindCapture = null;         // action waiting for a key on the Controls screen, or null
 let bindNote = '', bindNoteT = 0; // short message on the Controls screen ("reserved key", ...)
@@ -241,7 +258,7 @@ addEventListener('blur', () => { down.clear(); kbHeld.clear(); padHeld.clear(); 
 // A: Space + Enter · B: KeyK · X: KeyJ · Y: KeyU (skill 1) · RT: KeyI (skill 2) · LT: KeyO (skill 3) · R3: KeyR (empower) · LB: KeyL · RB: KeyF · d-pad up: KeyE (heal) · Start: Escape
 // View/Back: PadSelect (opens settings from pause/title only) · d-pad/left stick: KeyA/KeyD, and PadUp/Down/Left/Right for menus · B in menus: PadBack
 const PAD_BUTTONS = { 0: ['Space', 'Enter'], 1: ['KeyK', 'PadBack'], 2: ['KeyJ'], 3: ['KeyU'], 4: ['KeyL'], 5: ['KeyF'],
-  6: ['KeyO'], 7: ['KeyI'], 8: ['PadSelect'], 9: ['Escape'], 10: ['Skill4'], 11: ['KeyR'], 12: ['PadUp', 'KeyE'], 13: ['PadDown', 'KeyS'], 14: ['KeyA', 'PadLeft'], 15: ['KeyD', 'PadRight'] };
+  6: ['KeyO'], 7: ['KeyI'], 8: ['PadSelect', 'Bag'], 9: ['Escape'], 10: ['Skill4'], 11: ['KeyR'], 12: ['PadUp', 'KeyE'], 13: ['PadDown', 'KeyS'], 14: ['KeyA', 'PadLeft'], 15: ['KeyD', 'PadRight'] };
 const padHeld = new Set(); // codes the gamepad held last step
 let soundNoteT = 0;        // s left on the "Sound off / on" note
 let padNoteT = 0;          // s left on the "gamepad connected" note
@@ -322,6 +339,7 @@ const SETTINGS = [ // a row is a CONFIG slider (key) or an action (act)
   { label: 'Music volume', key: 'au_music_volume' },
   { label: 'Effects volume', key: 'au_sfx_volume' },
   { label: 'Screen shake', key: 'shake_scale' },
+  { label: 'Art style', act: 'art' },
   { label: 'Fullscreen', act: 'fullscreen' },
   { label: 'Controls', act: 'controls' },
   { label: 'Back', act: 'back' },
@@ -346,7 +364,7 @@ function settingsLoad() {
 }
 /** Writes the current settings; storage failures (private mode, quota) are ignored. */
 function settingsSave() {
-  const s = { muted, dev: devMode, bindV: BIND_VERSION, bind: { ...BIND } };
+  const s = { muted, art: as_style, dev: devMode, bindV: BIND_VERSION, bind: { ...BIND } };
   for (const it of SETTINGS) if (it.key) s[it.key] = CONFIG[it.key].value;
   try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(s)); } catch (e) { /* not saved */ }
 }
@@ -383,7 +401,7 @@ function menuRepeat(slot, neg, pos, dt) {
 let settingsFrom = 'title', settingsSel = 0;
 function openSettings(from) { settingsFrom = from; settingsSel = 0; menuRep.v.dir = menuRep.h.dir = 0; scene = 'settings'; }
 function drawSettings() {
-  const pw = 520, ph = 400, px = W / 2 - pw / 2, py = H / 2 - ph / 2 - 8, accent = [170, 150, 190];
+  const pw = 520, ph = 438, px = W / 2 - pw / 2, py = H / 2 - ph / 2 - 8, accent = [170, 150, 190];
   artPanel(px, py, pw, ph, accent);
   artText('SETTINGS', 'bold 30px ' + SERIF, PAL.TEXT, W / 2, py + 38, 255, 'center', 10);
   artDivider(W / 2, py + 62, 320, accent, 200);
@@ -403,6 +421,8 @@ function drawSettings() {
       rect([86, 78, 96], bx, y - 4, bw, 8, 1, 4, 255);
       rect(sel ? PAL.TEXT : [200, 190, 180], bx + bw * k - 4, y - 8, 8, 16, 0, 3, 255);
       textC(Math.round(c.value * 100) + '%', 'bold 14px ' + SANS, sel ? PAL.TEXT : PAL.MUTED, vx, y, 255, 'right');
+    } else if (it.act === 'art') {
+      textC(as_style === 'crypt' ? 'Crypt' : 'Classic', 'bold 14px ' + SANS, sel ? PAL.TEXT : PAL.MUTED, vx, y, 255, 'right');
     } else if (it.act === 'fullscreen') {
       textC(isFullscreen() ? 'On' : 'Off', 'bold 14px ' + SANS, sel ? PAL.TEXT : PAL.MUTED, vx, y, 255, 'right');
     } else if (it.act === 'controls') {
@@ -418,16 +438,16 @@ const CONTROLS_ROWS = [...BIND_ACTIONS.map(([a, l]) => ({ act: a, label: l })), 
 let controlsSel = 0;
 function openControls() { controlsSel = 0; bindCapture = null; bindNoteT = 0; menuRep.v.dir = menuRep.h.dir = 0; scene = 'controls'; }
 function drawControls() {
-  const pw = 520, ph = 504, px = W / 2 - pw / 2, py = H / 2 - ph / 2, accent = [170, 150, 190], rh = 24;
+  const pw = 520, ph = 504, px = W / 2 - pw / 2, py = H / 2 - ph / 2, accent = [170, 150, 190], rh = 21;
   artPanel(px, py, pw, ph, accent);
   artText('CONTROLS', 'bold 28px ' + SERIF, PAL.TEXT, W / 2, py + 34, 255, 'center', 10);
   artDivider(W / 2, py + 56, 320, accent, 200);
   const vx = px + pw - 44;
   CONTROLS_ROWS.forEach((it, i) => {
-    const y = py + 84 + i * rh + (i >= BIND_ACTIONS.length ? 8 : 0), sel = i === controlsSel;
+    const y = py + 80 + i * rh + (i >= BIND_ACTIONS.length ? 6 : 0), sel = i === controlsSel;
     if (sel) {
-      rect([255, 255, 255], px + 26, y - 13, pw - 52, 26, 0, 6, 16);
-      rect(PAL.GOLD, px + 26, y - 13, pw - 52, 26, 1, 6, 90);
+      rect([255, 255, 255], px + 26, y - 11, pw - 52, 22, 0, 6, 16);
+      rect(PAL.GOLD, px + 26, y - 11, pw - 52, 22, 1, 6, 90);
       poly(PAL.GOLD, [[px + 36, y - 5], [px + 41, y], [px + 36, y + 5]], 0, 255);
     }
     artText(it.label, 'bold 15px ' + SERIF, sel ? PAL.GOLD : PAL.TEXT, px + 50, y, 255, 'left');
@@ -452,11 +472,11 @@ function drawControls() {
 // title · play (the run: its own modes play/dead/bonfire/victory) · pause · figures.
 /** The mode row under the title prompt: left/right switches normal and developer mode. */
 function drawModePick() {
-  const y = 356, w = 250, c = devMode ? PAL.EMBER : PAL.GOLD, b = 2 * Math.sin(titleT * 3);
+  const y = 348, w = 250, c = devMode ? PAL.EMBER : PAL.GOLD, b = 2 * Math.sin(titleT * 3);
   rect(PAL.BLACK, W / 2 - w / 2, y - 15, w, 30, 0, 8, 150); rect(c, W / 2 - w / 2, y - 15, w, 30, 1.2, 8, 170);
-  artText(devMode ? 'DEVELOPER MODE' : 'NORMAL MODE', 'bold 14px ' + SANS, c, W / 2, y, 255, 'center', 2);
+  artText(lp_label()[0], 'bold 14px ' + SANS, c, W / 2, y, 255, 'center', 2);
   for (const d of [-1, 1]) { const x = W / 2 + d * (w / 2 - 16 + b); poly(c, [[x + d * 5, y], [x - d * 3, y - 6], [x - d * 3, y + 6]]); }
-  textC(devMode ? 'every enemy and boss falls in one hit; progress is not saved' : '← / →: change mode', '12px ' + SANS, PAL.MUTED, W / 2, y + 23, 230);
+  textC(lp_label()[1] || '← / →: change', '12px ' + SANS, PAL.MUTED, W / 2, y + 23, 230); df_drawRow(396);
 }
 let scene, state, run = null, runs = 0, titleT = 0;
 function reset() {
@@ -502,12 +522,12 @@ const scenes = {
     update(dt) {
       titleT += dt; emit('titleTick', dt);
       if (pressed('MenuO') || pressed('PadSelect')) openSettings('title');
-      else if ([...MENU_LEFT, ...MENU_RIGHT].some(pressed)) { devMode = !devMode; settingsSave(); sfx('swap'); }
-      else if (pressed('Enter')) { reset(); scene = 'play'; }
+      else if ([...MENU_LEFT, ...MENU_RIGHT].some(pressed)) { lp_move(MENU_LEFT.some(pressed) ? -1 : 1); settingsSave(); sfx('swap'); }
+      else if (pressed('Enter')) { if (lp_start(reset)) scene = 'play'; else sfx('deny'); }
     },
     draw(hints = true) {
       beginFrame();
-      const m = typeof META === 'object' && META && META.runs ? `Embers ${META.embers}   ·   Best depth ${META.bestDepth}   ·   Runs ${META.runs}` : '';
+      const m = typeof META === 'object' && META && META.runs ? `Embers ${META.embers}   ·   Games ${META.runs}` : '';
       artDrawTitle(titleT, controlsLine(), m);
       if (hints) drawModePick();
       if (hints) { // settings (and, on a keyboard, erase-save) hint under the prompt
@@ -515,7 +535,7 @@ const scenes = {
         if (muted) items.push(['M', 'sound is off']);
         const capW = l => Math.max(18, artTextW(l, 'bold 12px ' + SANS) + 10);
         let w = 0; for (const [k, l] of items) w += capW(k) + 6 + artTextW(l, f) + 22; w -= 22;
-        let x = W / 2 - w / 2; const y = 402;
+        let x = 562 - w; const y = 450; // under the difficulty, left of the campfire
         for (const [k, l] of items) { x += artKeycap(x, y, k, 200) + 6; textC(l, f, PAL.MUTED, x, y, 200, 'left'); x += artTextW(l, f) + 22; }
       }
     },
@@ -538,9 +558,10 @@ const scenes = {
     update() {
       if (pressed('Escape') || pressed('PadBack')) { scene = 'play'; run.quitAsk = false; }
       else if (pressed('MenuO') || pressed('PadSelect')) openSettings('pause');
+      else if (pressed('MenuT') || (padLast && pressed('KeyL'))) { run.quitAsk = false; lp_keepClock(run); scene = 'title'; sfx('swap'); } // the game waits at the start of its floor (laps.js)
       else if (pressed('MenuQ') || (padLast && pressed('KeyU'))) { // asked twice; a run given up is paid like one that burned out
-        if (run.quitAsk && run.meta_roomsCleared > 0 && run.mode !== 'runEnd' && run.mode !== 'victory') { run.quitAsk = false; scene = 'play'; meta_endRun(run, false); }
-        else if (run.quitAsk) scene = 'title';
+        if (run.quitAsk && (run.meta_roomsCleared > 0 || run.lap > 1) && run.mode !== 'runEnd' && run.mode !== 'victory') { run.quitAsk = false; scene = 'play'; meta_endRun(run, false); }
+        else if (run.quitAsk) { lp_clear(run); scene = 'title'; }
         else { run.quitAsk = true; sfx('deny'); }
       }
     },
@@ -557,6 +578,7 @@ const scenes = {
       const it = SETTINGS[settingsSel], h = menuRepeat('h', MENU_LEFT, MENU_RIGHT, dt);
       const ok = pressed('Enter');
       if (it.key) { if (h && settingsNudge(it, h)) sfx(it.key === 'au_music_volume' ? 'swap' : 'pickup'); }
+      else if (it.act === 'art') { if (h || ok) { as_set(as_style === 'crypt' ? 'classic' : 'crypt'); settingsSave(); sfx('swap'); } }
       else if (it.act === 'fullscreen') { if (ok) { toggleFullscreen(); sfx('swap'); } }
       else if (it.act === 'controls' && ok) { openControls(); sfx('swap'); }
       else if (it.act === 'back' && ok) { scene = settingsFrom; sfx('swap'); }

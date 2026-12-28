@@ -1,79 +1,46 @@
-ASHEN CRYPT v1.0.1 — how to play
-================================
+ASHEN CRYPT v1.0.7
+==================
 
-SETUP (Linux)
-  1. Download AshenCrypt-1.0.1.AppImage.
-  2. Make it executable: right-click > Properties > "Allow executing file as program",
-     or in a terminal:  chmod +x AshenCrypt-1.0.1.AppImage
-  3. Double-click it. The first start can take a few seconds.
+START
+  Windows   Double-click AshenCrypt-1.0.7.exe.
+            If Windows shows a warning: More info > Run anyway.
+  Linux     Right-click AshenCrypt-1.0.7.AppImage > Properties >
+            allow it to run as a program. Then double-click it.
 
 KEYBOARD
-  Right hand:  ←/→ move · ↓ (hold) crouch · ↑ jump (same as SPACE)
-  Left hand:   Q skill 1 · W skill 2 · E skill 3 (Rite) · R skill 4
-               A swap skull · S empower (costs Ember) · D potion · F use/talk
-               Z attack (3-hit combo) · SHIFT dodge roll · SPACE jump
-  Hold Z, then release: the weapon's charged attack · ESC pause · M sound · F11 fullscreen · Alt+F4 quit
-  Remap keys in Settings (O) > Controls.
+  ← →       move              Q W E R   skills
+  SPACE ↑   jump              A         swap skull
+  ↓         crouch            S         empower skull
+  Z         attack            D         potion
+  hold Z    heavy blow        F         use, talk, pick up
+  SHIFT     dodge             G         bag
+  ESC       pause             M         sound on / off
+  F11       full screen       ALT+F4    quit
 
-GAMEPAD (Xbox / PlayStation layout)
-  Left stick move (down: crouch) · A jump · X attack · B dodge · LB swap skull · RB use
-  Y skill 1 · RT skill 2 · LT skill 3 · L3 skill 4 · R3 empower · d-pad up: potion
-  START pause · VIEW settings · X / Y / LB choose at bonfires and in the shop.
+GAMEPAD (Xbox names)
+  Left stick   move           A    jump
+  X            attack         B    dodge
+  Y RT LT L3   skills         LB   swap skull
+  R3           empower        RB   use
+  D-pad up     potion         VIEW bag
+  START        pause
 
-GAME MODE (choose with ←/→ on the title screen)
-  Normal      The game.
-  Developer   Every enemy and boss dies in one hit. Nothing is saved; your normal save is untouched.
+GOOD TO KNOW
+  Your first skull is weak. Win a fight to get a real one.
+  The game saves at the start of every floor.
+  What you put in the stash stays after death.
+  Settings (O): sound, keys, full screen and art style.
 
-SETTINGS (O on the title screen or while paused)
-  Volume, music, effects, screen shake, fullscreen, key remapping. Saved automatically.
-  To erase your progress press DEL on the title screen (it asks first; settings are kept).
+IF THE SCREEN STAYS BLACK
+  Start the game with  --ac-no-dgpu  to use the other graphics card.
 
-GRAPHICS CARD
-  The game uses the dedicated graphics card when there is one. On Linux the app restarts itself
-  once at launch to do this (you only see one window). If that fails it falls back to the
-  default card. To force the default card:  ./AshenCrypt-1.0.1.AppImage --ac-no-dgpu
-
-NEW IN 1.0.1
-  Four new enemies: the Sunken, the Kindled, the Spitter and the Nightmare.
-  One more skill for every skull. It is on W, or on R for Millstone, Rotbeak, Ebb and Cat's Cradle.
-  Rooms have high and low routes, and some hide something. Look for cracks, bars and staring eyes.
-  Less to live on: stamina 70 (was 100), 2 potions (was 3), one bonfire per floor, fewer souls and Embers.
-  Reaching floor 2 or 3 heals half of your missing health.
-  Bosses hit harder and rest less. Their health is the same.
-  If a boss kills you, you go back to the floor's bonfire once. If the same boss kills you again, the run ends.
-  Key bindings are reset once, because of the new R key.
-
-NEW IN 1.0
-  A new look: hand-made pixel art for every character, enemy, boss, room and menu.
-  The crypt has a face. Its doors are mouths, its pillars watch you, and it burns a candle for every enemy killed.
-  Every enemy you kill leaves a flame. Take it, or another enemy will.
-  The three bosses have new attacks, and new phases. Their health is the same.
-  New motion and sword trails for the hero, with a different cut for each skull.
-  Clearer menus, health bars and messages. Giving up a run now asks first and pays out your Embers.
-  The up arrow jumps too.
-
-NEW IN 0.10.9
-  Every run gives you the Wanderer plus one random skull. Enemies drop a skull 5% of the time (F takes it).
-  You start by the hub door and floor 1 opens with two plain fights.
-  The hub is painted. Enemies are bigger, you are a little smaller, and crouching really gets you low.
-  The air slash now hits everything its arc passes through, plus a round of fixes from playtesting.
-
-NEW IN 0.10
-  Painted art for the title screen, all three floors, Wanderer, Shade, Glass Crown,
-  the floor 1 enemies and the Kiln Matron. The rest still has the old look.
-  One key per action, with a new layout (see KEYBOARD). Old key bindings are reset once.
-  The game no longer starts silent without telling you; M turns sound on and off.
-
-0.9 (looks only, gameplay unchanged)
-  Feet stay planted when walking and running; the dodge is a proper roll.
-  Player, enemy and boss poses blend into each other instead of snapping.
-  Capes and scarves sway; embers, dust and the dodge trail were redrawn.
-
-0.8.2
-  Crouch: walk slowly, arrows fly over you, and you can still attack.
-  Second Wind: once per rest you get back up at half health when you die (the skull by the candles).
-  Developer mode, simpler keys, 0.8 s pause after a full combo, Ebb hits a bit softer.
-
-0.8
-  Fast 3-hit combo: down, up, thrust. Skills cost no Ember and recharge in 5 s, each skull on its own.
-  Ember now empowers your skull: a passive boost unique to each of the 11 skulls, for 8 s.
+NEW IN 1.0.7
+  Windows version
+  Three new enemies, and a different mix on every floor
+  One weak skull at the start
+  A harder run after the last boss, and four difficulties
+  Bag, stash, cursed chests and hidden passages
+  Heavy blow
+  Boss talks and the first parts of the story
+  Recorded sounds, boss music and bonfire songs
+  A new shared art style

@@ -4,7 +4,7 @@
 // old skull thrown away at a swap. Drawing only: reads the player, never touches hit boxes, timing, rng() or vrand().
 // Sheets: design/v11/hero_slash_build.py. Rows: down, up, thrust, low, air; frames 0-3 while the hit is live, 4-7 after.
 'use strict';
-const PXS_GEO = {"wanderer":[88,82,26,52],"shade":[83,82,26,52],"warden":[106,82,26,52],"wick":[73,82,26,52],"hush":[81,82,26,52],"gravedigger":[100,82,26,52],"glasscrown":[86,82,26,52],"ebb":[86,82,26,52],"millstone":[94,82,26,52],"rotbeak":[84,82,26,52],"cradle":[112,82,26,52]};
+const PXS_GEO = {"wanderer":[88,82,26,52],"shade":[83,82,26,52],"warden":[106,82,26,52],"wick":[73,82,26,52],"hush":[81,82,26,52],"gravedigger":[100,82,26,52],"glasscrown":[86,82,26,52],"ebb":[86,82,26,52],"millstone":[94,82,26,52],"rotbeak":[84,82,26,52],"cradle":[112,82,26,52],"cracked":[84,82,26,52]};
 const PXS_ROW = { attack1: 0, attack2: 1, attack3: 2, crouchAtk: 3, airAttack: 4 };
 for (const k in PXS_GEO) px_load('slash-' + k + '.png');
 Object.assign(CONFIG, {
@@ -14,9 +14,9 @@ Object.assign(CONFIG, {
 
 // ---------------------------------------------------------------- the cut
 /** Draws frame i of a cut with the hero's feet at (x, y), screen px. */
-function pxs_cut(key, row, i, x, y, facing) {
+function pxs_cut(key, row, i, x, y, facing, size = 1) {
   const g = PXS_GEO[key], im = PX_IMG['slash-' + key + '.png']; if (!g || !im || i < 0 || i > 7) return;
-  const [w, h, ax, ay] = g, k = PXH_SCALE; G.save(); G.imageSmoothingEnabled = false; G.translate(Math.round(x), Math.round(y)); G.scale(facing >= 0 ? k : -k, k);
+  const [w, h, ax, ay] = g, k = PXH_SCALE * size; G.save(); G.imageSmoothingEnabled = false; G.translate(Math.round(x), Math.round(y)); G.scale(facing >= 0 ? k : -k, k);
   G.drawImage(im, i * w, row * h, w, h, -ax, -ay, w, h); G.restore();
 }
 /** The cut of a one-colour shadow, in the shadow's own space (called by pxh_draw). */
@@ -79,7 +79,7 @@ on('update', (g, dt) => {
   const s = p.pxSl || (p.pxSl = { t: -1, live: false, x: 0, y: 0, f: 1, key: 'wanderer', row: 0, i: 0 });
   if (p.action === 'attack' && !p.dead) {
     const S = SK(p.actionSkull), k = p.atkK || 1, a0 = S.active[0] * k, a1 = S.active[1] * k;
-    if (p.pxSlNew && p.actionT >= a0) { p.pxSlNew = false; s.live = true; s.t = 0; s.key = p.actionSkull; s.row = p.airAtk ? (s.key === 'wick' ? 0 : 4) : p.comboStep === 2 ? 2 : p.crouching ? 3 : p.comboStep; }
+    if (p.pxSlNew && p.actionT >= a0) { p.pxSlNew = false; s.live = true; s.t = 0; s.key = p.actionSkull; s.size = p.hv ? tune.hv_slash : 1; s.row = p.hv ? 0 : p.airAtk ? (s.key === 'wick' ? 0 : 4) : p.comboStep === 2 ? 2 : p.crouching ? 3 : p.comboStep; }
     if (s.live) { if (p.actionT <= a1) { s.i = Math.min(3, Math.floor((p.actionT - a0) / Math.max(0.01, a1 - a0) * 4)); s.x = p.rect.centerx; s.y = p.rect.bottom + (p.crouching && s.row === 2 ? 12 : 0); s.f = p.facing; } else s.live = false; }
   } else s.live = false;
   if (!s.live && s.t >= 0) { s.t += dt; s.i = 4 + Math.floor(s.t / tune.pxs_fade); if (s.i > 7) s.t = -1; }
@@ -94,7 +94,7 @@ on('update', (g, dt) => {
 function pxs_drawPlayer(p, cam) {
   const T = PXS_TOSS;
   if (T.t > 0 && (T.t > 0.2 || Math.floor(T.t * 30) & 1)) { G.save(); G.translate(Math.round(T.x - cam), Math.round(T.y)); G.rotate(-T.f * Math.floor(T.r / 1.5708) * Math.PI / 2); px_skullIcon(T.key, 0, 0, PXH_SCALE, { facing: T.f }); G.restore(); }
-  const s = p.pxSl; if (s && s.t >= 0 && !p.dead) pxs_cut(s.key, s.row, s.i, s.x - cam, s.y, s.f);
+  const s = p.pxSl; if (s && s.t >= 0 && !p.dead) pxs_cut(s.key, s.row, s.i, s.x - cam, s.y, s.f, s.size);
 }
 /** The mark a blow leaves on the struck body for a few frames: thin, so the enemy's own signs stay visible. */
 function pxs_mark(h, cam) {

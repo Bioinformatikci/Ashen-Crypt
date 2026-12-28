@@ -284,26 +284,27 @@ const cb_pct = k => Math.round(tune[k] * 100);
   CHARMS[id] = { id, name, get desc() { return desc(); }, rarity, v, draw: (x, y, s = 1, t = 0) => cb_drawIcon(CHARMS[id], x, y, s, t) };
 });
 
-/** Give a Bone Charm (id, or a weighted random one not owned). Full slots: the oldest crumbles.
+/** Give a Bone Charm (id, or a weighted random one not owned). Full slots: it goes into the bag; full bag: the oldest falls to the floor.
  *  Returns the def, or null when nothing could be given. */
 function grantCharm(g, id) {
   if (!g) return null;
   if (!g.charms) g.charms = [];
   let def = id && CHARMS[id] && !g.charms.includes(id) ? CHARMS[id] : null;
   if (!def) {
-    const pool = Object.keys(CHARMS).filter(k => !g.charms.includes(k));
+    const pool = Object.keys(CHARMS).filter(k => !g.charms.includes(k) && !bag_has(g, 'charm', k));
     if (!pool.length) return null;
     def = CHARMS[rngWeighted(pool, pool.map(k => (CB_RARITY[CHARMS[k].rarity] || CB_RARITY.common).w))];
   }
   const c = cb_state(g), p = g.player;
   let lost = null;
-  if (g.charms.length >= CB_SLOTS) { lost = CHARMS[g.charms.shift()]; if (lost && lost.onLose) lost.onLose(g); }
+  if (g.charms.length >= CB_SLOTS && bag_add(g, { t: 'charm', id: def.id })) { g.toast(`${def.name} goes into the bag`); g.sfx('charm'); return def; }
+  if (g.charms.length >= CB_SLOTS) { lost = CHARMS[g.charms.shift()]; if (lost && lost.onLose) lost.onLose(g); if (lost) bag_drop(g, { t: 'charm', id: lost.id }); }
   g.charms.push(def.id);
   if (def.onGain) def.onGain(g);
   c.newSlot = g.charms.length - 1; c.newSlotT = 1.6;
   g.toast(`${def.name} — ${def.desc}`);
   if (p) {
-    if (lost) g.floaters.add(`${lost.name} crumbles`, p.rect.centerx, p.rect.top - 40, PAL.MUTED, 1.6);
+    if (lost) g.floaters.add(`${lost.name} falls`, p.rect.centerx, p.rect.top - 40, PAL.MUTED, 1.6);
     g.particles.burst(p.rect.centerx, p.rect.centery, (CB_RARITY[def.rarity] || CB_RARITY.common).col, 22, 200, 0.7, 3);
   }
   g.sfx('charm');
@@ -695,10 +696,10 @@ on('update', (g, dt) => {
   if (r && r.kind === 'combat' && !r.cleared && !r._cbRolled && !g.enemies.some(e => e.alive)) {
     r._cbRolled = true;
     if (rng() < tune.cb_charm_drop_chance) {
-      const pool = Object.keys(CHARMS).filter(k => !(g.charms || []).includes(k));
+      const pool = Object.keys(CHARMS).filter(k => !(g.charms || []).includes(k) && !bag_has(g, 'charm', k));
       if (pool.length) {
         const id = rngWeighted(pool, pool.map(k => (CB_RARITY[CHARMS[k].rarity] || CB_RARITY.common).w));
-        const x = Math.floor(r.width / 2);
+        const x = Math.floor(bag_spot(r, r.width / 2)); // clear of doors and hatches
         r.props.push(cb_makeReliquary(x, r.floor_y, id));
         g.particles.burst(x, r.floor_y - 20, PAL.BONE_DARK, 20, 220);
         g.floaters.add('A reliquary rises', x, r.floor_y - 70, PAL.BONE, 1.6);

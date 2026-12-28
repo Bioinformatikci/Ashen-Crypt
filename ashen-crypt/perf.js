@@ -61,8 +61,8 @@ if (typeof on === 'function') on('drawFront', () => { _pfSolidFrame++; });
 // in without a build. Drawing only: reads the room, never touches gameplay state or rng().
 if (typeof on === 'function' && typeof artEnvPrewarm === 'function') on('drawFront', g => {
   const r = g && g.room;
-  if (!r || !r.last || g.depth >= tune.final_depth) { if (r && !r.last) artEnvPrewarmDrop(); return; }
-  if (r.cleared || g.trans) artEnvPrewarm(g.depth + 1, g.trans ? 6 : 2);
+  if (!r || !r.last) { if (r && !r.last) artEnvPrewarmDrop(); return; }
+  if (r.cleared || g.trans) artEnvPrewarm(g.depth >= tune.final_depth ? 1 : g.depth + 1, g.trans ? 6 : 2);
 });
 
 // ---------------------------------------------------------------- text (HUD, prompts, titles)

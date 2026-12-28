@@ -17,24 +17,25 @@ function rl_give(g, id) {
   const d = RELICS[id];
   if (!g || !d) return false;
   if (d.tier === 'legend') {
-    if (g.legend) { if (g.toast) g.toast('Only one legend may walk with you'); return false; }
+    if (g.legend) { const kept = bag_add(g, { t: 'legend', id }); g.toast(kept ? `${d.name} goes into the bag` : 'The bag is full'); if (kept) g.sfx('v6_legend'); return kept; }
     g.legend = id; g.v6legendSeen = true;
     if (typeof rl_onLegend === 'function') rl_onLegend(g, id);
     g.sfx('v6_legend');
     if (g.particles && g.player) g.particles.burst(g.player.rect.centerx, g.player.rect.centery, d.color, 30, 240);
   } else {
     const old = g.relic && RELICS[g.relic];
+    if (old && old !== d) bag_keep(g, { t: 'relic', id: g.relic });
     g.relic = id;
     g.sfx('v6_relic');
     if (g.particles && g.player) g.particles.burst(g.player.rect.centerx, g.player.rect.centery, d.color, 18, 180);
-    if (old && old !== d && g.floaters && g.player) g.floaters.add(`${old.name} crumbles`, g.player.rect.centerx, g.player.rect.y - 20, old.color, 1.2); // one Reliquary slot
+    if (old && old !== d && g.floaters && g.player) g.floaters.add(`${old.name} comes off`, g.player.rect.centerx, g.player.rect.y - 20, old.color, 1.2); // one Reliquary slot
   }
   if (g.toast) g.toast(`${d.tier === 'legend' ? 'LEGEND' : 'Relic'}: ${d.name} — ${d.desc}`);
   return true;
 }
 /** Unlocked ids of a tier ('relic' | 'legend'), minus what `g` already holds. */
 function rl_pool(tier, g) {
-  return Object.keys(RELICS).filter(k => RELICS[k].tier === tier && (typeof v06Unlocked !== 'function' || v06Unlocked(k)) && (!g || (k !== g.relic && k !== g.legend)));
+  return Object.keys(RELICS).filter(k => RELICS[k].tier === tier && (typeof v06Unlocked !== 'function' || v06Unlocked(k)) && (!g || (k !== g.relic && k !== g.legend && !bag_has(g, tier, k))));
 }
 
 if (CONFIG.v06_content.value === 1) {

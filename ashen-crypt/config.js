@@ -21,6 +21,9 @@ window.CONFIG = {
   dodge_iframe_start: { value: 0.02, min: 0, max: 0.2, step: 0.01 }, // s into the dodge
   dodge_iframe_end: { value: 0.27, min: 0.05, max: 0.8, step: 0.01 }, // s into the dodge
   hurt_iframes: { value: 0.6, min: 0, max: 2, step: 0.05 },      // s invulnerable after a hit
+  skill_buffer: { value: 0.7, min: 0, max: 1.5, step: 0.05 },    // s at most a skill pressed during another move waits for that move to end
+  skill_weak: { value: 0.4, min: 0.1, max: 1, step: 0.05 },      // damage share of a Rite cast without its full resource
+  skill_weak_cd: { value: 5, min: 0, max: 20, step: 0.5 },       // s such a weak Rite waits (a full one keeps its own short wait)
   input_buffer: { value: 0.15, min: 0, max: 0.5, step: 0.01 },   // s an action press is remembered
   hitstop_hit: { value: 0.045, min: 0, max: 0.2, step: 0.005 },  // s freeze on landing a hit
   hitstop_hurt: { value: 0.06, min: 0, max: 0.2, step: 0.005 },  // s freeze on taking a hit
@@ -106,7 +109,7 @@ window.CONFIG = {
   pc_air_move: { value: 0.8, min: 0.2, max: 1, step: 0.05 },        // horizontal speed multiplier during an air slash
   pc_air_fwd: { value: 10, min: -20, max: 40, step: 1 },            // px the air-slash box sits ahead of the player's center
   // --- [meta] ---
-  meta_candles: { value: 3, min: 0, max: 8, step: 1 },              // candles (spare lives) a run starts with
+  meta_wick_hp: { value: 0.15, min: 0, max: 0.25, step: 0.01 },     // Shrine of the Wick: more of the max HP on rising, per tier
   meta_embers_floor: { value: 6, min: 0, max: 100, step: 1 },      // embers per floor reached at run end
   meta_embers_boss: { value: 15, min: 0, max: 200, step: 1 },       // embers per boss killed
   meta_souls_per_ember: { value: 35, min: 1, max: 200, step: 1 },   // souls held at run end per ember
@@ -117,7 +120,7 @@ window.CONFIG = {
   an_crouch_fold: { value: 0.6, min: 0, max: 1.2, step: 0.05 },     // rad the torso folds forward in a full crouch
   skull_drop_chance: { value: 0.05, min: 0, max: 1, step: 0.01 },   // chance a killed enemy (not a boss) drops a random skull
   start_fights: { value: 2, min: 0, max: 4, step: 1 },              // plain fights that open floor 1, before any shop, shrine or elite
-  hub_start_x: { value: 880, min: 70, max: 1200, step: 10 },        // where the hero stands in the hub at the start of a run
+  hub_start_x: { value: 840, min: 70, max: 1200, step: 10 },        // where the hero stands in the hub at the start of a run
   meta_locked_skull_chance: { value: 0.35, min: 0, max: 1, step: 0.05 }, // chance a locked skull still appears on a floor
   meta_cost_1: { value: 40, min: 0, max: 500, step: 5 },            // embers, first shrine tier
   meta_cost_2: { value: 90, min: 0, max: 800, step: 5 },            // embers, second shrine tier
@@ -216,7 +219,7 @@ window.CONFIG = {
   rm_curse_dmg: { value: 0.25, min: 0, max: 1, step: 0.05 },      // Curse of Wrath: extra damage taken
   rm_tint: { value: 1, min: 0, max: 2, step: 0.1 },               // floor colour wash strength
   // --- [room variety] ---
-  rm_squad_chance: { value: 0.5, min: 0, max: 1, step: 0.05 },    // chance a combat room opens with a themed squad (TABLES.squads)
+  rm_squad_chance: { value: 0.5, min: 0, max: 1, step: 0.05 },    // chance a combat room opens with a themed squad (FF_SQUADS, foes_floor.js)
   rm_aff_swift: { value: 0.7, min: 0.4, max: 1, step: 0.05 },     // Swift elite affix: windup time multiplier (floored at 0.4 s)
   rm_aff_poise: { value: 2, min: 0, max: 6, step: 1 },            // Stalwart elite affix: first N flinches/knockbacks ignored
   // --- [bosses] ---
@@ -349,7 +352,7 @@ window.CONFIG = {
 };
 
 window.PX_ONLY = true; // the old painted sheets (assets/sprites) are not loaded: every picture comes from assets/px
-window.GAME_VERSION = '1.0.1'; // the one place the version text comes from (splash screen; the desktop build checks it)
+window.GAME_VERSION = '1.0.7'; // the one place the version text comes from (splash screen; the desktop build checks it)
 // Data tables: one row per skull / enemy kind. Not sliders; edit the numbers here.
 window.TABLES = {
   // dmg, atk_time (s), active window (s), reach (w,h px), speed (px/s), jumps, special, sp_cost, sp_cd (s), sp_dur (s)
@@ -371,6 +374,7 @@ window.TABLES = {
   reassembler_pile_time: 4.0,
   mourner: { block_chip: 0.10, break_dmg: 30, broken_time: 1.5, turn_delay: 0.4, bash_push: 480 },
   // [kind, first floor, weight, placement]  placement: ground | platform | air
+  // How often a kind comes on each floor stands in FF_MIX (foes_floor.js); the weight here counts for strays of later runs.
   spawn_table: [
     ['hollow', 1, 6, 'ground'],
     ['archer', 1, 3, 'platform'],
@@ -379,15 +383,6 @@ window.TABLES = {
     ['reassembler', 1, 2, 'ground'],
     ['priest', 2, 2, 'ground'],
     ['mourner', 2, 2, 'ground'],
-  ],
-  // Themed enemy squads (room variety): [name, firstFloor, weight, kinds]. A squad is only drawn when
-  // every kind is also in that floor's spawn_table pool (enemies2 kinds are appended there at load).
-  squads: [
-    ['nest', 1, 3, ['archer', 'archer', 'hollow']],
-    ['pack', 1, 3, ['bonehound', 'hollow']],                    // a bonehound brings its own packmate (enemies2.js)
-    ['swarm', 1, 2, ['wisp', 'gnawer', 'gnawer', 'reassembler']],
-    ['wall', 2, 3, ['knight', 'archer', 'archer']],
-    ['choir', 2, 2, ['mourner', 'priest', 'censer']],
   ],
   floor_names: ['The Ossuary', 'Kiln Depths', 'Choir of Ash', 'The Hollow Deep', 'Ember Root'],
 };

@@ -260,7 +260,6 @@ class nf_Nightmare extends nf_Base {
 // ================================================================ into the rooms
 const nf_CLASSES = { sunken: nf_Sunken, kindled: nf_Kindled, spitter: nf_Spitter, nightmare: nf_Nightmare };
 TABLES.spawn_table.push(['sunken', 1, 3, 'ground'], ['kindled', 2, 3, 'ground'], ['spitter', 2, 3, 'ground'], ['nightmare', 3, 3, 'ground']);
-TABLES.squads.push(['graveyard', 1, 2, ['sunken', 'archer', 'sunken']], ['forge', 2, 2, ['spitter', 'kindled', 'hollow']], ['hunt', 3, 2, ['nightmare', 'spitter', 'sunken']]);
 Object.assign(RM_ENEMY_NAMES, { sunken: 'Sunken', kindled: 'Kindled', spitter: 'Spitter', nightmare: 'Nightmare' });
 on('spawnEnemy', (kind, x, yBottom, depth, g) => { const C = nf_CLASSES[kind]; return C ? new C(x, yBottom, depth, g) : null; });
 Object.assign(EA2_SHARD_COL, { sunken: [EA2_BONE_D, [92, 74, 68], [60, 44, 52]], kindled: [EA2_BONE_D, [94, 37, 60], [233, 82, 0]], spitter: [[121, 17, 44], [96, 30, 10], [181, 46, 48]], nightmare: [[58, 42, 72], [0, 98, 126], [0, 176, 218]] });

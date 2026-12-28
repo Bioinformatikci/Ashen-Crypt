@@ -125,7 +125,7 @@ const SE_WICKS = [[1232, 306], [1512, 427], [1023, 548], [1407, 529], [867, 771]
 function se_decor(room, cam, time) {
   if (!se_env() || !SE_IMG.fire || !SE_THEME[_artTheme.key] || room.kind === 'hub') return; // the hub has its own furniture
   if (!room.se_items) {
-    const L = room.se_items = [], seed = room.door.x + (room.torches[0] ? room.torches[0][0] : 0) * 3, right = room.width || room.door.right, busy = [room.door, room.bonfire, room.pedestal, room.cacheRect, ...(room.props || []).map(p => p.rect)].filter(Boolean);
+    const L = room.se_items = [], seed = room.door.x + (room.torches[0] ? room.torches[0][0] : 0) * 3, right = room.width || room.door.right, busy = [room.door, ...(room.doors || []).map(d => d.rect), room.bonfire, room.pedestal, room.cacheRect, ...(room.props || []).map(p => p.rect)].filter(Boolean);
     for (let x = 130, i = 0; x < right - 80; x += 190, i++) {
       const X = x + hh(seed + i * 11) * 90, q = hh(seed + i * 29 + 3);
       if (q > 0.72 || (room.rm_gaps || []).some(g => X > g.x - 70 && X < g.right + 70) || busy.some(b => X > b.x - 85 && X < b.right + 85)) continue;

@@ -211,13 +211,13 @@ if (HV_ON) {
       const name = def ? def.name || def.id : 'Rite', grey = !def;
       const cd = def && p.skillCd ? p.skillCd[idx] || 0 : 0, cdMax = idx === 1 ? tune.sp_free_cd : def && def.cd > 0 ? def.cd : 1;
       const have = def && def.res ? p.resGet(def.res) : Infinity, cost = def && def.cost ? def.cost : 0;
-      const ok = def && cd <= 0 && have >= cost;
+      const ok = def && cd <= 0, full = ok && have >= cost; // without its resource a Rite works, but weakly: lit, no glow
       const kw = Math.max(18, artTextW(lab, 'bold 12px ' + SANS) + 10), nw = artTextW(name, f);
       const x = xR - kw - 6 - nw;
       artKeycap(x, y, lab, grey ? 110 : 235);
       if (cd > 0) { const fr = clamp01(cd / cdMax); rect(ART_UI.ink, x, y - 9, kw * fr, 17, 0, 4, 170); artText(cd.toFixed(1), '12px ' + SANS, PAL.MUTED, x - 5, y, 255, 'right'); }
-      artText(name, f, grey ? [96, 88, 106] : ok ? [212, 200, 184] : PAL.MUTED, x + kw + 6, y, grey ? 200 : 255, 'left');
-      if (ok && cost > 0) glowAdd(x + kw / 2, y, 16, scaleCol(hv_col(pas && pas.color, PAL.GOLD), 0.5), 0.4 + 0.2 * Math.sin(t * pulseW));
+      artText(name, f, grey ? [96, 88, 106] : full ? [212, 200, 184] : ok ? [168, 156, 150] : PAL.MUTED, x + kw + 6, y, grey ? 200 : 255, 'left');
+      if (full && cost > 0) glowAdd(x + kw / 2, y, 16, scaleCol(hv_col(pas && pas.color, PAL.GOLD), 0.5), 0.4 + 0.2 * Math.sin(t * pulseW));
     }
     const rx = 906, ry = 498;
     const rel = typeof RELICS === 'object' && g.relic ? RELICS[g.relic] : null, leg = typeof RELICS === 'object' && g.legend ? RELICS[g.legend] : null;

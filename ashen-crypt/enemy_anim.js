@@ -384,7 +384,7 @@ function ea2_archerOver(en, a, r, f) {
 
 /** Every enemy but the bosses is drawn at tune.enemy_scale: about the feet, the ceiling or the middle of a flyer. */
 function ea2_draw(en, orig, cam) {
-  const s = tuneOr('enemy_scale', 1);
+  const s = tuneOr('enemy_scale', 1) * (en.big || 1);
   if (en.__ea2big || !en.rect || ea2_isBoss(en) || s === 1) return ea2_drawPose(en, orig, cam);
   const r = en.rect, x = r.centerx - cam, hang = en.state === 'hang' || en.state === 'tremble';
   const y = ea2_FLY.has(en.kind) ? r.centery : hang ? r.top : r.bottom;

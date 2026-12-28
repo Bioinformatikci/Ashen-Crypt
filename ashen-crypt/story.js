@@ -28,31 +28,25 @@ const STORY = {
   key: 'ashen-crypt-story',
   openTitle: 'THE UNBURNED',
   opening: [
-    'They laid the dead in the crypt to feed its fire.',
-    'You were the last laid down. You did not burn.',
-    'Below, the Mother of Cinders eats every soul the crypt keeps.',
-    'Go down. Wear the heads you find. Put out the fire.',
+    'The dead were laid in the crypt, and you among them.',
+    'A voice says: Get up. Go on. Fight.',
+    'Below burns a fire that eats every soul the crypt keeps.',
+    'Wear the heads you find. Put it out.',
   ],
   /** One more is carved each run (index = META.runs, held on the last). */
   lore: [
     'The crypt was dug for a fire. The dead came after, as fuel.',
     'Every skull you wear was someone\'s. The bone remembers.',
     'The Kiln Matron fired the dead hard, that they might last.',
-    'Candles burn for the remembered. Yours are borrowed.',
+    'You have read this before. You do not remember.',
     'Ash holds a shape a little while. So does grief.',
-    'The Bellwarden sang the dead to sleep, and would not stop.',
+    'The Bellwarden rings so that she need not listen.',
     'The Peddler sold urns to mourners. Now he sells to the dead.',
-    'Embers are what the fire left unfinished. It wants them.',
-    'The Mother was a hearth once, before it learned our names.',
-    'You were the last log laid on the fire. You would not burn.',
+    'The same voice woke them all. It told each a different thing.',
+    'The Mother was a hearth once, before something found her amusing.',
+    'Whoever carved this was you.',
   ],
-  ending: [
-    'The last cinder gutters, and the crypt is only dark.',
-    'No fire below. Nothing left to feed.',
-    'The heads you wore grow light, and one by one, lie down.',
-    'Above, a single candle burns for someone no one remembers.',
-    'You climb toward it, unburned.',
-  ],
+  ending: [],               // lines before the credits after the first win; empty: straight to the credits. The run never ends, so no farewell
   credits_epigraph: 'What the crypt burned, it kept. What it kept, you gave back.',
 };
 const ST_NUMERALS = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
@@ -62,7 +56,7 @@ const ST_LORE_X = 205; // world x of the hub lore stone (meta.js: meta_loreStone
 function st_seen() { try { return !!(window.localStorage && localStorage.getItem(STORY.key)); } catch (e) { return true; } }
 function st_markSeen() { try { if (window.localStorage) localStorage.setItem(STORY.key, '1'); } catch (e) { /* ignore */ } }
 /** Index of the newest lore fragment the stone shows this run. */
-function storyLoreIndex() { const n = typeof META === 'object' && META ? META.runs || 0 : 0; return Math.max(0, Math.min(STORY.lore.length - 1, n)); }
+function storyLoreIndex() { const n = typeof META === 'object' && META ? (META.runs || 0) + (META.wins || 0) : 0; return Math.max(0, Math.min(STORY.lore.length - 1, n)); }
 
 // ---------------------------------------------------------------- subtitles / barks
 /** Queue a subtitle: bottom-centre serif line with an optional speaker name; replaces the current

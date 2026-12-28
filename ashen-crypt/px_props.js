@@ -117,7 +117,7 @@ se_decor = function (room, cam, time) {
   if (room.kind === 'hub') return;
   if (typeof ra_drawLow === 'function') ra_drawLow(room, cam, time);
   if (!room.pr_items) {
-    const L = room.pr_items = [], seed = room.door.x + (room.torches[0] ? room.torches[0][0] : 0) * 3, right = room.width || room.door.right, busy = [room.door, room.bonfire, room.pedestal, room.cacheRect, ...(room.props || []).map(p => p.rect)].filter(Boolean);
+    const L = room.pr_items = [], seed = room.door.x + (room.torches[0] ? room.torches[0][0] : 0) * 3, right = room.width || room.door.right, busy = [room.door, ...(room.doors || []).map(d => d.rect), room.bonfire, room.pedestal, room.cacheRect, ...(room.props || []).map(p => p.rect)].filter(Boolean);
     for (let x = 130, i = 0; x < right - 80; x += 170, i++) {
       const X = Math.round(x + hh(seed + i * 11) * 80), q = hh(seed + i * 29 + 3);
       if (q > 0.8 || (room.rm_gaps || []).some(g => X > g.x - 70 && X < g.right + 70) || busy.some(b => X > b.x - 85 && X < b.right + 85)) continue;
@@ -180,11 +180,6 @@ rm_drawAltar = pr_over(rm_drawAltar, (pr, cam, time) => {
     for (let i = 0; i < 6; i++) { const q = _artMod(time * 0.6 + i / 6, 1); pr_dot(q < 0.5 ? [222, 52, 76] : [120, 24, 50], x + Math.sin(i * 2 + time) * 27, y - 60 - q * 70, 1, 230 * (1 - q)); }
     rm_plaque(`${RM_CURSES[pr.curse].name}: ${RM_CURSES[pr.curse].desc()}`, x, y - 170, [235, 90, 120]);
   } else textC('The altar has taken its due', 'italic 13px ' + SERIF, PAL.MUTED, x, y - 144);
-});
-rm_drawBreach = pr_over(rm_drawBreach, (r, cam, time, used) => {
-  const x = r.centerx - cam, y = r.bottom; if (pr_off(x)) return;
-  pr_s(used ? 'walled' : 'broken', x, y + 2, { k: 2, dim: used ? 0.35 : 0 }); if (!used) pr_s('passage', x, y - 6, { k: 2 }); if (!used) glowAdd(x, y - 50, 60 + 5 * Math.sin(time * 2), [50, 34, 92], 0.8);
-  pr_s('rubble', x - 34, y + 2); pr_s('rubble', x + 36, y + 2, { flip: true }); if (used) pr_s('rubble', x, y + 2, { k: 2 });
 });
 /** The breakable wall of a sealed crypt: a walled-up arch with a crack in it. */
 function pr_drawSealed(w, cam, time) {
