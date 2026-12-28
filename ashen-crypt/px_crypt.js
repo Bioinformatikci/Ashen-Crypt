@@ -26,16 +26,17 @@ const pc_prevDoor = drawDoor;
 drawDoor = function (r, isOpen, descend, time) {
   if (!pc_im() || !pr_ok()) return pc_prevDoor(r, isOpen, descend, time);
   const room = run && run.room, x = r.centerx, y = r.bottom + 2; if (!room) return;
-  if (typeof ra_drawWicks === 'function') ra_drawWicks(room, run.cam, time);
-  if (pr_off(x, 90)) { pc_memory(room, run.cam, time); return; }
-  if (room.pc_open === undefined) { room.pc_open = isOpen ? 1 : 0; room.pc_time = time; }
-  const dt = clamp(time - room.pc_time, 0, 0.1), wait = room.pc_mem && room.pc_mem.length ? tune.pc_door_wait : 0.1; room.pc_time = time;
-  if (isOpen) { room.pc_wait = (room.pc_wait || 0) + dt; if (room.pc_wait > wait) room.pc_open = Math.min(1, room.pc_open + dt / tune.pc_door_time); }
-  const k = easeInOut(room.pc_open), [fw, fh] = PC_A.face.slice(2), X = Math.round(x - fw), Y = Math.round(y - fh * PC_K), [ox, oy, ow, oh] = PC_A.open, mx = X + ox * PC_K, my = Y + oy * PC_K;
+  const st = dg_door || room, main = !dg_door || dg_door.rect === room.door; // each door's teeth keep their own time; the room's candles go with its main door
+  if (main && typeof ra_drawWicks === 'function') ra_drawWicks(room, run.cam, time);
+  if (pr_off(x, 90)) { if (main) pc_memory(room, run.cam, time); return; }
+  if (st.pc_open === undefined || (st.pc_open === 1 && !isOpen)) { st.pc_open = isOpen ? 1 : 0; st.pc_wait = 0; st.pc_time = time; }
+  const dt = clamp(time - st.pc_time, 0, 0.1), wait = room.pc_mem && room.pc_mem.length ? tune.pc_door_wait : 0.1; st.pc_time = time;
+  if (isOpen) { st.pc_wait = (st.pc_wait || 0) + dt; if (st.pc_wait > wait) st.pc_open = Math.min(1, st.pc_open + dt / tune.pc_door_time); }
+  const k = easeInOut(st.pc_open), [fw, fh] = PC_A.face.slice(2), X = Math.round(x - fw), Y = Math.round(y - fh * PC_K), [ox, oy, ow, oh] = PC_A.open, mx = X + ox * PC_K, my = Y + oy * PC_K;
   G.save(); G.imageSmoothingEnabled = false;
   pc_s(descend ? 'steps' : 'throat', mx, my);
   G.save(); G.beginPath(); G.rect(mx, my, ow * PC_K, oh * PC_K); G.clip();
-  const shake = room.pc_open > 0 && room.pc_open < 1 ? (Math.floor(time * 30) % 2) * 2 : 0, th = PC_A.up[3], slide = Math.round(k * (th - 4)); // the tips stay in sight, open or shut
+  const shake = st.pc_open > 0 && st.pc_open < 1 ? (Math.floor(time * 30) % 2) * 2 : 0, th = PC_A.up[3], slide = Math.round(k * (th - 4)); // the tips stay in sight, open or shut
   pc_s('up', mx + shake, my, PC_K, [slide, th - slide]);
   pc_s('lo', mx - shake, my + (oh - th + slide) * PC_K, PC_K, [0, th - slide]);
   G.restore();
@@ -49,17 +50,17 @@ drawDoor = function (r, isOpen, descend, time) {
   }
   G.restore();
   // the crown of candles takes light when it opens
-  PC_A.candles.forEach(([cx, cy], i) => { if (room.pc_open * 5 > i + 0.5 || (!isOpen && i === 2)) { const X1 = X + (cx + 0.5) * PC_K, Y1 = Y + (cy + 1) * PC_K; pr_fire('candlefire', X1, Y1, time, i * 3, { k: 2 }); glowAdd(X1, Y1 - 6, 20, [120, 60, 20], 0.7); } });
+  PC_A.candles.forEach(([cx, cy], i) => { if (st.pc_open * 5 > i + 0.5 || (!isOpen && i === 2)) { const X1 = X + (cx + 0.5) * PC_K, Y1 = Y + (cy + 1) * PC_K; pr_fire('candlefire', X1, Y1, time, i * 3, { k: 2 }); glowAdd(X1, Y1 - 6, 20, [120, 60, 20], 0.7); } });
   if (k > 0) glowAdd(x, y - 44, 70 * k + 3 * Math.sin(time * 3), descend ? [52, 38, 96] : [104, 54, 24], 0.8 * k);
   for (const s of room.platforms || []) { const q = s.move(-Math.trunc(run.cam), 0); if (q.right > X && q.x < X + fw * PC_K && q.bottom > Y) drawSolid(q, false); } // a ledge in front of the face stays in front
-  pc_memory(room, run.cam, time);
+  if (main) pc_memory(room, run.cam, time);
 };
 
 // ---------------------------------------------------------------- the room remembers
 on('enemyKilled', (g, en) => {
   const r = g.room; if (!r || !en.rect || en.boss_name) return;
   const L = r.pc_mem || (r.pc_mem = []); if (L.length >= tune.pc_memory_max) return;
-  let x = en.rect.centerx; const last = r.door.x - 40; if ((r.rm_gaps || []).some(q => x > q.x - 10 && x < q.right + 10)) return;
+  let x = en.rect.centerx; const last = r.width - 130; if ((r.rm_gaps || []).some(q => x > q.x - 10 && x < q.right + 10)) return;
   for (let i = 0; i < 6 && L.some(m => Math.abs(m.x - x) < 18); i++) x += i & 1 ? -(i + 1) * 18 : (i + 1) * 18; // side by side, not on each other
   x = clamp(x, 40, last); L.push({ x, y: groundBelow(x, en.rect.bottom - 8, r.solids, r.floor_y), at: g.time });
 });

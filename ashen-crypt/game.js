@@ -201,6 +201,8 @@ class Player {
   /** Id of the special/skill the current action runs (skill B / Rite id, else the skull's special). */
   get activeSpecialId() { return this.skillId || SK(this.actionSkull).special; }
   /** Skill definition {id,name,res,cost,cd,dur} for slot 1 (B) or 2 (Rite) of the worn skull, or null. */
+  /** Keeps a skill pressed during another move until that move ends (a later press replaces it). */
+  bufferSkill(name) { this.buffered = [name, Math.min(tune.skill_buffer, Math.max(tune.input_buffer, this.actionDur - this.actionT + 0.05))]; }
   skillAt(idx) { const s = this.skull; return (s.skills && s.skills[idx - 1]) || null; }
   /** Amount of skull resource `id` stored for skull `key` (default: worn skull). */
   resGet(id, key) { const o = this.skRes[key || this.skull.key]; return (o && o[id]) || 0; }
@@ -354,7 +356,7 @@ class Player {
     if (ok) this.buffered = null;
     else if (buffer && (!free || (name === 'special' && this.specialCd > 0 && this.specialCd <= tune.input_buffer)
       || (name === 'attack' && this.comboLock > 0 && this.comboLock <= tune.input_buffer))) // busy, or a few frames from ready
-      this.buffered = [name, Math.max(tune.input_buffer, name === 'attack' && this.action === 'attack' ? this.actionDur - this.actionT + 0.05 : 0)]; // a press during a swing always chains
+      this.buffered = [name, Math.max(tune.input_buffer, name === 'attack' && this.action === 'attack' ? this.actionDur - this.actionT + 0.05 : name === 'special' && this.action !== null ? Math.min(tune.skill_buffer, this.actionDur - this.actionT + 0.05) : 0)]; // a press during a swing always chains
     else if (name === 'attack' && this.comboLock > 0 && free && !this.dead) this.events.push(['combo_wait']);
     return ok;
   }
@@ -363,17 +365,19 @@ class Player {
   trySkill(idx) {
     const s = this.skull, def = this.skillAt(idx), g = this.game;
     if (!def) { if (idx === 1) return this.tryAction('special'); if (g && !this.dead && this.action === null) g.sfx('deny'); return false; }
-    if (this.action !== null || this.dead) return false;
+    if (this.dead) return false;
+    if (this.action !== null) { this.bufferSkill('skill' + idx); return false; } // busy: it comes out when the move ends
     const cost = def.cost ? pipe('skillCost', def.cost, this, def.id) : 0;
     this._skillTry = { idx, def };
-    let ok = this.skillCd[idx] <= 0 && (!def.res || this.resGet(def.res) >= cost) && pipe('canSkill', true, this, def, idx);
-    if (!ok) { if (g) g.sfx('deny'); }
+    const weak = this.skillWeak = !!def.res && this.resGet(def.res) < cost; // a Rite without its full resource still works, only weaker
+    let ok = this.skillCd[idx] <= 0 && pipe('canSkill', true, this, def, idx);
+    if (!ok) { if (this.skillCd[idx] > 0 && this.skillCd[idx] <= tune.input_buffer) this.buffered = ['skill' + idx, tune.input_buffer + 0.05]; else if (g) g.sfx('deny'); }
     else if (idx === 1 && !pipe('canSpecial', true, this, s)) ok = false; // another module may refuse
     else if (!this._spendSpecial(idx === 1 ? pipe('specialCost', def.sp_cost || 0, this, s) : (def.sta || 0))) ok = false;
     if (ok) {
       this._skillPend = def.id;
-      this.start('special', def.dur || s.sp_dur); this.skillCd[idx] = idx === 1 ? tune.sp_free_cd : def.cd || 0; this.events.push(['special', def.id]);
-      if (def.res && cost) this.resAdd(def.res, -cost);
+      this.start('special', def.dur || s.sp_dur); this.skillCd[idx] = idx === 1 ? tune.sp_free_cd : weak ? Math.max(def.cd || 0, tune.skill_weak_cd) : def.cd || 0; this.events.push(['special', def.id]);
+      if (def.res && cost && !weak) this.resAdd(def.res, -cost);
       const sd = skillDef(def.id); if (sd && sd.start) sd.start(this, g);
       if (idx === 1) emit('specialUsed', this, s);
       emit('skillUsed', g, this, def.id, idx);
@@ -396,7 +400,7 @@ class Player {
     if (this.invincible || this.dead) return false;
     if (ask('playerHitIntercept', this, dmg, fromX)) return false; // e.g. a parry or a perfect dodge
     const poise = !!ask('playerPoise', this); // v0.8: an empowered Warden is hurt but never moved or interrupted
-    dmg = pipe('playerTakeDamage', dmg, this, fromX);
+    dmg = lp_cap(pipe('playerTakeDamage', dmg, this, fromX), this);
     this.hp = Math.max(0, this.hp - Math.trunc(dmg));
     emit('playerHurt', this, dmg, fromX);
     this.iframes = tune.hurt_iframes; if (poise && this.hp > 0) return true;
@@ -434,7 +438,8 @@ class Player {
       this.buffered = left > 0 ? [name, left] : null;
       if (this.buffered && (this.action === null || (name === 'dodge' && this.canCancelIntoDodge()))
         && !(name === 'special' && this.specialCd > 0) && !(name === 'attack' && this.comboLock > 0)) {
-        this.tryAction(name, false); this.buffered = null;
+        if (name.startsWith('skill')) { if (this.skillCd[+name[5]] <= 0) { this.buffered = null; this.trySkill(+name[5]); } }
+        else { this.tryAction(name, false); this.buffered = null; }
       }
     }
     const s = this.skull;
@@ -584,11 +589,11 @@ class Room {
       else { this.cache = tune.cache_souls * depth; this.cacheRect = new R(mid - 15, FLOOR_Y - 30, 30, 30); }
     } else if (kind === 'combat') {
       const n = Math.min(tune.enemies_per_room_max, rngInt(2, 3) + (depth - 1) + Math.floor(index / 4));
-      const table = TABLES.spawn_table.filter(r => r[1] <= depth);
+      const table = ff_rows(depth); // foes_floor.js: each floor has its own mix
       const kinds = table.map(r => r[0]), weights = table.map(r => r[2]), place = Object.fromEntries(table.map(r => [r[0], r[3]]));
-      // Room variety: sometimes open with a themed squad (TABLES.squads) whose kinds all belong to this
+      // Room variety: sometimes open with a themed squad (ff_squads) whose kinds all belong to this
       // floor's pool, trimmed to n; the rest of the room is topped up with normal weighted picks.
-      const squads = (TABLES.squads || []).filter(s => s[1] <= depth && s[3].every(k => k in place));
+      const squads = ff_squads(depth).filter(s => s[3].every(k => k in place));
       this.rm_squad = null;
       let pre = [];
       if (squads.length && rng() < tune.rm_squad_chance) {
@@ -608,19 +613,19 @@ class Room {
 }
 /** The body a blow can hit: the enemy's box grown with its drawn size, feet (or a flyer's middle) in place. */
 function hurtBox(en) {
-  const r = en.rect, s = en.boss_name ? 1 : Math.max(1, tune.enemy_scale), w = Math.round(r.w * s), h = Math.round(r.h * s);
+  const r = en.rect, s = en.boss_name ? 1 : Math.max(1, tune.enemy_scale) * (en.big || 1), w = Math.round(r.w * s), h = Math.round(r.h * s);
   return new R(Math.round(r.centerx - w / 2), en.kind === 'wisp' ? Math.round(r.centery - h / 2) : r.bottom - h, w, h);
 }
 /** HP bar width on the HUD: grows with max HP, but stops short of the room map. */
 const hpBarW = p => Math.min(300, 2.2 * p.maxHp);
-/** A random skull out of every skull in the game, except the ones in not. */
-function randomSkull(not) { const l = Object.keys(TABLES.skulls).filter(k => !not.includes(k)); return l.length ? rngChoice(l) : null; }
+/** A random skull out of every skull in the game, except the ones in not and those only the cursed chest holds. */
+function randomSkull(not) { const l = Object.keys(TABLES.skulls).filter(k => !not.includes(k) && !CC_SKULLS.includes(k)); return l.length ? rngChoice(l) : null; }
 /** A skull lying on the floor at x: F takes it, or swaps it for the worn one. */
 function skullDrop(x, y, key) {
-  const d = { skullDrop: true, get active() { return !run || !run.enemies.some(e => e.alive); }, key, t: 0, rect: new R(Math.round(x) - 14, y - 34, 28, 34) };
+  const d = { skullDrop: true, key, t: 0, rect: new R(Math.round(x) - 14, y - 34, 28, 34) };
   d.update = (g, dt) => { d.t += dt; };
   d.interact = {
-    prompt: g => `F  ${g.skulls.length < 2 ? 'Take' : `Swap ${SK(g.skulls[g.skullIdx]).name} for`} ${SK(d.key).name}  ·  ${SK(d.key).desc}`,
+    prompt: g => `F  ${g.skulls.length < 2 || cr_at(g) >= 0 || bag_room(g) ? 'Take' : `Swap ${SK(g.skulls[g.skullIdx]).name} for`} ${SK(d.key).name}  ·  ${SK(d.key).desc}`,
     use: g => { const old = g.takeSkull(d.key, d.rect.centerx, d.rect.y); if (old) d.key = old; else g.room.props = g.room.props.filter(o => o !== d); },
   };
   d.draw = (cam, time) => {
@@ -632,10 +637,10 @@ function skullDrop(x, y, key) {
   return d;
 }
 on('enemyKilled', (g, en) => {
-  if (en.boss_name || rng() >= tune.skull_drop_chance) return;
+  if (en.boss_name || en.guardian || rng() >= tune.skull_drop_chance) return;
   const lying = g.room.props.filter(o => o.skullDrop);
-  const key = randomSkull([...g.skulls, ...lying.map(o => o.key), ...g.rooms.map(o => o.skullKey)]); if (!key) return; // never one held, lying here or on a pedestal
-  let x = Math.max(60, Math.min(g.room.width - 150, en.rect.centerx));
+  const key = randomSkull([...g.skulls, ...g.bag.filter(o => o.t === 'skull').map(o => o.id), ...lying.map(o => o.key), ...g.rooms.map(o => o.skullKey)]); if (!key) return; // never one held, lying here or on a pedestal
+  let x = Math.max(170, Math.min(g.room.width - 190, en.rect.centerx)); // clear of the doors at both ends: walking to it must not walk you out
   for (let i = 0; i < 8 && lying.some(o => Math.abs(o.rect.centerx - x) < 60); i++) x = x > 320 ? x - 60 : x + 420; // beside another drop, not on it
   for (const p of g.room.rm_gaps || []) if (x > p.x - 24 && x < p.right + 24) x = x < p.centerx ? p.x - 40 : p.right + 40; // never over a pit
   g.room.props.push(skullDrop(x, g.room.floor_y, key)); g.sfx('pickup'); g.toast(`${SK(key).name} skull dropped`);
@@ -645,18 +650,22 @@ function generateFloor(depth, owned) {
   for (let i = rngInt(2, 3); i > 0; i--) kinds.push('combat');
   kinds.push('treasure');
   for (let i = rngInt(1, 2); i > 0; i--) kinds.push('combat');
-  kinds.push('rest', 'combat', 'boss');
+  kinds.push('combat', 'rest', 'boss'); // the bonfire is always the last room before the boss
   const plan = pipe('floorPlan', kinds.slice(), depth).slice();
   kinds.length = 0; kinds.push(...plan);
   const avail = SKULL_KEYS().filter(k => !owned.includes(k));
   const skull = avail.length ? rngChoice(avail) : null;
-  return kinds.map((k, i) => new Room(k, i, depth, i === kinds.length - 1, k === 'treasure' && depth > 1 ? skull : null)); // floor 1 already gave a random skull: its treasure is souls
+  const rooms = kinds.map((k, i) => new Room(k, i, depth, i === kinds.length - 1, k === 'treasure' && depth > 1 ? skull : null)); // floor 1's first fight already gives a skull: its treasure is souls
+  dg_connect(rooms, depth); // dungeon.js: which room leads where
+  cc_place(rooms, depth);   // cursed.js: the chained chest
+  sp_place(rooms);          // passages.js: what waits behind a cracked wall
+  return rooms;
 }
 
 // ---------------------------------------------------------------- main.py (Game)
-const STATS = [['vigor', 'Vigor', () => `+${tune.vigor_hp} max HP`], ['endurance', 'Endurance', () => `+${tune.endurance_stamina} max stamina`],
-  ['strength', 'Strength', () => `+${Math.round(tune.strength_mult * 100)}% damage`]];
-const CONTROLS_LINE = '←/→ move   SPACE jump   ↓ crouch   Z attack   SHIFT dodge   A swap   Q/W/E skills   S empower   D heal   F use   ESC pause';
+const STATS = [['vigor', 'More life', () => `+${tune.vigor_hp} max HP`], ['endurance', 'More stamina', () => `+${tune.endurance_stamina} max stamina`],
+  ['strength', 'More damage', () => `+${Math.round(tune.strength_mult * 100)}% damage`]];
+const CONTROLS_LINE = '←/→ move   SPACE jump   ↓ crouch   Z attack   SHIFT dodge   A swap   Q/W/E skills   S empower   D heal   F use   G bag   ESC pause';
 
 /** Menu choice 0..2 from a key: 1/2/3 on the keyboard; X/Y/LB on a gamepad (ashen-crypt-run.html synthesises
  *  them as KeyJ/KeyU/KeyL, accepted only while the pad is the active device so J never buys by accident). */
@@ -672,27 +681,28 @@ class Game {
   }
   newRun() {
     this.dev = devMode; if (typeof meta_devSwap === 'function') meta_devSwap(devMode);
-    this.depth = 1; this.stats = { vigor: 0, endurance: 0, strength: 0 };
-    this.skulls = ['wanderer', randomSkull(['wanderer'])]; this.skullIdx = 0; // always the Wanderer, plus one random skull
+    lp_first(this); this.depth = 1; this.stats = { vigor: 0, endurance: 0, strength: 0 };
+    this.bag = []; this.skulls = [CR_KEY]; this.skullIdx = 0; // one poor skull (first_skull.js)
     this.souls = 0; this.ash = null; this.echo = null;
     this.shake = this.hitstop = this.trauma = this._shakeOut = 0; this.trans = null; this.toastText = ''; this.toastT = 0; this.deadT = 0; this.victoryT = 0;
     this.kills = 0; this.deaths = 0;
     this.rooms = generateFloor(this.depth, this.skulls); this.checkpoint = 0;
     this.player = new Player(this); this.player.restore();
-    this.enterRoom(0); this.toast(`Your second skull this run: ${SK(this.skulls[1]).name}`); this.mode = 'play';
+    this.enterRoom(0); this.toast('One skull. The first fight you win leaves another'); this.mode = 'play';
     emit('runStart', this);
   }
   spawn(kind, x, yb) {
-    const e = ask('spawnEnemy', kind, x, yb, this.depth, this) || makeEnemy(kind, x, yb, this.depth);
+    kind = lp_kind(this, kind); const e = lp_boss(ask('spawnEnemy', kind, x, yb, this.depth, this) || makeEnemy(kind, x, yb, this.depth)); // laps.js: later runs are harder
     if (e.room_w !== undefined) e.room_w = this.room.width;
     return e;
   }
   win() { this.mode = 'victory'; this.victoryT = 0; this.sfx('victory'); }
-  enterRoom(i) {
+  /** via: the door of room i the hero steps out of; none at a floor's start or a bonfire. */
+  enterRoom(i, via) {
     this.roomIdx = i; this.room = this.rooms[i]; this.room.visited = true;
-    this.enemies = this.room.cleared ? [] : this.room.spawns.map(([k, x, yb]) => this.spawn(k, x, yb));
+    const x = dg_arrive(this, via), kept = this.room.kept; this.room.kept = null;
+    this.enemies = this.room.cleared ? [] : kept || dg_spawns(this, x).map(([k, sx, yb]) => this.spawn(k, sx, yb));
     this.projectiles = []; this.particles.p = []; this.floaters.items = []; this.recorder.clear();
-    this.player.place(70, this.room.floor_y - this.player.H); this.cam = 0;
     const a = this.ash;
     this.echo = a && a.depth === this.depth && a.room === i ? new AshEcho(a.frames, a.souls) : null;
     if (this.echo) this.toast('Your ashen echo lingers here');
@@ -701,12 +711,12 @@ class Game {
     emit('roomEnter', this, this.room);
   }
   descend() {
-    this.depth++; emit('descend', this); this.rooms = generateFloor(this.depth, this.skulls); this.checkpoint = 0; this.ash = null;
+    this.depth++; emit('descend', this); this.rooms = generateFloor(this.depth, [...this.skulls, ...this.bag.filter(o => o.t === 'skull').map(o => o.id)]); this.checkpoint = 0; this.ash = null;
     const p = this.player; p.hp = Math.min(p.maxHp, Math.round(p.hp + (p.maxHp - p.hp) * tune.landing_heal));
-    this.enterRoom(0); this.toast(`Floor ${this.depth} — ${floorName(this.depth)}`);
+    this.enterRoom(0); this.toast(`Floor ${this.depth} — ${floorName(this.depth)}`); lp_save(this);
   }
   transition(fn) { if (!this.trans) this.trans = { t: 0, fn, phase: 'out' }; }
-  repopulate() { for (const r of this.rooms) if (r.kind === 'combat') r.cleared = false; }
+  repopulate() { for (const r of this.rooms) { r.kept = null; if (r.kind === 'combat') r.cleared = false; } }
   respawn() {
     this.ash = this.souls > 0 ? { depth: this.depth, room: this.roomIdx, frames: this.recorder.frames.slice(), souls: this.souls } : null;
     this.souls = 0; this.repopulate(); this.player.restore(); this.enterRoom(this.checkpoint); this.mode = 'play';
@@ -810,12 +820,15 @@ class Game {
     this.addShake(9); this.hitstop = Math.max(this.hitstop, tune.hitstop_hurt);
     this.particles.burst(p.rect.centerx, p.rect.centery, PAL.BLOOD, 14, 240); this.sfx('hurt');
   }
-  /** Takes a skull at (x, y); with two already, the worn one is swapped out and returned. */
+  /** Takes a skull at (x, y): worn when a place is free or the poor first skull holds one, else into the bag; with a full bag the worn one is swapped out and returned. */
   takeSkull(key, x, y) {
-    let old = null;
-    if (this.skulls.length < 2) { this.skulls.push(key); this.skullIdx = this.skulls.length - 1; }
+    let old = null, last = '';
+    if (cr_replace(this, key)) last = `. The ${SK(CR_KEY).name} one falls apart`;
+    else if (this.skulls.length < 2) { this.skulls.push(key); this.skullIdx = this.skulls.length - 1; }
+    else if (bag_add(this, { t: 'skull', id: key })) { this.toast(`${SK(key).name} skull goes into the bag`); this.sfx('pickup'); this.particles.burst(x, y, SK(key).color, 24, 200); return null; }
     else { old = this.skulls[this.skullIdx]; this.skulls[this.skullIdx] = key; }
-    this.toast(`${SK(key).name} skull acquired`); this.sfx('pickup'); this.particles.burst(x, y, SK(key).color, 24, 200);
+    delete this.player._cds[key]; // its skills are ready at once
+    this.toast(`${SK(key).name} skull acquired${last}`); this.sfx('pickup'); this.particles.burst(x, y, SK(key).color, 24, 200);
     return old;
   }
   /** The interactable near the player: [kind, prompt] or null. */
@@ -826,9 +839,9 @@ class Game {
     if (drop && Math.abs(drop.rect.centerx - p.rect.centerx) < 20) return take; // standing right on it; from further off, whatever lies beside it comes first
     for (const o of r.props) if (!o.skullDrop && near(o)) return ['prop', o.interact.prompt(this), o];
     const extra = ask('interactable', this); if (extra) return extra; // [kind, prompt, {use(g)}]
-    if (r.bonfire && p.rect.colliderect(r.bonfire.inflate(80, 20))) return ['bonfire', 'F  Rest at bonfire'];
+    if (r.bonfire && p.rect.colliderect(r.bonfire.inflate(80, 20))) { const said = bonfirePrompt(this, r); if (said) return ['bonfire', said]; }
     if (r.skullKey && r.pedestal && p.rect.colliderect(r.pedestal.inflate(60, 20))) {
-      const s = SK(r.skullKey), verb = this.skulls.length < 2 ? 'Take' : 'Swap for';
+      const s = SK(r.skullKey), verb = this.skulls.length < 2 || cr_at(this) >= 0 ? 'Take' : 'Swap for';
       return ['skull', `F  ${verb} ${s.name} skull  (${s.desc} Special: ${s.sp_name})`];
     }
     if (r.cache && r.cacheRect && p.rect.colliderect(r.cacheRect.inflate(60, 20))) return ['cache', 'F  Open soul cache'];
@@ -839,14 +852,14 @@ class Game {
     const r = this.room;
     if (it[0] === 'prop') { it[2].interact.use(this); this.sfx('interact'); return; }
     if (it[2] && it[2].use) { it[2].use(this); return; }
-    if (it[0] === 'bonfire') this.rest();
+    if (it[0] === 'bonfire') bonfireUse(this, r);
     else if (it[0] === 'skull') {
       r.skullKey = this.takeSkull(r.skullKey, r.pedestal.centerx, r.pedestal.top - 20); // held skull goes on the pedestal
     } else if (it[0] === 'cache') {
       this.souls += r.cache;
       this.floaters.add(`+${r.cache}`, r.cacheRect.centerx, r.cacheRect.top - 10, PAL.GOLD, 1.2);
       this.particles.burst(r.cacheRect.centerx, r.cacheRect.centery, PAL.GOLD, 30, 240);
-      r.cache = 0; this.sfx('souls');
+      r.cache = 0; this.sfx('chest'); this.sfx('souls');
     }
   }
   /** Input for one step. pressed/released: arrays of key codes this step. Returns 'pause' or 'title' to change scene. */
@@ -864,7 +877,7 @@ class Game {
     }
     for (const c of pressed) {
       if (this.mode === 'victory') { // ENTER/ESC: on to the ending (ending.js), else straight to the title
-        if ((c === 'Enter' || c === 'Escape') && this.victoryT > 2) { if (typeof ending_begin === 'function') { ending_begin(this); return null; } return 'title'; }
+        if ((c === 'Enter' || c === 'Escape') && this.victoryT > 2) { if (META.endOwed) ending_begin(this); else lp_next(this); return null; } // the first win ever shows the ending, or the next one if it was left halfway
       }
       else if (this.mode === 'dead') { if (c === 'Enter' && this.deadT > 1.2) this.transition(() => this.respawn()); }
       else if (this.mode === 'bonfire') {
@@ -881,6 +894,7 @@ class Game {
     return null;
   }
   update(dt, keyDown) {
+    lp_tick(this, dt);
     if (MODES[this.mode]) { this.time += dt; this.trauma = Math.max(0, (this.trauma || 0) - tune.pf_trauma_decay * dt); this._syncShake(); MODES[this.mode].update(this, dt); this.particles.update(dt); this.floaters.update(dt); return; }
     dt = pipe('timeScale', dt, this); // slow-motion
     this.time += dt;
@@ -918,7 +932,7 @@ class Game {
         this.echo = this.ash = null;
       }
     }
-    for (const en of this.enemies) if (en.alive) en.update(dt, this.room.solids, p, this);
+    for (const en of this.enemies) if (en.alive) en.update(dt * lp_haste(en), this.room.solids, p, this);
     this.enemies = this.enemies.filter(en => en.alive);
     if (this.echo) this.echo.update(dt, p, this);
     if (this.mode === 'play' && !p.dead) this.recorder.record(p);
@@ -929,12 +943,9 @@ class Game {
     this.particles.update(dt); this.floaters.update(dt);
 
     const r = this.room;
-    if (!r.cleared && !this.enemies.length) { r.cleared = true; this.sfx('clear'); if (r.kind !== 'boss') this.toast('The way is open'); }
-    if (r.cleared && !p.dead && p.rect.colliderect(r.door) && !this.trans && !ask('doorBlocked', this)) {
-      this.sfx('door');
-      if (r.last && this.depth >= tune.final_depth) this.transition(() => this.win());
-      else this.transition(r.last ? () => this.descend() : () => this.enterRoom(this.roomIdx + 1));
-    }
+    if (!r.cleared && !this.enemies.length && !ff_busy(this)) { r.cleared = true; this.sfx('clear'); if (r.kind !== 'boss') this.toast('The way is open'); }
+    if (r.doors) dg_update(this);
+    else if (r.cleared && !p.dead && p.rect.colliderect(r.door) && !this.trans) ask('doorBlocked', this); // a side chamber (rooms_explore.js) has its own way out
     if (p.rect.top > 540 + 200 && !p.dead) p.hp = 0;
     if (p.dead && this.mode === 'play' && !ask('deathIntercept', this)) {
       this.mode = 'dead'; this.deaths++; this.sfx('death'); this.deadT = 0;
@@ -982,14 +993,13 @@ class Game {
     }
     se_decor(r, cam, t);
     for (const s of r.solids) { const sr = s.move(-cam, 0); if (sr.right > 0 && sr.left < 960) drawSolid(sr, s === r.floor || s.h > 100); }
-    const dr = r.door.move(-cam, 0);
-    drawDoor(dr, r.cleared, r.last, t);
-    if (!r.cleared) artLight(dr.centerx, dr.y + 62, 60, [255, 70, 70], 0.6);
-    else artLight(dr.centerx, dr.y + 55, r.last ? 190 : 160, r.last ? [170, 140, 255] : [255, 222, 170], 0.85);
+    if (r.doors) dg_drawDoors(this, cam, t);
+    else { const dr = r.door.move(-cam, 0); drawDoor(dr, r.cleared, false, t); artLight(dr.centerx, dr.y + 55, 160, [255, 222, 170], 0.85); }
     if (r.bonfire) {
       const b = r.bonfire.move(-cam, 0);
-      drawBonfire(b, t);
-      artLight(b.centerx, b.bottom - 26, 330 * (0.94 + 0.06 * Math.sin(t * 9)), warm, 1);
+      const lit = bonfireLit(r); // 1 burning, 0.5 low (rested here), 0 out
+      if (lit === 1) drawBonfire(b, t); else drawLowBonfire(b, t, lit);
+      if (lit) artLight(b.centerx, b.bottom - 26, 330 * lit * (0.94 + 0.06 * Math.sin(t * 9)), warm, 1);
     }
     if (r.pedestal) {
       const col = r.skullKey ? SK(r.skullKey).color : PAL.BONE, pr = r.pedestal.move(-cam, 0);
@@ -1031,7 +1041,7 @@ class Game {
     this.floaters.draw(cam);
     emit('drawFront', this, cam);
     const it = this.mode === 'play' && !this.trans ? this.interactable() : null;
-    if (it) this.drawPrompt(it[1], p.rect.centerx - cam, p.rect.top - (this.room.kind === 'hub' ? 76 : 34)); // in the hub, above the shrine's symbol
+    if (it) this.drawPrompt(it[1], p.rect.centerx - cam, p.rect.top - (this.room.kind === 'hub' && !(it[2] && it[2].low) ? 76 : 34)); // in the hub, above the shrine's symbol; at the stone (talks.js) under its words
   }
   /** Interaction prompt above the player: a dark pill with a keycap for the leading key. */
   drawPrompt(text, x, y) {
@@ -1097,13 +1107,11 @@ class Game {
       glowAdd(rx + 50, 84, 50, [90, 64, 10], 0.6 + 0.3 * Math.sin(t * 6));
       artText('RESONANCE', 'bold 13px ' + SANS, PAL.GOLD, rx, 84, 255, 'left', 2);
     }
-    // ---- top-centre: the floor's rooms as carved tiles
-    const n = this.rooms.length, pitch = 24, x0 = 960 / 2 - (n * pitch - 8) / 2, ty = 16;
-    rect(ART_UI.ink, x0 - 8, ty - 6, n * pitch - 8 + 16, 28, 0, 8, 150);
-    line([52, 46, 62], [x0 + 8, ty + 8], [x0 + (n - 1) * pitch + 8, ty + 8], 2);
-    this.rooms.forEach((rm, i) => {
-      const x = x0 + i * pitch, cx = x + 8, cy = ty + 8, cur = i === this.roomIdx;
-      const known = rm.visited || rm.kind === 'boss' || rm.kind === 'rest' || rm.kind === 'hub';
+    // ---- top-centre: the floor's map (dungeon.js), rooms seen so far
+    const map = dg_map(this);
+    for (const [x1, y1, x2, y2] of map.links) line([110, 98, 126], [x1, y1], [x2, y2], 2);
+    for (const { i, room: rm, x, y: ty, cur, known } of map.cells) {
+      const cx = x + 8, cy = ty + 8;
       if (cur) { glowAdd(cx, cy, 26, [110, 84, 30], 0.7); poly(PAL.GOLD, [[cx - 4, ty - 7], [cx + 4, ty - 7], [cx, ty - 3]]); }
       rect(ART_UI.ink, x - 1, ty - 1, 18, 19, 0, 4);
       rect(rm.visited ? [62, 55, 72] : [38, 34, 46], x, ty, 16, 16, 0, 3);
@@ -1117,9 +1125,9 @@ class Game {
       else if (rm.kind === 'treasure') { poly(PAL.GOLD, [[cx, cy - 5], [cx + 4, cy], [cx, cy + 5], [cx - 4, cy]]); poly([255, 240, 190], [[cx, cy - 2], [cx + 1.5, cy], [cx, cy + 2], [cx - 1.5, cy]]); }
       else if (rm.kind === 'combat') { line(rm.cleared ? [130, 120, 140] : PAL.BONE, [cx - 4, cy - 4], [cx + 4, cy + 4], 2); line(rm.cleared ? [130, 120, 140] : PAL.BONE, [cx + 4, cy - 4], [cx - 4, cy + 4], 2); }
       else { circle(custom || PAL.MUTED, cx, cy, 4); circle([255, 255, 255], cx - 1, cy - 1, 1.2, 0, 120); }
-      if (this.ash && this.ash.depth === this.depth && this.ash.room === i) { glowAdd(cx + 6, cy - 6, 10, [80, 70, 100], 0.8); circle([220, 210, 240], cx + 6, cy - 6, 2.5); }
-    });
-    artText(`FLOOR ${this.depth}  ·  ${floorName(this.depth).toUpperCase()}`, 'bold 13px ' + SANS, [170, 160, 180], 960 / 2, 50, 230, 'center', 2);
+      if ((this.ash && this.ash.depth === this.depth && this.ash.room === i) || bag_lies(rm)) { glowAdd(cx + 6, cy - 6, 10, [80, 70, 100], 0.8); circle([220, 210, 240], cx + 6, cy - 6, 2.5); }
+    }
+    artText(`FLOOR ${this.depth}  ·  ${floorName(this.depth).toUpperCase()}`, 'bold 13px ' + SANS, [170, 160, 180], 960 / 2, map.bottom + 18, 230, 'center', 2);
     // ---- top-right: souls
     const sv = String(Math.floor(s.souls)), sf = 'bold 30px ' + SERIF, sw = artTextW(sv, sf);
     G.save(); if (s.soulPulse > 0) { G.shadowColor = `rgba(255,200,90,${0.6 * s.soulPulse})`; G.shadowBlur = 14; }
@@ -1174,8 +1182,8 @@ class Game {
     emit('drawHud', this);
     if (this.toastT > 0 && (!this.st_open || this.st_open.done) && this.mode === 'play' && (typeof scene === 'undefined' || scene === 'play')) { // never behind a menu panel
       const a = 255 * Math.min(1, this.toastT * 2), rise = (1 - Math.min(1, (2.2 - this.toastT) * 4)) * 8;
-      artText(this.toastText, 'bold 28px ' + SERIF, [238, 230, 214], 960 / 2, 112 + rise, a, 'center', 2);
-      artDivider(960 / 2, 136 + rise, Math.min(520, artTextW(this.toastText, 'bold 28px ' + SERIF, 2) + 80), [190, 150, 110], a * 0.8);
+      artText(this.toastText, 'bold 28px ' + SERIF, [238, 230, 214], 960 / 2, dg_map(this).bottom + 58 + rise, a, 'center', 2);
+      artDivider(960 / 2, dg_map(this).bottom + 82 + rise, Math.min(520, artTextW(this.toastText, 'bold 28px ' + SERIF, 2) + 80), [190, 150, 110], a * 0.8);
     }
   }
   overlay(a) { rect(PAL.BLACK, 0, 0, 960, 540, 0, 0, a); }

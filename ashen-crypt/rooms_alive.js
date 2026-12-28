@@ -47,7 +47,7 @@ const RA_ANCHOR = { ossuary: 4, kiln: 5 };                       // the low pane
 /** Everything about a room that is decided once, from its shape. */
 function ra_plan(room) {
   if (room.ra) return room.ra;
-  const seed = Math.round(room.door.x * 7 + (room.torches[0] ? room.torches[0][1] * 13 : 0) + room.index * 101), R = room.ra = { seed, phase: 0, near: 0, wicks: [], kind: room.kind };
+  const seed = Math.round(room.width * 7 + (room.torches[0] ? room.torches[0][1] * 13 : 0) + room.index * 101), R = room.ra = { seed, phase: 0, near: 0, wicks: [], kind: room.kind };
   const th = PX_DEF.bg[_artTheme.key], k = th.scale, mid = room.bonfire || room.pedestal || room.cacheRect || (room.props.find(p => p.used !== undefined || p.greeted !== undefined) || {}).rect;
   R.x = mid && RA_HERE[room.kind] ? mid.centerx : room.width / 2; R.here = !!RA_HERE[room.kind];
   if (room.kind !== 'hub') {                                      // no two rooms begin at the same stretch of wall
@@ -59,7 +59,7 @@ function ra_plan(room) {
     else R.phase = Math.floor(hh(seed) * 4000);
   }
   // wicklings live on open floor
-  const right = room.door.x - 90, bad = x => (room.rm_gaps || []).some(q => x > q.x - 30 && x < q.right + 30);
+  const right = room.width - 180, bad = x => (room.rm_gaps || []).some(q => x > q.x - 30 && x < q.right + 30);
   for (let i = 0; i < tune.ra_wicks && room.kind !== 'boss'; i++) {
     const x = 160 + hh(seed + i * 31 + 9) * (right - 160); if (bad(x)) continue;
     let a = 110, b = right; for (const q of room.rm_gaps || []) { if (q.right < x) a = Math.max(a, q.right + 26); if (q.x > x) b = Math.min(b, q.x - 26); }

@@ -59,12 +59,11 @@ if (CONFIG.v06_content.value === 1) {
   }
   function ec_markLegendOffered(g) { g.v6legendOffered = true; META.v06.pity = 0; meta_save(); }
 
-  // Pity: every run counts as dry until a legendary is offered (then it resets to 0). Lazy registrations that must run
+  // Pity: every new game begun on the title (laps.js: lp_start) counts as dry until a legendary is offered (then it resets to 0). Lazy registrations that must run
   // after rooms.js (loaded later) happen on the first run start.
   let ec_ready = false;
   on('runStart', g => {
-    g.v6legendOffered = false; g.v6boonPending = 0; g.v6boon = null;
-    META.v06.pity = (META.v06.pity || 0) + 1; meta_save();
+    g.v6legendOffered = false; g.v6boonPending = 0; g.v6boon = g.v6gift = null;
     if (ec_ready) return; ec_ready = true;
     // Mardle guaranteed from ec_peddler_from (runs after rooms.js's own floorPlan)
     on('floorPlan', (kinds, depth) => {
@@ -110,7 +109,7 @@ if (CONFIG.v06_content.value === 1) {
       if (it.sold) { sh.quip = 'Sold, friend. I have no more.'; g.sfx('deny'); return; }
       if (g.souls < it.price) { sh.quip = RM_PEDDLER_BROKE[(idx + g.depth) % RM_PEDDLER_BROKE.length]; g.sfx('deny'); return; }
       if (it.v6kind === 'weapon') ec_giveWeapon(g, it.v6ref);
-      else if (!rl_give(g, it.v6ref)) { sh.quip = 'You cannot carry two legends.'; g.sfx('deny'); return; }
+      else if (!rl_give(g, it.v6ref)) { sh.quip = 'And where would you put it? Your bag is full.'; g.sfx('deny'); return; }
       g.souls -= it.price; it.sold = true;
       sh.quip = RM_PEDDLER_THANKS[(idx + g.souls) % RM_PEDDLER_THANKS.length]; sh.quipT = 0;
       g.sfx('v6_buy');
@@ -148,18 +147,21 @@ if (CONFIG.v06_content.value === 1) {
 
   // ---------------------------------------------------------------- Boss Boon
   // 'descend' fires inside the screen wipe; the overlay opens on the first play-mode update after the wipe ends.
-  on('descend', g => { const bf = g.depth - 1; if (bf === 1 || bf === 2) g.v6boonPending = bf; });
+  on('descend', g => { const bf = g.depth - 1; g.v6gift = null; if (bf === 1 || bf === 2) g.v6boonPending = bf; });
   on('update', g => {
     if (!g.v6boonPending || g.trans || g.mode !== 'play') return;
     const bf = g.v6boonPending; g.v6boonPending = 0;
+    const kept = g.v6gift; // continued: what was offered before, not a new roll (laps.js)
+    if (kept) { if (kept.some(o => o.kind === 'legend')) ec_markLegendOffered(g); g.v6boon = { opts: kept, bf, t: 0 }; g.mode = 'v6boon'; g.sfx('v6_relic'); return; }
     const opts = [];
     const rp = rl_pool('relic', g), wp = ec_weapons(g);
-    opts.push(rp.length ? { kind: 'relic', ref: rngChoice(rp) } : { kind: 'charm' });
+    opts.push(rp.length ? { kind: 'relic', ref: rngChoice(rp) } : { kind: 'charm', ref: ec_charm(g) });
     opts.push(wp.length ? { kind: 'weapon', ref: rngChoice(wp) } : { kind: 'flask' });
     const lp = rl_pool('legend', g);
     const legend = bf === 2 && ec_canLegend(g) && lp.length && (META.v06.pity > tune.ec_legend_pity || rng() < tune.ec_boon_legend);
     if (legend) { opts.push({ kind: 'legend', ref: rngChoice(lp) }); ec_markLegendOffered(g); }
     else opts.push({ kind: 'purse', n: Math.round(tune.ec_boon_purse * bf) });
+    g.v6gift = opts; lp_patch(g, o => { if (o.boon === bf) o.gift = opts; });
     g.v6boon = { opts, bf, t: 0 }; g.mode = 'v6boon'; g.sfx('v6_relic');
   });
   function ec_optText(o) {
@@ -169,11 +171,13 @@ if (CONFIG.v06_content.value === 1) {
     if (o.kind === 'flask') return ['Spare Flask', '+1 flask charge for this run.', PAL.EMBER];
     return [`Soul Purse`, `${o.n} souls.`, PAL.GOLD];
   }
+  /** The charm in the gift is drawn as it is offered, by the odds of grantCharm (combat.js), so leaving cannot draw another. */
+  function ec_charm(g) { const l = Object.keys(CHARMS).filter(k => !g.charms.includes(k) && !bag_has(g, 'charm', k)); return l.length ? rngWeighted(l, l.map(k => (CB_RARITY[CHARMS[k].rarity] || CB_RARITY.common).w)) : undefined; }
   function ec_takeBoon(g, o) {
     const p = g.player;
     if (o.kind === 'relic' || o.kind === 'legend') rl_give(g, o.ref);
     else if (o.kind === 'weapon') ec_giveWeapon(g, o.ref);
-    else if (o.kind === 'charm') rm_giveCharm(g);
+    else if (o.kind === 'charm') grantCharm(g, bag_has(g, 'charm', o.ref) ? undefined : o.ref);
     else if (o.kind === 'flask') { rm_st(g).extraFlasks++; p.flasks = Math.min(p.maxFlasks, p.flasks + 1); g.toast('A spare flask'); }
     else { g.souls += o.n; g.sfx('souls'); g.toast(`+${o.n} souls`); }
   }

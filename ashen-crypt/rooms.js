@@ -38,7 +38,7 @@ const RM_PEDDLER_GREET = [
   [1, 'Back again? The crypt spits you out, you crawl back. Good.'],
   [3, 'You again. Mardle remembers faces. Even ones without skin.'],
   [6, 'My oldest customer. No discount. I am a man of principle.'],
-  [12, 'Still descending? Still buying? Then we are both still here.'],
+  [12, 'Still going down? Still buying? Then nothing has changed. Nothing does.'],
 ];
 /** What he says about the head you wear (current skull key). */
 const RM_PEDDLER_SKULL = {
@@ -49,12 +49,11 @@ const RM_PEDDLER_SKULL = {
   hush: 'The Hush. Say nothing, then. I will talk for two.',
   gravedigger: 'A Gravedigger. Dug his own way down, I expect.',
   glasscrown: 'The Glass Crown. Do not sit near my wares.',
-};
-/** On your candles: none left / one left / all burning. */
-const RM_PEDDLER_CANDLES = {
-  none: 'No candles left? Buy as if it were your last. It is.',
-  one: 'One candle. I have seen brighter wakes.',
-  full: 'Every candle lit. Someone up there still misses you.',
+  cracked: 'That old thing? I would not take it for free.',
+  millstone: 'A Millstone. Mind the shelves, they lean.',
+  rotbeak: 'A Rotbeak! Breathe the other way, please.',
+  ebb: 'An Ebb. Did you not just leave?',
+  cradle: 'Cat\'s Cradle. Keep your strings off my wagon.',
 };
 const RM_PEDDLER_LINES = [
   'Souls for ash, ash for souls.', 'Mind the wagon. It is my home.', 'I sold urns to the grieving. Now I sell to the buried.',
@@ -69,18 +68,13 @@ const RM_PEDDLER_THANKS = [
 ];
 /** Not enough souls. */
 const RM_PEDDLER_BROKE = ['Not enough souls. Come back heavier.', 'Your purse is lighter than your skull.', 'I give no credit. The dead default.'];
-function rm_runs() { return typeof META === 'object' && META ? META.runs || 0 : 0; }
+function rm_runs() { return typeof META === 'object' && META ? (META.runs || 0) + (META.wins || 0) : 0; }
 /** The greeting line for this many finished runs. */
 function rm_peddlerGreet() { let l = RM_PEDDLER_GREET[0][1]; for (const [n, s] of RM_PEDDLER_GREET) if (rm_runs() >= n) l = s; return l; }
-/** A remark on what the player carries: candles when they are telling, else the skull. */
+/** A remark on the skull the player wears, every other floor. */
 function rm_peddlerCarry(g) {
-  const c = g.meta_candles, m = g.meta_maxCandles;
-  if (c !== undefined && c <= 0) return RM_PEDDLER_CANDLES.none;
-  if (c === 1) return RM_PEDDLER_CANDLES.one;
   const sk = RM_PEDDLER_SKULL[g.skulls && g.skulls[g.skullIdx]];
-  if (sk && (g.depth + rm_runs()) % 2 === 0) return sk;
-  if (c !== undefined && c === m) return RM_PEDDLER_CANDLES.full;
-  return sk || RM_PEDDLER_LINES[0];
+  return sk && (g.depth + rm_runs()) % 2 === 0 ? sk : RM_PEDDLER_LINES[(g.depth + rm_runs()) % RM_PEDDLER_LINES.length];
 }
 const RM_FLOOR_TINT = [[96, 70, 170], [210, 84, 40], [112, 132, 156]]; // floor 1 cold violet, 2 kiln orange-red, 3 ashen blue-grey
 
@@ -102,7 +96,7 @@ function rm_giveCharm(g) {
   try { def = grantCharm(g); } catch (e) { def = null; }
   return def ? (def.name || 'Bone Charm') : null;
 }
-function rm_spawnRows(depth) { return TABLES.spawn_table.filter(r => r[1] <= depth); }
+function rm_spawnRows(depth) { return ff_rows(depth); }
 function rm_pickEnemy(depth) {
   const t = rm_spawnRows(depth);
   const i = rngWeighted(t.map((_, k) => k), t.map(r => r[2]));
@@ -275,10 +269,11 @@ const RM_AFFIXES = {
   relentless: { name: 'Relentless', col: [255, 120, 90], ok: en => en instanceof Enemy && en.t && !en.t.ranged },
   stalwart: { name: 'Stalwart', col: [220, 205, 160], ok: en => typeof en.takeHit === 'function' && 'state' in en },
 };
-function rm_applyAffix(en) {
+/** A random affix, or the one asked for. */
+function rm_applyAffix(en, want) {
   const keys = Object.keys(RM_AFFIXES).filter(k => RM_AFFIXES[k].ok(en));
   if (!keys.length) return;
-  const a = rngChoice(keys); en.rm_affix = a;
+  const a = want || rngChoice(keys); en.rm_affix = a;
   if ((a === 'swift' || a === 'relentless') && typeof en._enterWindup === 'function') {
     // enemies.js resets windup_len / comboLeft on every new windup: adjust right after it
     const ew = en._enterWindup.bind(en);
@@ -903,70 +898,10 @@ ROOM_KINDS.altar = {
   },
 };
 
-// ---------------------------------------------------------------- Two-door fork after the treasure room
-function rm_drawBreach(r, cam, time, used) {
-  const sx = r.x - cam, cx = sx + r.w / 2, b = r.bottom;
-  if (sx < -120 || sx > 1080) return;
-  const hole = [[sx + 2, b], [sx - 4, b - 50], [sx + 6, b - 84], [cx - 8, b - r.h + 2], [cx + 14, b - r.h - 4], [sx + r.w + 2, b - 78], [sx + r.w + 6, b - 40], [sx + r.w - 2, b]];
-  // broken masonry around the hole
-  for (let i = 0; i < 9; i++) {
-    const a = Math.PI * (0.05 + i * 0.11), rr = r.h * 0.62;
-    const bx = cx + Math.cos(a) * rr * 0.75, by = b - 30 - Math.sin(a) * rr;
-    rect(i % 2 ? PAL.STONE : PAL.STONE_LIGHT, bx - 10, by - 7, 20, 14, 0, 2);
-    rect([46, 40, 54], bx - 10, by - 7, 20, 14, 1, 2);
-  }
-  if (used) {
-    poly([40, 34, 46], hole);
-    for (let i = 0; i < 7; i++) rect(i % 2 ? PAL.STONE : PAL.STONE_LIGHT, sx - 6 + i * 11, b - 14 - (i % 3) * 12, 18, 14, 0, 3);
-    return;
-  }
-  poly([16, 10, 26], hole);
-  glowAdd(cx, b - 50, 60 + 8 * Math.sin(time * 2), [50, 30, 90], 0.9);
-  // faint passage beyond: receding steps
-  for (let i = 0; i < 5; i++) rect(lerpCol([70, 56, 110], [26, 18, 40], i / 5), cx - 22 + i * 3, b - 6 - i * 10, 44 - i * 6, 3);
-  // hanging roots
-  for (let i = 0; i < 4; i++) lines([60, 44, 40], false, [[sx + 10 + i * 13, b - r.h + 10], [sx + 12 + i * 13 + Math.sin(time + i) * 2, b - r.h + 28 + i * 5], [sx + 9 + i * 13, b - r.h + 40 + i * 6]], 1);
-  // rubble pile in front
-  poly(PAL.STONE, [[sx - 22, b], [sx - 10, b - 12], [sx + 4, b - 8], [sx + 10, b]]);
-  poly(PAL.STONE_LIGHT, [[sx + r.w - 8, b], [sx + r.w + 4, b - 14], [sx + r.w + 18, b - 6], [sx + r.w + 24, b]]);
-}
-function rm_setupFork(g, st) {
-  const t = g.rooms.findIndex(r => r.kind === 'treasure');
-  if (t < 0 || t + 1 >= g.rooms.length - 1) return;
-  const room = g.rooms[t], nextKind = g.rooms[t + 1].kind;
-  const alt = ['combat', 'elite', 'trial'].includes(nextKind) ? rngChoice(['shrine', 'peddler', 'hall']) : rngChoice(['elite', 'trial']);
-  const fork = { idx: t, alt, done: false, rooms: g.rooms };
-  st.fork = fork;
-  const pr = {
-    rect: new R(room.width - 330, FLOOR_Y - 110, 60, 110), fork,
-    get active() { return !fork.done; },
-    interact: {
-      prompt: () => `F  Take the side passage (${RM_LABEL[alt] || alt})`,
-      use: gg => {
-        if (fork.done) return;
-        fork.done = true;
-        gg.rooms[t + 1] = new Room(alt, t + 1, gg.depth);
-        gg.sfx('door');
-        gg.transition(() => gg.enterRoom(t + 1));
-      },
-    },
-    draw(cam, time) {
-      rm_drawBreach(this.rect, cam, time, fork.done);
-      if (fork.done) return;
-      const sx = this.rect.centerx - cam;
-      rm_plaque(RM_LABEL[alt] || alt, sx, this.rect.y - 30, RM_COLORS[alt] || PAL.TEXT);
-      const nk = fork.rooms[t + 1].kind, dr = room.door;
-      rm_plaque(RM_LABEL[nk] || nk, dr.centerx - cam, dr.y - (typeof pc_im === 'function' && pc_im() ? 126 : 30), RM_COLORS[nk] || PAL.BONE_DARK);
-      textC('Two ways onward', 'italic 13px ' + SERIF, PAL.MUTED, (sx + dr.centerx - cam) / 2, this.rect.y - 62);
-    },
-  };
-  room.props.push(pr);
-}
-
 // ---------------------------------------------------------------- Sealed Crypt (breakable wall)
 function rm_setupSealed(g, st, force) {
   if (!force && rng() >= tune.rm_sealed_chance) return;
-  const cands = g.rooms.filter(r => r.kind === 'combat' && !r.last);
+  const cands = g.rooms.filter(r => r.kind === 'combat' && !dg_over(dg_busy(r), 120, 224, FLOOR_Y - 120, FLOOR_Y)); // no door or secret where the wall goes
   if (!cands.length) return;
   const room = force ? cands[0] : rngChoice(cands);
   const charm = rng() < 0.4;
@@ -1033,13 +968,11 @@ on('actionStart', p => { p.rm_actId = (p.rm_actId || 0) + 1; });
 // ---------------------------------------------------------------- per-room / per-floor hooks
 on('roomEnter', (g, room) => {
   const st = rm_st(g);
-  if (st.rooms !== g.rooms) { // a new floor: decide its fork and sealed crypt once
-    st.rooms = g.rooms; st.fork = null;
+  if (st.rooms !== g.rooms) { // a new floor: decide its sealed crypt once
+    st.rooms = g.rooms;
     const force = rm_param('rmforce');
-    rm_setupFork(g, st);
     rm_setupSealed(g, st, force === 'sealed');
   }
-  if (st.fork && room.index > st.fork.idx) st.fork.done = true;
   if (room.kind === 'trial' && !room.rm_trialDone) rm_trialStart(g, room);
   if (room.kind === 'peddler') { const pr = room.props.find(o => o.greeted !== undefined); if (pr) pr.greeted = false; }
 });

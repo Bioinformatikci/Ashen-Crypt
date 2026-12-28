@@ -12,13 +12,15 @@ const META_BASE_SKULLS = ['wanderer', 'shade', 'warden'];
 /** Ember Shrines in the Antechamber: key -> META.shrines[key]; max tiers; world x. */
 const META_SHRINES = [
   { key: 'flask', name: 'Shrine of the Flask', short: '+1 Flask charge', max: 2, x: 400 },
-  { key: 'candle', name: 'Shrine of the Wick', short: '+1 Starting Candle', max: 2, x: 580 },
+  { key: 'candle', name: 'Shrine of the Wick', short: () => `Rise with +${Math.round(tune.meta_wick_hp * 100)}% more HP`, max: 2, x: 580 },
   { key: 'vigor', name: 'Shrine of Marrow', short: () => `+${Math.round(tune.meta_vigor_pct * 100)}% Max HP`, max: 3, x: 760 },
 ];
 function meta_default() {
-  return { version: 1, embers: 0, unlockedSkulls: [], shrines: { flask: 0, candle: 0, vigor: 0 }, bestDepth: 0, runs: 0, wins: 0, v06: { unlocked: [], armory: {}, pity: 0 } };
+  return { version: 1, embers: 0, unlockedSkulls: [], shrines: { flask: 0, candle: 0, vigor: 0 }, bestDepth: 0, runs: 0, wins: 0, v06: { unlocked: [], armory: {}, pity: 0 }, stash: [], heard: [] };
 }
 function meta_num(v, d) { v = Number(v); return Number.isFinite(v) && v >= 0 ? Math.floor(v) : d; }
+/** A list of items as they may be trusted (bag.js). */
+function meta_items(l) { return !Array.isArray(l) ? [] : l.filter(i => i && typeof i.id === 'string' && ['skull', 'weapon', 'relic', 'legend', 'charm'].includes(i.t)).slice(0, 12).map(i => ({ t: i.t, id: i.id, ...(i.temper ? { temper: meta_num(i.temper, 0) } : {}) })); }
 function meta_load() {
   const d = meta_default();
   try {
@@ -36,6 +38,8 @@ function meta_load() {
           }
           d.v06.pity = meta_num(o.v06.pity, 0);
         }
+        d.stash = meta_items(o.stash);
+        if (Array.isArray(o.heard)) d.heard = o.heard.filter((k, i, l) => typeof k === 'string' && /^(boss|fire):\w{1,24}:\d{1,3}$/.test(k) && l.indexOf(k) === i).slice(0, 400); // talks.js
         if (o.shrines && typeof o.shrines === 'object') {
           for (const sh of META_SHRINES) d.shrines[sh.key] = Math.min(sh.max, meta_num(o.shrines[sh.key], 0));
         }
@@ -44,16 +48,16 @@ function meta_load() {
   } catch (e) { /* no storage: play without a save */ }
   return d;
 }
-/** The persistent save (shared). */
+/** The persistent save (shared). difficulty.js keeps stash, record and bestTime apart for each difficulty. */
 const META = meta_load();
-// Dev views for checks (players never type these): ?embers=N, ?shrines=flask,candle,vigor, ?candles=N. Not saved.
+// Dev views for checks (players never type these): ?embers=N, ?shrines=flask,candle,vigor. Not saved.
 const META_DEV = (() => { try { return new URLSearchParams(location.search); } catch (e) { return null; } })();
 if (META_DEV && META_DEV.get('embers') !== null) META.embers = meta_num(META_DEV.get('embers'), META.embers);
 if (META_DEV && META_DEV.get('shrines')) META_DEV.get('shrines').split(',').forEach((v, i) => { const sh = META_SHRINES[i]; if (sh) META.shrines[sh.key] = Math.min(sh.max, meta_num(v, 0)); });
 let meta_snap = null; // the real save, kept aside while a developer run plays with a copy
 /** Called as a run starts: a developer run changes META freely; the next run (or a normal one) gets the real save back. */
 function meta_devSwap(dev) {
-  if (meta_snap) { Object.assign(META, JSON.parse(meta_snap)); meta_snap = null; }
+  if (meta_snap) { Object.assign(META, df_take(JSON.parse(meta_snap))); meta_snap = null; }
   if (dev) meta_snap = JSON.stringify(META);
 }
 function meta_save() {
@@ -84,13 +88,8 @@ on('skullAvailable', (v, key) => {
 
 // ---------------------------------------------------------------- run state
 on('runStart', g => {
-  g.meta_maxCandles = tune.meta_candles + (META.shrines.candle || 0);
-  g.meta_candles = g.meta_maxCandles;
-  if (META_DEV && META_DEV.get('candles') !== null) g.meta_candles = Math.min(g.meta_maxCandles, meta_num(META_DEV.get('candles'), g.meta_candles));
-  g.meta_snuffT = -1; g.meta_snuffIdx = -1; g.meta_relightT = -1; g.meta_relightIdx = -1;
   g.meta_deathPending = false; g.meta_ended = false; g.meta_endT = 0; g.meta_award = null;
   g.meta_earned = 0; g.meta_offered = 0; g.meta_bosses = 0; g.meta_roomsCleared = 0;
-  g.meta_prevEcho = null; g.meta_prevRoom = null; g.meta_prevSouls = 0;
   // Draw what must sit above the core's dead/victory overlays (instance-level, no core edit).
   const prevDraw = g.draw.bind(g);
   g.draw = function () { prevDraw(); meta_drawAfter(this); };
@@ -99,38 +98,13 @@ on('playerTakeDamage', (dmg, p) => (p && p.game && p.game.room && p.game.room.ki
 on('playerDied', g => { g.meta_deathPending = true; }); // resolved next step, after every other handler
 on('enemyKilled', (g, en) => { if (en && en.boss_name) g.meta_bosses = (g.meta_bosses || 0) + 1; });
 on('update', (g, dt) => {
-  if (g.meta_maxCandles === undefined) return;
-  const p = g.player;
+  if (g.meta_ended === undefined) return;
   if (g.meta_deathPending) {
     g.meta_deathPending = false;
     if (g.mode === 'dead') {
-      // A boss sends the hero back to the bonfire once, and costs no candle; a second fall to the same boss ends the run.
-      const boss = g.room && g.room.kind === 'boss' && !g.room.cleared;
-      g.meta_bossFall = boss;
-      if (boss) {
-        const fell = g.meta_bossFell || (g.meta_bossFell = {});
-        g.meta_snuffIdx = -1;
-        if (fell[g.depth]) meta_endRun(g, false); else {
-          fell[g.depth] = true; // back to this floor's bonfire, rested there or not
-          for (let i = g.roomIdx; i >= g.checkpoint; i--) if (g.rooms[i] && g.rooms[i].kind === 'rest') { g.checkpoint = i; break; }
-        }
-      } else if (g.meta_candles > 0) { g.meta_candles--; g.meta_snuffIdx = g.meta_candles; g.meta_snuffT = 0; }
-      else meta_endRun(g, false);
+      if (!bonfireCall(g)) meta_endRun(g, false);
     }
   }
-  if (g.meta_snuffT >= 0) g.meta_snuffT += dt;
-  if (g.meta_relightT >= 0) { g.meta_relightT += dt; if (g.meta_relightT > 2) g.meta_relightT = -1; }
-  // Ash Echo reclaimed: the core nulls g.echo and adds its souls in the same step.
-  if (g.meta_prevEcho && !g.echo && g.room === g.meta_prevRoom && g.souls > g.meta_prevSouls && !p.dead) {
-    if (g.meta_candles < g.meta_maxCandles) {
-      g.meta_relightIdx = g.meta_candles; g.meta_candles++; g.meta_relightT = 0;
-      if (g.meta_snuffIdx === g.meta_relightIdx) g.meta_snuffT = -1;
-      g.floaters.add('A CANDLE REKINDLES', p.rect.centerx, p.rect.top - 56, PAL.EMBER, 1.8);
-      g.particles.burst(p.rect.centerx, p.rect.top, PAL.EMBER, 18, 160, 0.8, 3, 100);
-      g.sfx('candle_relight');
-    }
-  }
-  g.meta_prevEcho = g.echo; g.meta_prevRoom = g.room; g.meta_prevSouls = g.souls;
   const r = g.room;
   if (r && r.cleared && r.spawns && r.spawns.length && !r.meta_counted) { r.meta_counted = true; g.meta_roomsCleared++; }
 });
@@ -139,17 +113,17 @@ on('update', (g, dt) => {
 function meta_award(g, won) {
   if (g.meta_award) return g.meta_award;
   const floors = tune.meta_embers_floor * g.depth, bosses = tune.meta_embers_boss * (g.meta_bosses || 0);
-  const souls = Math.floor(g.souls / Math.max(1, tune.meta_souls_per_ember));
+  const souls = won ? 0 : Math.floor(g.souls / Math.max(1, tune.meta_souls_per_ember)); // a won run goes on: its souls are still in use
   const offered = g.meta_earned || 0;
   addEmbers(g, floors + bosses + souls);
-  META.runs++; if (won) META.wins++;
+  if (won) META.wins++; else META.runs++; // games ended, runs won
   META.bestDepth = Math.max(META.bestDepth, g.depth);
   meta_save();
   g.meta_award = { floors, bosses, souls, offered, total: floors + bosses + souls + offered };
   return g.meta_award;
 }
 function meta_endRun(g, won) {
-  g.meta_ended = true; g.meta_endT = 0; meta_award(g, won);
+  g.meta_ended = true; g.meta_endT = 0; meta_award(g, won); lp_clear(g);
   g.mode = 'runEnd'; g.sfx('run_end');
 }
 
@@ -166,7 +140,7 @@ MODES.runEnd = {
     const k = clamp01((t - 0.4) / 0.6);
     glowAdd(W / 2, 108, 220, [60, 20, 10], 0.8 * k);
     textC('THE LAST CANDLE GUTTERS OUT', 'bold 44px ' + SERIF, PAL.BLOOD, W / 2, 104, 255 * k);
-    textC('The crypt keeps what it burns.', 'italic 18px ' + SERIF, PAL.MUTED, W / 2, 142, 255 * k);
+    textC(typeof STORY_FORGET === 'string' ? STORY_FORGET : '', 'italic 18px ' + SERIF, PAL.MUTED, W / 2, 142, 255 * k);
     meta_drawSummary(g, a, k, 0);
   },
 };
@@ -174,8 +148,8 @@ MODES.runEnd = {
 function meta_drawSummary(g, a, k, oy) {
   const panel = new R(W / 2 - 260, 170 + oy, 520, 290);
   rectR(PAL.UI_PANEL, panel, 0, 10, 235 * k); rectR(scaleCol(PAL.EMBER, 0.6), panel, 2, 10, 255 * k);
-  const rows = [['Floor reached', `${g.depth}  ·  ${floorName(g.depth)}`], ['Rooms cleared', String(g.meta_roomsCleared || 0)],
-    ['Enemies slain', String(g.kills || 0)], ['Souls held', String(g.souls || 0)], ['Deaths', String(g.deaths || 0)]];
+  const rows = [[`Run reached on ${df_name()}`, String(g.lap) + (g.lp_record ? '  ·  new record' : '')], ['Floor', `${g.depth}  ·  ${floorName(g.depth)}`], ['Time', end_fmtTime(g.clock)],
+    ['Quickest run', g.fast ? end_fmtTime(g.fast) : 'none finished'], ['Rooms cleared  ·  enemies slain', `${g.meta_roomsCleared || 0}  ·  ${g.kills || 0}`]];
   rows.forEach(([l, v], i) => {
     const y = panel.y + 30 + i * 27;
     textC(l, '17px ' + SERIF, PAL.MUTED, panel.x + 34, y, 255 * k, 'left');
@@ -189,30 +163,22 @@ function meta_drawSummary(g, a, k, oy) {
   const pulse = 0.85 + 0.15 * Math.sin(g.time * 3);
   glowAdd(W / 2, dy + 62, 90 * pulse, [90, 40, 12], 0.9 * k);
   textC(`+${a.total} EMBERS`, 'bold 32px ' + SERIF, PAL.GOLD, W / 2, dy + 60, 255 * k);
-  textC(`Embers banked: ${META.embers}   ·   Best depth ${META.bestDepth}   ·   Runs ${META.runs}`, '15px ' + SANS, PAL.MUTED, W / 2, dy + 96, 255 * k);
+  textC(`Embers banked: ${META.embers}   ·   Record: run ${Math.max(1, META.record.run)}   ·   Games ${META.runs}`, '15px ' + SANS, PAL.MUTED, W / 2, dy + 96, 255 * k);
   if (g.meta_endT > 1.5 && Math.trunc(g.time * 2) % 2 === 0) textC('Press ENTER to continue', '17px ' + SERIF, PAL.TEXT, W / 2, 500, 255 * k);
 }
 
-/** Drawn after the core frame: candle state on the death screen, embers on victory. */
+/** Drawn after the core frame: what comes next on the death screen, embers on victory. */
 function meta_drawAfter(g) {
   if (g.trans) return;
   if (g.mode === 'dead' && g.deadT > 1.0) {
-    const n = g.meta_maxCandles, k = clamp01((g.deadT - 1.0) / 0.5), gap = 40, x0 = W / 2 - (n - 1) * gap / 2, by = H / 2 + 138;
-    G.save(); G.globalAlpha = k;
-    for (let i = 0; i < n; i++) {
-      const lit = i < g.meta_candles, smoke = i === g.meta_snuffIdx ? g.meta_snuffT : -1;
-      meta_drawCandle(x0 + i * gap, by, lit, g.time, i * 3 + 1, 1.9, smoke);
-    }
-    G.restore();
-    const c = g.meta_candles;
-    const msg = g.meta_bossFall ? 'The bonfire takes you back once. Fall to this foe again and the run ends.' : c > 0 ? c === 1 ? 'One candle still burns' : `${c} candles still burn` : 'No candles remain. The next death ends the run.';
-    textC(msg, '17px ' + SERIF, c > 0 && !g.meta_bossFall ? PAL.TEXT : PAL.EMBER, W / 2, by + 26, 255 * k);
+    const k = clamp01((g.deadT - 1.0) / 0.5);
+    const fire = bonfireOf(g); textC(fire && bonfireCalls(fire) > 0 ? 'The bonfire takes you back. It can do so once more.' : 'The bonfire takes you back, this once.', '17px ' + SERIF, PAL.EMBER, W / 2, H / 2 + 150, 255 * k);
   } else if (g.mode === 'victory') {
     const a = meta_award(g, true);
     if (g.victoryT > 2.2) {
       const k = clamp01((g.victoryT - 2.2) / 0.6);
       textC(`+${a.total} Embers earned   (Floors +${a.floors} · Bosses +${a.bosses} · Souls +${a.souls}${a.offered ? ' · Offerings +' + a.offered : ''})`, '20px ' + SERIF, PAL.GOLD, W / 2, H / 2 + 104, 255 * k);
-      textC(`Embers banked: ${META.embers}   ·   Victories ${META.wins}`, '15px ' + SANS, PAL.MUTED, W / 2, H / 2 + 134, 255 * k);
+      textC(`Embers banked: ${META.embers}   ·   Runs won ${META.wins}`, '15px ' + SANS, PAL.MUTED, W / 2, H / 2 + 134, 255 * k);
     }
   }
 }
@@ -247,15 +213,6 @@ function meta_drawCandle(x, by, lit, t, seed, k = 1, smokeT = -1) {
     }
   }
 }
-on('drawHud', g => {
-  if (g.meta_maxCandles === undefined) return;
-  const n = g.meta_maxCandles;
-  for (let i = 0; i < n; i++) {
-    const x = 30 + i * 18, by = 120;
-    if (i === g.meta_relightIdx && g.meta_relightT >= 0) glowAdd(x, by - 14, 30 * (1 - g.meta_relightT / 2), [150, 80, 20], 1);
-    meta_drawCandle(x, by, i < g.meta_candles, g.time, i * 3 + 1, 1, i === g.meta_snuffIdx ? g.meta_snuffT : -1);
-  }
-});
 
 // ---------------------------------------------------------------- the Antechamber (hub)
 on('floorPlan', (kinds, depth) => {
@@ -266,7 +223,7 @@ on('floorPlan', (kinds, depth) => {
 });
 // The run starts beside the way out; the shrines wait behind for those who bring Embers.
 on('roomEnter', (g, room) => {
-  if (room.kind !== 'hub') return;
+  if (room.kind !== 'hub' || room.cameBy) return;
   const p = g.player; p.place(Math.min(tune.hub_start_x, room.width - 200), p.rect.y); g.cam = Math.max(0, Math.min(room.width - W, p.rect.centerx - W / 2));
 });
 ROOM_KINDS.hub = {
@@ -460,12 +417,12 @@ function meta_loreStone(x) {
         const d = Math.abs(g.player.rect.centerx - x);
         const k = clamp01((240 - d) / 90);
         if (k > 0) {
-          const half = 16 + artTextW('The crypt keeps what it burns. Each death snuffs a candle;', 'italic 16px ' + SERIF) / 2, tx = Math.max(half, Math.min(W - half, sx + 40)); // wide enough for the pixel font
+          const half = 16 + artTextW('The crypt keeps what it burns. It lets you rise, and one fire a floor calls you back;', 'italic 16px ' + SERIF) / 2, tx = Math.max(half, Math.min(W - half, sx + 40)); // wide enough for the pixel font
           G.save(); G.translate(tx, 318); G.scale(1, 0.24); // soft dark behind the words, so they read over the gate
           const gr = G.createRadialGradient(0, 0, 60, 0, 0, 290); gr.addColorStop(0, `rgba(8,5,18,${0.8 * k})`); gr.addColorStop(0.6, `rgba(8,5,18,${0.62 * k})`); gr.addColorStop(1, 'rgba(8,5,18,0)');
           G.fillStyle = gr; G.fillRect(-290, -290, 580, 580); G.restore();
-          textC('The crypt keeps what it burns. Each death snuffs a candle;', 'italic 16px ' + SERIF, PAL.TEXT, tx, 318, 235 * k);
-          textC('when the last goes dark, only your Embers return here.', 'italic 16px ' + SERIF, PAL.TEXT, tx, 342, 235 * k);
+          textC('The crypt keeps what it burns. It lets you rise, and one fire a floor calls you back;', 'italic 16px ' + SERIF, PAL.TEXT, tx, 318, 235 * k);
+          textC('after that, only your Embers return here.', 'italic 16px ' + SERIF, PAL.TEXT, tx, 342, 235 * k);
         }
       }
     },
@@ -503,7 +460,6 @@ function meta_kindle(g, sh, rr) {
   const p = g.player, oldMax = p.maxHp;
   META.embers -= cost; META.shrines[sh.key] = tier + 1; meta_save();
   if (sh.key === 'flask') p.flasks = Math.min(p.maxFlasks, p.flasks + 1);
-  else if (sh.key === 'candle') { g.meta_maxCandles++; g.meta_candles++; g.meta_relightIdx = g.meta_candles - 1; g.meta_relightT = 0; }
   else if (sh.key === 'vigor') p.hp = Math.min(p.maxHp, p.hp + (p.maxHp - oldMax));
   const prop = g.room.props.find(o => o.rect === rr); if (prop) prop.meta_flash = 0.8;
   g.particles.burst(rr.centerx, rr.y + 40, PAL.EMBER, 34, 240, 0.9, 3, 200);
@@ -639,22 +595,24 @@ on('roomEnter', (g, room) => {
   const rr = new R(room.bonfire.right + 110, FLOOR_Y - 40, 34, 40);
   room.props.push({
     rect: rr,
-    get active() { return !!(run && run.skulls && run.skulls.length >= 2 && run.mode === 'play'); },
+    get active() { return !!(!room.meta_cold && run && run.skulls && run.skulls.length >= 2 && run.mode === 'play'); },
     interact: {
       prompt(gg) {
+        if (gg.skulls[gg.skullIdx] === CR_KEY) return 'Offer the other skull: this one is worth nothing. Swap first';
         const s = SK(gg.skulls[gg.skullIdx]), fresh = !metaUnlocked(s.key);
         if (gg.time < (room.meta_sureT || 0)) return `F  Again to burn the ${s.name} skull`;
         return `F  Offer the ${s.name} skull to the flame  (+${tune.meta_offer_embers} Embers${fresh ? ', kindled forever' : ''})`;
       },
-      use(gg) { if (gg.time < (room.meta_sureT || 0)) { room.meta_sureT = 0; meta_offer(gg, rr); } else room.meta_sureT = gg.time + 3; }, // asks twice: the skull is gone for the run
+      use(gg) { if (gg.skulls[gg.skullIdx] === CR_KEY) gg.sfx('deny'); else if (gg.time < (room.meta_sureT || 0)) { room.meta_sureT = 0; meta_offer(gg, rr); } else room.meta_sureT = gg.time + 3; }, // asks twice: the skull is gone for the run
     },
-    draw(cam, time) { meta_drawAltar(rr.move(-cam, 0), time, !!(run && run.skulls && run.skulls.length >= 2)); },
+    draw(cam, time) { meta_drawAltar(rr.move(-cam, 0), time, !!(!room.meta_cold && run && run.skulls && run.skulls.length >= 2)); },
   });
 });
 function meta_offer(g, rr) {
-  if (g.skulls.length < 2) return;
+  if (g.skulls.length < 2 || g.skulls[g.skullIdx] === CR_KEY) return;
   const key = g.skulls[g.skullIdx], s = SK(key);
-  g.skulls.splice(g.skullIdx, 1); g.skullIdx = 0;
+  lp_patch(g, o => { if (!o.skulls.includes(key) && !o.bag.some(q => q.t === 'skull' && q.id === key)) o.fire[2] = 1; }); // found on this floor, so it can be found again: if the floor starts over, its altar is cold
+  g.skulls.splice(g.skullIdx, 1); g.skullIdx = 0; lp_gone(g, { t: 'skull', id: key });
   const fresh = meta_unlock(key);
   addEmbers(g, tune.meta_offer_embers);
   g.particles.burst(rr.centerx, rr.y, s.color || PAL.BONE, 30, 260, 1.0, 3, 300);

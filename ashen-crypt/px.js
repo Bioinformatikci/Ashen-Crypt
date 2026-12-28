@@ -16,8 +16,9 @@ const PX_WHITE = {};
 function px_load(file) {
   if (file in PX_IMG) return;
   PX_IMG[file] = null;
-  const im = new Image(); im.src = 'assets/px/' + file;
-  im.decode().then(() => { PX_IMG[file] = im; }, () => {});
+  const im = new Image(), src = as_path(file); im.src = src; // art_style.js
+  const got = () => { if (!PX_IMG[file]) PX_IMG[file] = im; };
+  im.decode().then(got, () => { if (src !== 'assets/px/' + file) { im.src = 'assets/px/' + file; im.decode().then(got, () => {}); } }); // no Crypt copy: the original
 }
 for (const group of ['chars', 'props']) for (const k in (PX_DEF[group] || {})) for (const a of Object.values(PX_DEF[group][k].anims || {})) px_load(a.file);
 for (const k in (PX_DEF.bg || {})) for (const l of PX_DEF.bg[k].layers) px_load(l.file);

@@ -170,7 +170,7 @@ if (CONFIG.v06_content.value === 1) (function () {
       const dx = en.rect.centerx - f.x, dy = en.rect.centery - f.y;
       if (dx * dx + dy * dy <= rad * rad) caught.push(en);
     }
-    const dmg = Math.min(tune.v6m_sing_cap, tune.v6m_sing_base + tune.v6m_sing_per * caught.length) * (p ? p.dmgMult : 1);
+    const dmg = Math.min(tune.v6m_sing_cap, tune.v6m_sing_base + tune.v6m_sing_per * caught.length) * (p ? p.dmgMult : 1) * (f.weak ? tune.skill_weak : 1);
     for (const en of caught) g.damageEnemy(en, dmg, f.x, 'special', { color: MS_COL });
     g.addShake(tune.v6m_sing_shake); g.hitstop = Math.max(g.hitstop, caught.length ? 0.09 : 0.03); g.sfx('v6_crash');
     fxRing(g, f.x, f.y, 10, rad + 40, 0.45, [210, 215, 240], 5); fxRing(g, f.x, f.y, 6, rad * 0.7, 0.35, MS_COL, 3);
@@ -302,7 +302,8 @@ if (CONFIG.v06_content.value === 1) (function () {
     start(p, g) {
       const x = Math.max(20, Math.min(g.room.width - 20, p.rect.centerx + p.facing * tune.v6m_sing_dist));
       const y = groundAt(g, x, p.rect.bottom - 4) - 50;
-      fxWell(g, x, y, tune.v6m_sing_r, tune.v6m_sing_time, 'core');
+      const weak = p.skillWeak; fxWell(g, x, y, tune.v6m_sing_r * (weak ? 0.7 : 1), tune.v6m_sing_time * (weak ? 0.6 : 1), 'core');
+      if (weak) { const f = st(g).fx; f[f.length - 1].weak = true; }
       g.floaters.add('SINGULARITY', x, y - 70, [210, 215, 240], 1.0, { size: 18 });
       g.addShake(3); g.sfx('v6_pull');
     },
@@ -352,6 +353,11 @@ if (CONFIG.v06_content.value === 1) (function () {
     start(p, g) {
       const list = [];
       for (const en of g.enemies) { const n = en.alive && stGet(en, 'rot'); if (n > 0) list.push([en, n]); }
+      if (!list.length) { // nothing rots yet: the nearest foe takes a first dose, and that bursts
+        let best = null, bd = tune.v6r_lance_r * 1.5;
+        for (const en of g.enemies) { if (!en.alive || !en.rect) continue; const d = Math.hypot(en.rect.centerx - p.rect.centerx, en.rect.centery - p.rect.centery); if (d < bd) { bd = d; best = en; } }
+        if (best) list.push([best, 2]);
+      }
       list.sort((a, b) => a[0].rect.centerx - b[0].rect.centerx);
       const s = st(g), m = p.dmgMult;
       list.forEach(([en, n], i) => { if (en.st) delete en.st.rot; s.rupt.push({ en, n, m, t: i * tune.v6r_rupt_gap, done: false }); });
@@ -360,8 +366,7 @@ if (CONFIG.v06_content.value === 1) (function () {
     },
     hitbox() { return null; },
   };
-  // Rupture needs room Rot >= v6r_need (the mirrored 'rot' resource also gates it in trySkill).
-  on('canSkill', (v, p, def) => (v && def && def.id === 'rupture' && roomRot(p.game) < tune.v6r_need ? false : undefined));
+  // Below v6r_need Rot it still bursts whatever rots, or doses the nearest foe; it then waits longer (trySkill: weak).
 
   // -------------------------------------------------------------- hooks
   on('runStart', g => {

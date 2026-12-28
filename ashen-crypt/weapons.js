@@ -67,11 +67,11 @@ const WEAPONS = {};
 let WP_ON = false;
 const WP = { tears: [], rings: [], bolts: [], lunge: null, spin: null, drops: [], hitSet: new Set(), prevAction: null, holdOk: false, swing: 0, lastSwing: -1, bossAcc: 0 };
 
-/** Equip weapon `id` (temper level `temper`); the held one drops at the player's feet. Returns true on success. */
+/** Equip weapon `id` (temper level `temper`); the held one goes into the bag, or to the player's feet when that is full. Returns true on success. */
 function weaponGive(g, id, temper = 0) {
   if (!WP_ON || !g || !WEAPONS[id]) return false;
   const old = g.weapon;
-  if (old && g.player && g.room) weaponDrop(g, old.id, old.temper, g.player.rect.centerx - g.player.facing * 30);
+  if (old && g.player && g.room && !bag_add(g, { t: 'weapon', id: old.id, temper: old.temper })) weaponDrop(g, old.id, old.temper, g.player.rect.centerx - g.player.facing * 30);
   g.weapon = { id, temper: Math.max(0, Math.min(tune.wp_temper_max, temper | 0)), res: 0 };
   wp_clearFx(); WP.bossAcc = 0;
   if (g.player && g.particles) g.particles.burst(g.player.rect.centerx, g.player.rect.centery, WEAPONS[id].color, 18, 240, 0.5, 3);

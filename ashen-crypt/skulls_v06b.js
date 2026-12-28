@@ -56,6 +56,7 @@ Object.assign(CONFIG, {
   v6b_cc_min: { value: 20, min: 0, max: 200, step: 1 },             // ... clamped to [min, max]
   v6b_cc_max: { value: 70, min: 0, max: 400, step: 1 },
   v6b_cc_boss: { value: 50, min: 0, max: 400, step: 1 },            // flat damage when the nearest target is a boss
+  v6b_xs_lone: { value: 1.6, min: 0, max: 5, step: 0.1 },             // Cross-stitch with one foe near: skull damage x this, and it is pinned
   v6b_cc_cd: { value: 2.0, min: 0, max: 10, step: 0.1 },
 });
 
@@ -219,12 +220,14 @@ if (CONFIG.v06_content.value === 1) (() => {
 
   // ------------------------------------------------------------------ Ebb: Reprise (Rite)
   let repriseN = 0;
+  /** Says why a skill does not start: it never just stays silent. */
+  const refuse = (g, p, why, col) => { if (g && p.skillCd.length) g.floaters.add(why, p.rect.centerx, p.rect.top - 22, col, 0.7, { size: 15 }); return false; };
   on('canSkill', (v, p, def) => {
     if (!def || v === false) return undefined;
     const g = p.game;
-    if (def.id === 'reprise') { repriseN = p.resGet('sand', 'ebb'); return S.hitN > 0 ? undefined : false; }
-    if (def.id === 'crossstitch') return pickPair(g, p) ? undefined : false;
-    if (def.id === 'curtaincall') return pickThrow(g, p) ? undefined : false;
+    if (def.id === 'reprise') { repriseN = Math.max(1, p.resGet('sand', 'ebb')); return S.hitN > 0 ? undefined : refuse(g, p, 'NO BLOW TO REPEAT', EBB_COL); }
+    if (def.id === 'crossstitch') return pickPair(g, p) || pickNear(g, p) ? undefined : refuse(g, p, 'NO FOE NEAR', ROSE);
+    if (def.id === 'curtaincall') return pickThrow(g, p) ? undefined : refuse(g, p, 'NO FOE NEAR', ROSE);
     return undefined;
   });
   SKILLS.reprise = {
@@ -327,9 +330,21 @@ if (CONFIG.v06_content.value === 1) (() => {
     }
     return a && b ? [a, b] : null;
   }
+  /** The nearest foe in stitching range, or null. */
+  function pickNear(g, p) {
+    let best = null, bd = tune.v6b_xs_range;
+    for (const e of g.enemies) { if (!e.alive) continue; const d = Math.hypot(e.rect.centerx - p.rect.centerx, e.rect.centery - p.rect.centery); if (d < bd) { bd = d; best = e; } }
+    return best;
+  }
   SKILLS.crossstitch = {
     start(p, g) {
-      const pr = pickPair(g, p); if (!pr) return;
+      const pr = pickPair(g, p);
+      if (!pr) { // one foe alone: the needle goes through it and into the floor
+        const en = pickNear(g, p); if (!en) return;
+        g.damageEnemy(en, SK('cradle').dmg * tune.v6b_xs_lone * pmult(p), p.rect.centerx, 'special', { color: ROSE });
+        if (en.alive && !en.boss_name) snareHit(g, en, p); else g.sfx('v6_thread');
+        return;
+      }
       S.link = { a: pr[0], b: pr[1], t: tune.v6b_xs_time };
       g.sfx('v6_thread');
       for (const e of pr) g.floaters.add('STITCHED', e.rect.centerx, e.rect.top - 26, ROSE, 0.7, { size: 14 });
@@ -353,10 +368,10 @@ if (CONFIG.v06_content.value === 1) (() => {
     start(p, g) {
       const en = pickThrow(g, p); if (!en) return;
       g.sfx('v6_snap');
-      if (en.boss_name) { g.damageEnemy(en, tune.v6b_cc_boss * pmult(p), p.rect.centerx, 'special', { color: ROSE }); S.cc = { en: null, boss: en, phase: 'flash', t: 0.4 }; return; }
+      if (en.boss_name) { g.damageEnemy(en, tune.v6b_cc_boss * pmult(p) * (p.skillWeak ? tune.skill_weak : 1), p.rect.centerx, 'special', { color: ROSE }); S.cc = { en: null, boss: en, phase: 'flash', t: 0.4 }; return; }
       if (!en.v6bOrigU) { en.v6bOrigU = en.update; en.update = heldUpdate; }
       S.roots.delete(en);
-      const dmg = Math.round(Math.max(tune.v6b_cc_min, Math.min(tune.v6b_cc_max, en.max_hp * tune.v6b_cc_frac)) * p.dmgMult);
+      const dmg = Math.round(Math.max(tune.v6b_cc_min, Math.min(tune.v6b_cc_max, en.max_hp * tune.v6b_cc_frac)) * p.dmgMult * (p.skillWeak ? tune.skill_weak : 1));
       S.cc = { en, phase: 'lift', t: 0, dir: p.facing, y0: en.pos ? en.pos.y : en.rect.y, x: en.pos ? en.pos.x : en.rect.x, travel: 0, dmg, hit: new Set([en]) };
       if (en.vel) { en.vel.x = 0; en.vel.y = 0; }
     },

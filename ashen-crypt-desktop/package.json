@@ -1,11 +1,11 @@
 {
   "name": "ashen-crypt",
   "productName": "Ashen Crypt",
-  "version": "1.0.1",
+  "version": "1.0.7",
   "description": "Ashen Crypt — 2D action roguelite",
   "main": "main.js",
   "author": "Ashen Crypt",
-  "license": "UNLICENSED",
+  "license": "GPL-3.0-only",
   "scripts": {
     "sync": "node sync-game.js",
     "start": "npm run sync && electron .",

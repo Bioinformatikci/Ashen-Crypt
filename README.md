@@ -1,105 +1,77 @@
 # Ashen Crypt
 
-A small 2D action roguelite about a skeleton who fights his way down through a burning crypt,
-swapping skulls to change how he fights. Plain JavaScript and a canvas, no engine and no build
-step. The look is hand-made pixel art from free packs (see [Credits](#credits)), with extra pieces and
-all sound made in code.
+You are a skeleton in a burning crypt. Fight your way down, and swap skulls to change how you fight.
 
-This is v1.0.1: three floors, three bosses, 15 kinds of ordinary enemy, 11 skulls and 4 weapons.
+A free 2D action roguelite for **Windows**, **Linux** and the **browser**.
 
 ![Title screen](ashen-crypt/screenshots/01-title.png)
 
+## Play
+
 | | |
 |---|---|
-| ![The Kiln Matron](ashen-crypt/screenshots/09-kiln-matron-fire.png) | ![The Bellwarden](ashen-crypt/screenshots/12-bellwarden-echo.png) |
-| ![Mother of Cinders](ashen-crypt/screenshots/14-mother-of-cinders-memories.png) | ![A fight on floor 3](ashen-crypt/screenshots/06-floor-3-fight.png) |
-| ![Nightmare, new in 1.0.1](ashen-crypt/screenshots/19-nightmare.png) | ![A barred niche](ashen-crypt/screenshots/21-barred-niche.png) |
-| ![The door opens](ashen-crypt/screenshots/04-the-door-opens.png) | ![The hub](ashen-crypt/screenshots/02-hub.png) |
+| **Windows** | Download the `.exe` from [Releases](../../releases) and double-click it. If Windows shows a warning, choose **More info → Run anyway** (the file isn't signed). |
+| **Linux** | Download the `.AppImage` from [Releases](../../releases), make it executable and double-click it. |
+| **Browser** | Download this repo (**Code → Download ZIP**), unzip it and open `ashen-crypt/ashen-crypt-run.html` in Chrome or Edge. |
 
-Every run starts with the Wanderer plus one random skull, and enemies sometimes drop another.
-A dead enemy leaves a flame behind: take it before the other dead do.
+## The game
 
-## Play it
+- 3 floors, 3 bosses and 18 kinds of enemy
+- 11 skulls to find, each with its own skills
+- Hidden passages, cursed chests and a stash you keep after death
+- 4 difficulties
+- Beat the last boss and a harder run begins
 
-**Linux:** grab the AppImage from [Releases](../../releases), then
+| | |
+|---|---|
+| ![The Kiln Matron](ashen-crypt/screenshots/08-kiln-matron-lava.png) | ![The Bellwarden](ashen-crypt/screenshots/10-bellwarden-hands.png) |
+| ![Mother of Cinders](ashen-crypt/screenshots/12-mother-of-cinders-roots.png) | ![The Vigil shields a knight](ashen-crypt/screenshots/06-vigil.png) |
+| ![A bonfire](ashen-crypt/screenshots/13-bonfire.png) | ![The first room](ashen-crypt/screenshots/02-hub.png) |
 
-```
-chmod +x AshenCrypt-*.AppImage
-./AshenCrypt-*.AppImage
-```
-
-**Browser (any OS):** download this repo (Code → Download ZIP), unpack it and double-click
-`ashen-crypt/ashen-crypt-run.html`. Chrome or Edge is best. Firefox shows plainer menus and text when
-the page is opened straight from disk; to avoid that, serve the folder:
-
-```
-cd ashen-crypt
-python3 -m http.server 8000
-```
-
-Then go to http://localhost:8000/ashen-crypt-run.html.
+[More screenshots](ashen-crypt/screenshots)
 
 ## Controls
 
-| Key | |
-|---|---|
-| ← / → | move |
-| Space or ↑ | jump (Shade can double jump) |
-| ↓ (hold) | crouch |
-| Z | attack, three-hit combo; hold and release for a charged hit |
-| Shift | dodge roll |
-| Q / W / E / R | skills (E and R only for Millstone, Rotbeak, Ebb and Cat's Cradle) |
-| A | swap skull |
-| S | empower your skull (costs Ember) |
-| D | drink a potion |
-| F | use / talk / take a skull |
-| Esc | pause |
-| M | sound on / off |
+| Key | Action | Key | Action |
+|---|---|---|---|
+| ← → | Move | Q W E R | Skills |
+| Space or ↑ | Jump | A | Swap skull |
+| ↓ | Crouch | S | Empower skull |
+| Z | Attack (hold for a heavy blow) | D | Drink a potion |
+| Shift | Dodge | F | Use, talk, pick up |
+| Esc | Pause | G | Bag |
 
-Gamepads work too. Keys can be remapped under Settings → Controls.
+Gamepads work too. You can change the keys in the settings.
 
-## What's where
+## Build it yourself
 
-| Folder | |
-|---|---|
-| `ashen-crypt/` | The game. `ashen-crypt-run.html` starts it and loads the scripts in order. |
-| `ashen-crypt/config.js` | Every tunable number: damage, speeds, timings, animation. Start here for balance changes. |
-| `ashen-crypt/assets/` | Pixel art and fonts. `provenance.yaml` says where each file came from. |
-| `ashen-crypt/screenshots/` | More screenshots. |
-| `ashen-crypt-desktop/` | Electron wrapper that turns the game into the AppImage. |
-
-## Build the AppImage yourself
+The game is plain JavaScript and needs no build. To make the desktop app, install Node.js 22, then:
 
 ```
 cd ashen-crypt-desktop
-npm install
-npm run dist:linux    # -> dist/AshenCrypt-<version>.AppImage
+npm ci
+npm run dist:win      # Windows
+npm run dist:linux    # Linux
 ```
 
-The build stops if `GAME_VERSION` in `ashen-crypt/config.js` doesn't match the version in `package.json`.
+The result is in `ashen-crypt-desktop/dist`.
 
 ## Contributing
 
-Fork it, make a branch, change things, open a pull request. Before you do, play the part you
-touched in a browser and check the dev console stays free of errors. Say in the PR what you
-changed and how you tried it.
-
-A few house rules:
-- Gameplay numbers go in `config.js`, not inline.
-- Gameplay randomness uses the seeded `rng()`, never `Math.random`, so runs can be replayed.
+Bug reports and pull requests are welcome. Most numbers, such as damage and speed, are in
+`ashen-crypt/config.js`. Please play the part you changed before you open a pull request.
 
 ## Credits
 
-- Most of the pixel art: Luis Zuno (ansimuz), the [Gothicvania](https://opengameart.org/content/gothicvania-patreons-collection) packs, CC0
-- [Campfire](https://opengameart.org/content/campfire-pixel-art-animated): ArlanTR, CC0
-- [Sword slashes](https://opengameart.org/content/pixel-art-sword-slash-effect): tbbk, CC0
-- [Icons](https://opengameart.org/node/39455): Henrique Lazarini (7Soul1), CC0
-- Fonts: Jacquard 12 and Pixelify Sans, SIL Open Font License
+- **Pixel art:** [Luis Zuno (ansimuz)](https://opengameart.org/content/gothicvania-patreons-collection), [ArlanTR](https://opengameart.org/content/campfire-pixel-art-animated), [tbbk](https://opengameart.org/content/pixel-art-sword-slash-effect), [Henrique Lazarini (7Soul1)](https://opengameart.org/node/39455)
+- **Sounds:** StarNinjas, artisticdude, congusbongus, Fantozzi, Kenney, rubberduck, trazzz123, PagDev, JaggedStone
+- **Boss music:** Juhani Junkala (SubspaceAudio)
+- **Fonts:** Jacquard 12, Pixelify Sans
 
-The recolours, the stone faces and some other pieces were made in code with Claude, an AI model, and so was
-much of the game's code.
+The art, sounds and boss music above are CC0, and the fonts use the SIL Open Font License.
+Much of the code, some of the art and the other sounds were made with Claude, an AI model.
+Details for every file are in [`provenance.yaml`](ashen-crypt/assets/provenance.yaml).
 
 ## License
 
-GPL-3.0, see `LICENSE`. You can use, change and share the code; if you share a changed version,
-its source has to stay open under the same license.
+[GPL-3.0](LICENSE). Play it, change it, share it. If you share a changed version, keep its source open too.

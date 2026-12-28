@@ -28,20 +28,20 @@ const BS_LINES = {
   kiln: {
     who: 'THE KILN MATRON', intro: 'Lie still, little pot. I will make you last.',
     barks: [[e => e.phase2, 'The lid is off. Come closer, and be fired.'],
-      [e => e.hp <= e.max_hp * 0.25, 'You were meant to keep... not to crack me.']],
-    death: 'Cool, then. Even kilns go cold.', deathDelay: 0.9,
+      [e => e.hp <= e.max_hp * 0.25, 'Go on, then. It is watching.']],
+    death: 'Cold at last. Until it lights me again.', deathDelay: 0.9,
   },
   bellwarden: {
     who: 'THE BELLWARDEN', intro: 'Hush. The choir is singing you down.',
     barks: [[e => e.phase2, 'You cracked the bell. Now hear what it held.'],
-      [e => e.hp <= e.max_hp * 0.2, 'Sing with me... someone... sing.']],
-    death: 'The last note was always mine.', deathDelay: 1.1,
+      [e => e.hp <= e.max_hp * 0.2, 'Louder... or I will hear it laugh.']],
+    death: 'Quiet. How long will it let me have it?', deathDelay: 1.1,
   },
   ember_root: {
     who: 'MOTHER OF CINDERS', intro: 'Little ember. You came home to be eaten.',
     barks: [[e => e.phase >= 2, 'Every head you wore, I have tasted.'],
       [e => e.phase >= 3, 'Sleep. I will sing you everyone I burned.']],
-    death: 'Then... let it go out.', deathDelay: 2.4,
+    death: 'Out again. Rest while you can, little bone.', deathDelay: 2.4,
   },
 };
 

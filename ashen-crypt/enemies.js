@@ -29,7 +29,8 @@ function _anySolid(r, solids) {
 /** Depth multipliers [hp, dmg, souls] — same formula as Enemy. */
 function depthMults(depth) {
   const d = depth - 1;
-  return [1 + tune.enemy_hp_per_depth * d, 1 + tune.enemy_dmg_per_depth * d, 1 + tune.enemy_souls_per_depth * d];
+  const [hp, souls] = lp_foe(); // laps.js: later runs
+  return [(1 + tune.enemy_hp_per_depth * d) * hp, 1 + tune.enemy_dmg_per_depth * d, (1 + tune.enemy_souls_per_depth * d) * souls];
 }
 
 /** Nearest ground top below y in column x (default when none). */

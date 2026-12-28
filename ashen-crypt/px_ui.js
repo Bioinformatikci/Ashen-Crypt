@@ -443,20 +443,22 @@ function ui_drawHud(g) {
   artBar(24, 42, 1.8 * p.maxStamina, 7.5, p.stamina / p.maxStamina, 0, empty ? [82, 140, 94] : [86, 172, 104], { flash: Math.max(s.stFlash, empty ? 0.5 * step4 : 0), flashCol: [255, 120, 100] });
   for (let i = 0; i < p.maxFlasks; i++) ui_sign('flask', i < p.flasks ? UI_GLASS : UI_GLASS0, 32 + i * 20, 82);
   if (p.resonance) artText('RESONANCE', 'bold 13px ' + SANS, step4 ? PAL.GOLD : [255, 234, 170], 32 + p.maxFlasks * 20 + 4, 84, 255, 'left', 1);
-  // the floor's rooms
-  const n = g.rooms.length, pitch = 24, x0 = 480 - (n * pitch - 8) / 2, ty = 16;
-  G.fillStyle = rgb(UI.ink); ui_cell(x0 + 8, ty + 6, (n - 1) * pitch, 4.5); G.fillStyle = 'rgb(74,64,90)'; ui_cell(x0 + 8, ty + 7.5, (n - 1) * pitch, 1.5);
-  g.rooms.forEach((rm, i) => {
-    const x = x0 + i * pitch, cx = x + 8, cy = ty + 8, cur = i === g.roomIdx, known = rm.visited || ['boss', 'rest', 'hub'].includes(rm.kind);
+  // the floor's map: rooms seen so far
+  const map = dg_map(g);
+  for (const [c, w] of [[rgb(UI.ink), 4.5], ['rgb(134,118,150)', 1.5]]) { G.fillStyle = c; for (const [x1, y1, x2, y2] of map.links) ui_cell(Math.min(x1, x2) - w / 2, Math.min(y1, y2) - w / 2, Math.abs(x2 - x1) + w, Math.abs(y2 - y1) + w); }
+  for (const { i, room: rm, x, y: ty, cur, known } of map.cells) {
+    const cx = x + 8, cy = ty + 8;
     ui_slot(x, ty, 16, cur ? PAL.GOLD : rm.visited ? [104, 92, 120] : [62, 54, 74], rm.visited);
     if (cur) { G.fillStyle = rgb(PAL.GOLD); ui_cell(cx - 3.5, ty - 9, 7, 1.5); ui_cell(cx - 2, ty - 7.5, 4, 1.5); ui_cell(cx - 0.5, ty - 6, 1, 1.5); }
     const custom = ROOM_KINDS[rm.kind] && ROOM_KINDS[rm.kind].mapColor, done = rm.cleared && !cur;
     if (!known) { G.fillStyle = 'rgb(92,82,106)'; ui_cell(cx - 1.5, cy - 1.5, 3, 3); }
     else if (rm.kind === 'rest') ui_sign('fire', [null, UI.ink, null, [206, 70, 26], [255, 146, 54], [255, 226, 140]], cx, cy);
     else ui_sign(UI_ROOM[rm.kind] || 'gem', ui_ramp(rm.kind === 'boss' ? [214, 84, 78] : rm.kind === 'treasure' ? PAL.GOLD : rm.kind === 'combat' ? (done ? [128, 118, 138] : PAL.BONE) : custom || PAL.MUTED), cx, cy, rm.kind === 'boss' ? 1.5 : 1.5);
-    if (g.ash && g.ash.depth === g.depth && g.ash.room === i) ui_sign('gem', ui_ramp([210, 200, 240]), x + 15, ty + 1, 1);
-  });
-  artText(`FLOOR ${g.depth}  ·  ${floorName(g.depth).toUpperCase()}`, 'bold 13px ' + SANS, [182, 172, 192], 480, 50, 255, 'center', 1);
+    if ((g.ash && g.ash.depth === g.depth && g.ash.room === i) || bag_lies(rm)) ui_sign('gem', ui_ramp([210, 200, 240]), x + 15, ty + 1, 1);
+    const way = sp_found(rm); if (way) { G.fillStyle = rgb(UI.ink); ui_cell(x - 2, ty + 11, 7, 7); G.fillStyle = rgb(sp_mapColor(way)); ui_cell(x - 0.5, ty + 12.5, 4, 4); } // passages.js
+  }
+  artText(`${g.lap > 1 ? `RUN ${g.lap}  ·  ` : ''}FLOOR ${g.depth}  ·  ${floorName(g.depth).toUpperCase()}`, 'bold 13px ' + SANS, [182, 172, 192], 480, map.bottom + 18, 255, 'center', 1);
+  artText(end_fmtTime(g.clock), '12px ' + SANS, [140, 130, 152], 936, 78, 255, 'right');
   // souls
   const sv = String(Math.floor(s.souls)), sf = 'bold 30px ' + SERIF, sw = artTextW(sv, sf);
   artText(sv, sf, lerpCol(PAL.GOLD, [255, 250, 226], s.soulPulse), 936, 33, 255, 'right');
@@ -469,7 +471,7 @@ function ui_drawHud(g) {
     if (!key) { ui_sign('skull', [null, [15, 12, 20], null, [40, 34, 50], [40, 34, 50], [40, 34, 50]], x + 23, y + 23, 2); continue; }
     const sk = SK(key);
     G.save(); G.beginPath(); G.rect(x + 1.5, y + 1.5, 43, 43); G.clip(); if (!cur) G.globalAlpha *= 0.7;
-    drawSkullIcon(x + 23, y + 23, key, sk.color, 1, 13); G.restore();
+    drawSkullIcon(x + 23, y + 23, key, sk.color, 1, 13); G.restore(); bag_gold(key, x + 1.5, y + 1.5, 43);
     if (cur && p.specialCd > 0) { const h = Math.round(43 * clamp01(p.specialCd / tune.sp_free_cd) / 1.5) * 1.5; G.fillStyle = 'rgba(8,6,12,0.72)'; G.fillRect(x + 1.5, y + 44.5 - h, 43, h); }
     if (!cur && g.skulls.length > 1) artKeycap(x + 44, y + 42, ui_key('KeyL', 'L'), 255, 'right');
   }
@@ -479,16 +481,16 @@ function ui_drawHud(g) {
   artText(cur.sp_name + (p.specialCd > 0 ? '  ' + p.specialCd.toFixed(1) : ''), 'bold 13px ' + SANS, p.specialCd > 0 ? PAL.MUTED : [212, 200, 184], lx, 485, 255, 'left');
   const labelEnd = Math.max(250 + 34, lx + artTextW(cur.sp_name + '  0.0', 'bold 13px ' + SANS));
   // the boss
-  const boss = g.enemies.find(e => e.boss_name);
+  const boss = g.enemies.find(e => e.boss_name || e.guardian);
   if (boss) {
     if (s.bossRef !== boss) { s.bossRef = boss; s.bossGhost = boss.hp; s.bossLast = boss.hp; s.bossT = 0; }
     if (boss.hp < s.bossLast) s.bossT = tune.pr_ghost_delay;
     s.bossLast = boss.hp;
     if ((s.bossT -= s.dt) <= 0) s.bossGhost = Math.max(boss.hp, s.bossGhost - boss.max_hp * tune.pr_ghost_rate * 0.5 * s.dt);
-    const nm = boss.boss_name, nw = artTextW(nm, '17px ' + SERIF), x1 = typeof hv_rowsLeft === 'function' ? hv_rowsLeft(p) - 10 : 920, bw = Math.min(360, x1 - (labelEnd + 24)), bcx = Math.max(Math.min(490, x1 - bw / 2), labelEnd + 24 + Math.max(bw, nw) / 2), bx = ui_h(bcx - bw / 2);
+    const nm = boss.boss_name || boss.guardian, nw = artTextW(nm, '17px ' + SERIF), x1 = typeof hv_rowsLeft === 'function' ? hv_rowsLeft(p) - 10 : 920, bw = Math.min(360, x1 - (labelEnd + 24)), bcx = Math.max(Math.min(490, x1 - bw / 2), labelEnd + 24 + Math.max(bw, nw) / 2), bx = ui_h(bcx - bw / 2);
     artText(nm, '17px ' + SERIF, [240, 224, 200], bcx, 487, 255, 'center', 1);
     uc_waxBar(bx, 508, bw, 10.5, boss.hp / boss.max_hp, s.bossGhost / boss.max_hp, boss.bp_seal > 0 ? [206, 150, 62] : [184, 42, 48], { rim: [134, 88, 66], cap: [214, 160, 90] }, t, true);
-    uc_bossSeals(boss, bx, bw, 513); // where she will seal herself; cracked once she has answered
+    if (boss.boss_name) uc_bossSeals(boss, bx, bw, 513); // where she will seal herself; cracked once she has answered
   }
   emit('drawHud', g);
   uc_toast(g);
@@ -653,6 +655,7 @@ function uc_split(s) { const i = s.indexOf(' — '); return i > 0 && s.length > 
 function uc_layout(g) {
   const tr = g.room && g.room.kind === 'trial' && g.room.rm_trial && !g.room.rm_trial.done; // the trial's own bar comes first
   let y = tr ? Math.max(104, tune.ui_msg_y) : g.dev ? Math.max(82, tune.ui_msg_y) : tune.ui_msg_y;
+  if (g.room && g.room.doors) y = Math.max(y, dg_map(g).bottom + 32);                  // under the map and the floor's name
   UC.toast = y + 14; if (uc_toastOn(g)) y += uc_split(g.toastText)[1] ? 58 : 40;
   // making room is instant (nothing may overlap, not even for a frame); closing a gap slides
   const go = (k, v) => { UC[k] = UC[k] - v > 1 && UC[k] - v < 120 ? UC[k] + (v - UC[k]) * tune.ui_msg_ease : v; };
@@ -762,6 +765,7 @@ function uc_pause(g, controls) {
   g.overlay(185); const y0 = 34, h = 384, B = [170, 140, 120], R1 = UC.READ, S = '12px ' + SANS;
   artPanel(232, y0, 496, h, B); artPanel(12, y0, 210, h, B); artPanel(738, y0, 210, h, B);
   artText('PAUSED', 'bold 30px ' + SERIF, PAL.TEXT, 480, y0 + 34, 255); artDivider(480, y0 + 56, 320, B);
+  artText(df_name(), R1, PAL.MUTED, 712, y0 + 34, 255, 'right');
   uc_head('SKULLS', 256, y0 + 80);
   g.skulls.forEach((key, i) => {
     const s = SK(key), y = y0 + 105 + i * 117, em = EMPOWER[key], on = i === g.skullIdx;
@@ -777,39 +781,37 @@ function uc_pause(g, controls) {
     if (last && last.desc) uc_wrap((sk.length > 1 ? ui_key('Skill4', 'R') + ': ' : '') + last.desc, S, 230).slice(0, sk.length > 1 ? 1 : 2).forEach((l, k) => artText(l, S, [196, 182, 196], 258, y + (sk.length > 1 ? 67 : 49) + k * 12, 255, 'left'));
     if (em) { cell('KeyR', em.name, [240, 160, 96], 258, y + 83, R1); artText(em.desc, S, [196, 182, 196], 258, y + 98, 255, 'left'); }
   });
+  if (g.skulls.length < 2) { const y = y0 + 234; ui_slot(258, y - 12, 34, ART_UI.iron); ui_sign('skull', [null, [15, 12, 20], null, [40, 34, 50], [40, 34, 50], [40, 34, 50]], 275, y + 5, 1.5); artText('No second skull yet', 'bold 15px ' + SANS, PAL.MUTED, 304, y - 6, 255, 'left'); artText('fallen foes sometimes leave one', S, PAL.MUTED, 304, y + 11, 255, 'left'); }
   uc_head('BONE CHARMS', 492, y0 + 80);
   const charms = (g.charms || []).filter(id => CHARMS[id]); let cy = y0 + 108;
   if (!charms.length) uc_wrap('None yet. Elites and reliquaries carry them.', R1, 210).forEach((l, i) => artText(l, R1, PAL.MUTED, 492, cy + i * 16, 255, 'left'));
   charms.slice(0, 4).forEach(id => { const d = CHARMS[id]; ui_slot(494, cy - 12, 32, scaleCol(d.color || PAL.GOLD, 0.7), true); if (!ui_icon(id, 510, cy + 4)) d.draw && d.draw(510, cy + 4, 0.9, g.time); artText(d.name, R1, PAL.TEXT, 536, cy - 4, 255, 'left');
     const ls = uc_wrap(d.desc, S, 172); ls.forEach((l, i) => artText(l, S, [196, 182, 196], 536, cy + 12 + i * 12, 255, 'left')); cy += Math.max(48, 24 + ls.length * 12 + 10); });
   if (g.rm && g.rm.curses.length) { uc_head('CURSES', 492, cy + 4); g.rm.curses.forEach((c, i) => { artText(RM_CURSES[c].short, R1, [235, 110, 130], 492, cy + 24 + i * 30, 255, 'left'); artText(RM_CURSES[c].desc(), S, [196, 182, 196], 492, cy + 38 + i * 30, 255, 'left'); }); }
-  const items = [['ESC', 'resume'], ['O', 'settings'], ['Q', g.quitAsk ? 'press again: give up' : 'give up this run'], ['M', muted ? 'unmute' : 'mute']], kw = k => Math.max(18, artTextW(k, 'bold 12px ' + SANS) + 10);
-  const pads = typeof padLast !== 'undefined' && padLast ? [['B', 'resume'], ['VIEW', 'settings'], ['Y', g.quitAsk ? 'press again: give up' : 'give up']] : items, tot = pads.reduce((v, [k, l]) => v + kw(k) + 6 + artTextW(l, R1), 0) + 18 * (pads.length - 1); let x = 480 - tot / 2;
+  const items = [['ESC', 'resume'], ['O', 'settings'], ['T', 'to title'], ['Q', g.quitAsk ? 'again: give up' : 'give up']], kw = k => Math.max(18, artTextW(k, 'bold 12px ' + SANS) + 10);
+  const pads = typeof padLast !== 'undefined' && padLast ? [['B', 'resume'], ['VIEW', 'settings'], ['LB', 'to title'], ['Y', g.quitAsk ? 'again: give up' : 'give up']] : items, tot = pads.reduce((v, [k, l]) => v + kw(k) + 6 + artTextW(l, R1), 0) + 18 * (pads.length - 1); let x = 480 - tot / 2;
   artDivider(480, y0 + h - 50, 440, B, 160);
   for (const [k, l] of pads) { x += artKeycap(x, y0 + h - 34, k) + 6; artText(l, R1, k === 'Q' || k === 'Y' ? [235, 130, 110] : PAL.TEXT, x, y0 + h - 34, 255, 'left'); x += artTextW(l, R1) + 18; }
-  if (g.quitAsk) artText(g.meta_roomsCleared > 0 ? 'The run ends here. You keep the Embers it earned.' : 'Nothing burned yet, so nothing is earned.', S, [196, 150, 140], 480, y0 + h - 15);
+  if (g.quitAsk) artText(g.meta_roomsCleared > 0 ? 'The game ends here. You keep the Embers it earned.' : 'Nothing burned yet, so nothing is earned.', S, [196, 150, 140], 480, y0 + h - 15);
   rect([8, 6, 12], 0, 430, 960, 60, 0, 0, 225); rect([74, 48, 52], 0, 430, 960, 1.5); rect([74, 48, 52], 0, 488.5, 960, 1.5);
   const L = c => padLabelFor(c) || '?';
   artControls(pads === items ? controls || controlsLine() : [['KeyA', 'move'], ['Space', 'jump'], ['KeyS', 'crouch'], ['KeyJ', 'attack'], ['KeyK', 'dodge'], ['KeyL', 'swap'], ['KeyU', 'skill 1'], ['KeyI', 'skill 2'], ['KeyO', 'skill 3'], ['Skill4', 'skill 4'], ['KeyR', 'empower'], ['KeyE', 'heal'], ['KeyF', 'use']].map(([c, n]) => `${L(c)} ${n}`).join('   '), 480, 460);
-  if (g.weapon) uc_centre(`Hold ${ui_key('KeyJ', 'Z')} after a swing to charge your weapon`, 506);
+  uc_centre(hv_ok(g) ? `Hold ${ui_key('KeyJ', 'Z')}, then let go: one heavy blow` : `Hold ${ui_key('KeyJ', 'Z')} after a swing to charge your weapon`, 506);
 }
 const uc_centre = (s, y) => { const w = artTextW(s, UC.READ); ui_ribbon(480 - w / 2 - 10, 480 + w / 2 + 10, y - 11, 22, 1); artText(s, UC.READ, [214, 190, 160], 480, y); };
 
-/** Bonfire: the same three choices, the price beside the souls it is paid with, what each would change. */
+/** Bonfire: three choices, each with what it is now and what one step makes it (bonfire.js); one price for all. */
 function uc_bonfire(g) {
-  g.overlay(150); const pw = 500, ph = 306, px = 230, py = 104, cost = g.levelCost(), can = g.souls >= cost, p = g.player;
+  g.overlay(150); const pw = 500, ph = 306, px = 230, py = 104, cost = g.levelCost(), can = g.souls >= cost, R1 = UC.READ, B = 'bold 20px ' + SANS;
   artPanel(px, py, pw, ph, PAL.EMBER);
   const fi = ui_img('campfire'); if (fi) ui_put(fi, 448, py - 50, 64, 64, Math.floor(uc_t() * 9) % 4 * 32, 0, 32, 32);
   artText('BONFIRE', 'bold 30px ' + SERIF, [255, 206, 150], 480, py + 38, 255); artDivider(480, py + 60, 300, [200, 120, 70]);
-  const n = `Level ${g.level() + 1}`, c = `${can ? 'Next level costs' : 'You need'} ${cost}`, R1 = UC.READ;
-  artText(n, R1, [206, 190, 200], px + 26, py + 86, 255, 'left'); artText(c, R1, can ? PAL.GOLD : [236, 120, 104], 480, py + 86, 255);
-  const sv = String(g.souls); artText(sv, 'bold 20px ' + SANS, PAL.GOLD, px + pw - 26, py + 86, 255, 'right'); artSoulIcon(px + pw - 26 - artTextW(sv, 'bold 20px ' + SANS) - 14, py + 88, 0.8, uc_t());
-  const now = { vigor: `${p.maxHp} now`, endurance: `${p.maxStamina} now`, strength: `x${(1 + g.stats.strength * tune.strength_mult).toFixed(1)} now` };
-  STATS.forEach(([key, name, desc], i) => {
+  artText(can ? `Pick one for ${cost} souls` : `One step costs ${cost} souls`, R1, can ? PAL.GOLD : [236, 120, 104], px + 26, py + 86, 255, 'left');
+  const sv = String(g.souls); artText(sv, B, PAL.GOLD, px + pw - 26, py + 86, 255, 'right'); artSoulIcon(px + pw - 26 - artTextW(sv, B) - 14, py + 88, 0.8, uc_t());
+  bf_rows(g).forEach(([name, now, next], i) => {
     const y = py + 122 + i * 40; rect(can ? [70, 44, 34] : [34, 28, 40], px + 22, y - 17, pw - 44, 34, 0, 6, 255); if (can) rect([150, 84, 44], px + 22, y - 17, pw - 44, 34, 1, 6, 255);
     artKeycap(px + 34, y, menuKeyLabel(i), can ? 255 : 150); artText(name, '20px ' + SANS, can ? PAL.TEXT : PAL.MUTED, px + 66, y, 255, 'left');
-    for (let k = 0; k < Math.min(8, g.stats[key]); k++) ui_sign('gem', ui_ramp(PAL.EMBER), px + 178 + k * 11, y, 1.5); if (g.stats[key] > 8) artText('+' + (g.stats[key] - 8), R1, PAL.EMBER, px + 268, y, 255, 'left');
-    artText(desc(), R1, can ? [236, 214, 190] : PAL.MUTED, px + pw - 34, y - (now[key] ? 7 : 0), 255, 'right'); artText(now[key], '12px ' + SANS, PAL.MUTED, px + pw - 34, y + 9, 255, 'right');
+    artText(`${now} now`, R1, can ? [236, 214, 190] : PAL.MUTED, px + 334, y, 255, 'right'); artText('→', R1, PAL.MUTED, px + 354, y, 255); artText(`${next} next`, R1, can ? PAL.GOLD : PAL.MUTED, px + pw - 34, y, 255, 'right');
   });
   artText('You are whole again. So are the dead.', R1, [190, 170, 180], 480, py + ph - 56);
   uc_keyLine('[F] Leave', 'bold 15px ' + SANS, PAL.TEXT, 480, py + ph - 28, 255, 'center');
@@ -817,8 +819,8 @@ function uc_bonfire(g) {
 function uc_victory(g) {
   UC.box = null; const v = g.victoryT; g.overlay(Math.min(190, v * 150)); g.band(250, 270, Math.min(0.75, v * 0.5));
   if (v > 0.8) artSmokyWords('THE CRYPT FALLS SILENT', 46, PAL.GOLD, 480, 196, clamp01(v - 0.8), g.time, [255, 170, 60]);
-  if (v > 1.5) { const k = clamp01((v - 1.5) / 0.6); artDivider(480, 238, 420, [200, 160, 90], 220 * k); artText(`Souls carried out  ${g.souls}   ·   Level  ${g.level() + 1}   ·   Deaths  ${g.deaths}`, '20px ' + SANS, PAL.TEXT, 480, 274, 255 * k); }
-  if (v > 2) uc_enter('to go on', 470, 255 * clamp01((v - 2) * 2) * (Math.floor(g.time * 1.6) % 4 === 3 ? 0.6 : 1));
+  if (v > 1.5) { const k = clamp01((v - 1.5) / 0.6); artDivider(480, 238, 420, [200, 160, 90], 220 * k); artText(`${df_name()}   ·   Run ${g.lap}  in  ${end_fmtTime(g.end_time)}${g.end_newBest ? ', the quickest yet' : ''}   ·   Level  ${g.level() + 1}   ·   Deaths  ${g.deaths}`, '20px ' + SANS, PAL.TEXT, 480, 274, 255 * k); }
+  if (v > 2) uc_enter(`to run ${g.lap + 1}`, 470, 255 * clamp01((v - 2) * 2) * (Math.floor(g.time * 1.6) % 4 === 3 ? 0.6 : 1));
 }
 {
   const GP = Game.prototype, was = { p: GP.drawPause, b: GP.drawBonfireMenu, v: GP.drawVictory };
@@ -828,9 +830,10 @@ function uc_victory(g) {
 }
 /** The title's mode row, in reading size (ashen-crypt-run.html's drawModePick, taken over once it exists). */
 function uc_modePick() {
-  const y = 356, w = 268, c = devMode ? PAL.EMBER : PAL.GOLD, b = Math.round(Math.sin(titleT * 3)) * 2;
+  const [lab, note] = lp_label(), y = 348, w = Math.max(268, artTextW(lab, 'bold 15px ' + SANS) + 110), c = devMode ? PAL.EMBER : PAL.GOLD, b = Math.round(Math.sin(titleT * 3)) * 2;
   rect([10, 7, 14], 480 - w / 2, y - 15, w, 30, 0, 8, 215); rect(c, 480 - w / 2, y - 15, w, 30, 1.2, 8, 200);
-  artText(devMode ? 'DEVELOPER MODE' : 'NORMAL MODE', 'bold 15px ' + SANS, c, 480, y, 255);
+  artText(lab, 'bold 15px ' + SANS, c, 480, y, 255);
   for (const d of [-1, 1]) artKeycap(480 + d * (w / 2 - 20 + b), y, padLast ? (d < 0 ? 'L' : 'R') : d < 0 ? '←' : '→', 255, 'center');
-  if (devMode) artText('every enemy falls in one hit; progress is not saved', UC.READ, [226, 190, 170], 480, y + 26);
+  if (note) artText(note, UC.READ, [226, 190, 170], 480, y + 25);
+  df_drawRow(396);
 }

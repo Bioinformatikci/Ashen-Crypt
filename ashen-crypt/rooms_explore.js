@@ -12,6 +12,7 @@
 Object.assign(CONFIG, {
   rx_new: { value: 0.65, min: 0, max: 1, step: 0.05 },          // share of combat rooms with a layout from this file (the rest keep rooms.js ones)
   rx_chance: { value: 0.5, min: 0, max: 1, step: 0.05 },        // share of combat rooms that hide something
+  rx_wide: { value: 1900, min: 1400, max: 3000, step: 50 },     // a combat room wider than this always hides something
   rx_souls_niche: { value: 0.2, min: 0, max: 1, step: 0.05 },   // souls in a niche, as a share of a treasure chest (tune.cache_souls x depth)
   rx_souls_deep: { value: 0.3, min: 0, max: 1, step: 0.05 },    // the same behind a gate or in a side chamber
   rx_flask: { value: 0.2, min: 0, max: 1, step: 0.01 },         // chance the find is one flask refill
@@ -66,7 +67,7 @@ ROOM_KINDS.combat.setup = room => {
   const L = room.rx = { walls: [], nests: [], arches: [], ends: [] };
   if (name) rx_layout(room, name, L);
   else { rm_combatLayout(room); const top = room.platforms.slice().sort((a, b) => a.y - b.y)[0]; if (top) (top.w >= 170 && FLOOR_Y - top.y < 170 ? L.arches : L.ends).push([top.centerx, FLOOR_Y - top.y]); }
-  const want = rm_param('rx'); if (want !== 'none' && (want || rng() < tune.rx_chance)) rx_hide(room, L, want);
+  const want = rm_param('rx'); if (want !== 'none' && (want || room.width > tune.rx_wide || rng() < tune.rx_chance)) rx_hide(room, L, want);
   rx_torches(room, L);
 };
 function rx_layout(room, name, L) {
